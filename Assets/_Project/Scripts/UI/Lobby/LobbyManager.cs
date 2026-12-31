@@ -1,13 +1,15 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using TMPro;
-using Photon.Pun;
-using Photon.Realtime;
+using Mirror;
+using Awlamy.Net;
 
-public class LobbyManager : MonoBehaviourPunCallbacks
+public class LobbyManager : MonoBehaviour
 {
+    private static NetMatchManager NM => NetMatchManager.Instance;
+
     [Header("UI References")]
     [SerializeField] private TextMeshProUGUI _titleText;
     [SerializeField] private TextMeshProUGUI _playerCountText;
@@ -37,14 +39,14 @@ public class LobbyManager : MonoBehaviourPunCallbacks
         _timer = _countdownSeconds;
         _cancelButton?.onClick.AddListener(OnCancelClicked);
 
-        if (PhotonNetwork.InRoom)
+        if (NM.IsInRoom)
         {
  
             UpdateUI();
             RefreshPlayerList();
             Invoke(nameof(TryStartCountdown), 0.5f);
         }
-        else if (!PhotonNetwork.IsConnectedAndReady)
+        else if (!(NM != null && NM.IsConnected))
         {
             UpdateUI();
         }
@@ -71,7 +73,7 @@ public class LobbyManager : MonoBehaviourPunCallbacks
 
     // Photon Callbacks
 
-    public override void OnJoinedRoom()
+    public void OnJoinedRoom()
     {
        
         UpdateUI();
@@ -79,19 +81,19 @@ public class LobbyManager : MonoBehaviourPunCallbacks
         Invoke(nameof(TryStartCountdown), 0.5f);
     }
 
-    public override void OnPlayerEnteredRoom(Player newPlayer)
+    public void OnPlayerEnteredRoom()
     {
         
         UpdateUI();
         RefreshPlayerList();
 
-        if (PhotonNetwork.CurrentRoom.PlayerCount >= PhotonNetwork.CurrentRoom.MaxPlayers)
+        if (NM.PlayerCount >= NM.MaxPlayers)
             StartMatch();
 
         TryStartCountdown();
     }
 
-    public override void OnPlayerLeftRoom(Player otherPlayer)
+    public void OnPlayerLeftRoom()
     {
         UpdateUI();
         RefreshPlayerList();
@@ -101,15 +103,15 @@ public class LobbyManager : MonoBehaviourPunCallbacks
 
     private void UpdateUI()
     {
-        if (!PhotonNetwork.InRoom) return;
-        int current = PhotonNetwork.CurrentRoom.PlayerCount;
-        int max = PhotonNetwork.CurrentRoom.MaxPlayers;
+        if (!NM.IsInRoom) return;
+        int current = NM.PlayerCount;
+        int max = NM.MaxPlayers;
         _playerCountText.text = $"{current}/{max}";
 
         if (_roomCodeText != null)
         {
-            if (!PhotonNetwork.CurrentRoom.IsVisible)
-                _roomCodeText.text = $"Room Code: {PhotonNetwork.CurrentRoom.Name}";
+            if (!!NM.IsPrivateRoom)
+                _roomCodeText.text = $"Room Code: {NM.CurrentRoomCode}";
             else
                 _roomCodeText.text = "";
         }
@@ -122,7 +124,7 @@ public class LobbyManager : MonoBehaviourPunCallbacks
         for (int i = _playerListContent.childCount - 1; i >= 0; i--)
             Destroy(_playerListContent.GetChild(i).gameObject);
 
-        foreach (var player in PhotonNetwork.CurrentRoom.Players.Values)
+        foreach (var player in NetBridge.Players)
         {
             if (_playerListItemPrefab != null)
             {
@@ -130,10 +132,8 @@ public class LobbyManager : MonoBehaviourPunCallbacks
                 var text = item.GetComponentInChildren<TextMeshProUGUI>();
                 if (text != null)
                 {
-                    string name = string.IsNullOrEmpty(player.NickName)
-                        ? $"Player_{player.ActorNumber}"
-                        : player.NickName;
-                    text.text = player.IsMasterClient ? $"★ {name}" : name;
+                    string name = string.IsNullOrEmpty(player.nickName) ? player.userId : player.nickName;
+                    text.text = name;
                 }
             }
         }
@@ -145,21 +145,21 @@ public class LobbyManager : MonoBehaviourPunCallbacks
     {
         
         if (_countingDown) return;
-        if (!PhotonNetwork.IsMasterClient) return;
-        if (PhotonNetwork.CurrentRoom.PlayerCount >= _minPlayers)
+        if (!NetBridge.IsServer) return;
+        if (NM.PlayerCount >= _minPlayers)
         {
-            Debug.Log("[LobbyManager] Master sending RPC_StartCountdown");
-            photonView.RPC("RPC_StartCountdown", RpcTarget.AllBuffered, PhotonNetwork.Time);
+            Debug.Log("[LobbyManager] الهوست بيبعت بداية العدّاد");
+            NetRpcRelay.Instance?.StartCountdown(NetworkTime.time);
         }
     }
 
-    [PunRPC]
-    private void RPC_StartCountdown(double startTimestamp)
+    // بتتنادى من NetRpcRelay على كل جهاز (كانت [PunRPC] RpcTarget.AllBuffered)
+    public void ApplyCountdown(double startTimestamp)
     {
         
         if (_countingDown) return;
         _countingDown = true;
-        double elapsed = PhotonNetwork.Time - startTimestamp;
+        double elapsed = NetworkTime.time - startTimestamp;
         _timer = _countdownSeconds - (float)elapsed;
         _timerLabel.text = "MATCH STARTING IN";
     }
@@ -175,11 +175,10 @@ public class LobbyManager : MonoBehaviourPunCallbacks
         _timerText.text = "GO!";
         _timerLabel.text = "";
 
-        if (PhotonNetwork.IsMasterClient)
+        if (NetBridge.IsServer)
         {
-            PhotonNetwork.CurrentRoom.IsOpen = false;   
-            PhotonNetwork.CurrentRoom.IsVisible = false; 
-            PhotonNetwork.LoadLevel(_arenaScene);
+            NM.CloseRoom();
+            NetworkManager.singleton.ServerChangeScene(_arenaScene);
         }
     }
 
@@ -187,11 +186,11 @@ public class LobbyManager : MonoBehaviourPunCallbacks
 
     private void OnCancelClicked()
     {
-        PhotonNetwork.LeaveRoom();
+        NM.LeaveRoom();
         
     }
 
-    public override void OnLeftRoom()
+    public void OnLeftRoom()
     {
         SceneManager.LoadScene(_mainMenuScene);
     }

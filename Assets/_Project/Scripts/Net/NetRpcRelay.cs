@@ -61,6 +61,20 @@ namespace Awlamy.Net
             EliminationManager.Instance?.ApplyWinner(winnerId);
         }
 
+        // ── عدّاد بداية الماتش ────────────────────────────────────────
+        // فوتون كان RpcTarget.AllBuffered — أي داخل متأخر بياخد الرسالة. Mirror مفيهاش
+        // buffered، فالداخل المتأخر بيعمل العدّاد بنفسه من LobbyManager.Update.
+        public void StartCountdown(double startTime)
+        {
+            if (isServer) RpcStartCountdown(startTime);
+        }
+
+        [ClientRpc]
+        private void RpcStartCountdown(double startTime)
+        {
+            Object.FindObjectOfType<LobbyManager>()?.ApplyCountdown(startTime);
+        }
+
         // ── ضرر اللاعب ──────────────────────────────────────────────────
         // الرامي مش مالك الضحية، فميقدرش يبعت Command على أوبجكتها — بيبعته هنا،
         // والسيرفر هو اللي بيوصّله لكل الأجهزة، والمالك بس هو اللي بيطبّق.

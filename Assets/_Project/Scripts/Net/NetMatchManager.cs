@@ -33,6 +33,11 @@ namespace Awlamy.Net
             }
         }
 
+        public int MaxPlayers => Config != null ? Config.maxPlayers : 30;
+
+        // الغرفة الخاصة: بتظهر في القايمة؟ لأ
+        public bool IsPrivateRoom { get; private set; }
+
         public string SelectedRegion { get; set; } = "eu";
         public string CurrentRoomCode { get; private set; }
 
@@ -105,6 +110,7 @@ namespace Awlamy.Net
             if (err != null) { Debug.LogError($"[NetMatchManager] إنشاء غرفة: {err}"); _busy = false; yield break; }
 
             CurrentRoomCode = room.code;
+            IsPrivateRoom = isPrivate;
             StartHost(room);
             _busy = false;
         }
@@ -127,6 +133,14 @@ namespace Awlamy.Net
             CurrentRoomCode = room.code;
             StartClient(room);
             _busy = false;
+        }
+
+        // قفل الغرفة: مفيش دخول جديد (كانت IsOpen/IsVisible في فوتون)
+        public void CloseRoom()
+        {
+            if (!NetworkServer.active || string.IsNullOrEmpty(CurrentRoomCode)) return;
+            StartCoroutine(NetLobby.Provider.UpdateRoom(CurrentRoomCode, PlayerCount, () => { },
+                e => Debug.LogWarning($"[NetMatchManager] قفل الغرفة: {e}")));
         }
 
         public void LeaveRoom()
