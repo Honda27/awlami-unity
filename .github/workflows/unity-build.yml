@@ -6,19 +6,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: keystore
+        run: |
+          set -uo pipefail
+          echo "${{ secrets.AWLAMI_KEYSTORE_B64 }}" | base64 -d > awlami.keystore
+          echo "GATE keystore_bytes=$(stat -c %s awlami.keystore)"
       - uses: actions/cache@v4
         with:
           path: Library
-          key: Library-Android-${{ github.sha }}
+          key: Library-Android-${{ github.run_number }}
           restore-keys: Library-Android-
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          AWLAMI_KEYSTORE_PATH: /github/workspace/awlami.keystore
+          AWLAMI_KEYSTORE_PASSWORD: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
+          ZONE_KEYSTORE_ALIAS: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
+          ZONE_KEYSTORE_PASS: ${{ secrets.ZONE_KEYSTORE_PASS }}
         with:
           targetPlatform: Android
           unityVersion: 2022.3.62f3
+          buildMethod: BuildScript.BuildAndroid
           androidExportType: androidPackage
           buildsPath: build
       - name: gates
@@ -27,7 +39,9 @@ jobs:
           APK=$(find build -name '*.apk' | head -1)
           echo "GATE apk=$APK apk_bytes=$(stat -c %s "$APK")"
           echo "GATE unity=$(grep -m1 m_EditorVersion ProjectSettings/ProjectVersion.txt)"
-          /usr/local/lib/android/sdk/build-tools/34.0.0/apksigner verify --print-certs "$APK" | head -5
+          BT=/usr/local/lib/android/sdk/build-tools/34.0.0
+          "$BT/apksigner" verify --print-certs "$APK" | head -6 || echo "GATE signature=FAIL"
+          echo "GATE signature_ok=$("$BT/apksigner" verify "$APK" >/dev/null 2>&1 && echo true || echo false)"
       - uses: actions/upload-artifact@v4
         with:
           name: build-Android

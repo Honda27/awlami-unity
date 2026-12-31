@@ -14,6 +14,9 @@ public static class BuildScript
 
     public static void BuildAndroid()
     {
+        // التركيب الأول — المشهد بيتجهّز قبل أي بناء، والعدد بيتطبع في GATE mounted
+        try { SceneBuilder.Mount(); } catch (Exception e) { Debug.Log("GATE_MOUNT threw=" + e.Message); }
+
         string outDir = Environment.GetEnvironmentVariable("BUILD_OUT_DIR") ?? "build";
         Directory.CreateDirectory(outDir);
         string apk = Path.Combine(outDir, "awlamy-zone.apk");
