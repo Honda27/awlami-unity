@@ -3,7 +3,15 @@
 // ورا NAT. Mirror ماعندهوش ولا واحدة. عشان نختار مزوّد من غير ما نلمس الملفات اللي
 // بتستخدم اللوبي، كل الكود بيتكلم مع ILobbyProvider، والتنفيذ يتغيّر لوحده:
 //   WorkerLobbyProvider  → HTTP على Cloudflare Worker (دليل بس، مش ريلاي)
-//   EosLobbyProvider     → Epic Online Services (دليل + ريلاي، مجاني)
+//   EosLobbyProvider     → Epic Online Services (دليل + ريلاي P2P، مجاني) — ده اللي اتقرر
+//
+// مقابل كل دالة هنا في EOS:
+//   CreateRoom  → EOS_Lobby_CreateLobby + attributes (code, region, players)
+//   FindRoom    → EOS_LobbySearch بفلتر على الـcode، وبعدها EOS_Lobby_JoinLobby
+//   ListRooms   → EOS_LobbySearch بفلتر على region و isPrivate = false
+//   UpdateRoom  → EOS_Lobby_UpdateLobby (عدد اللاعبين)
+//   Leave       → EOS_Lobby_LeaveLobby
+//   النقل نفسه  → EOS_P2P (مش من هنا — ده Mirror transport)
 // اللي بيستخدم اللوبي مبيعرفش مين اللي تحته.
 using System;
 using System.Collections;
@@ -35,8 +43,8 @@ namespace Awlamy.Net
         // قايمة الغرف العامة في منطقة
         IEnumerator ListRooms(string region, Action<List<LobbyRoom>> onDone, Action<string> onError);
 
-        // الغرفة بتقول إنها لسه عايشة وعدد اللاعبين — من غيرها الغرفة بتتشال بعد مهلة
-        IEnumerator Heartbeat(string code, int players, Action onDone, Action<string> onError);
+        // تحديث حالة الغرفة (عدد اللاعبين، جاهزة/شغالة) — على EOS دي EOS_Lobby_UpdateLobby
+        IEnumerator UpdateRoom(string code, int players, Action onDone, Action<string> onError);
 
         // الهوست خرج
         IEnumerator Leave(string code, Action onDone, Action<string> onError);
