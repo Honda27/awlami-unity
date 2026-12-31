@@ -59,7 +59,8 @@ namespace Awlamy.Net
             }
 
             // ترتيب الوسائط في SDK يونيتي: (serverKey, scheme, host, port)
-            _client = new Client(_config.serverKey, _config.scheme, _config.host, _config.port);
+            // ترتيب المُنشئ: (scheme, host, port, serverKey) — الخطأ CS1503 في البناء ٦ أثبت الترتيب
+            _client = new Client(_config.scheme, _config.host, _config.port, _config.serverKey);
 
             var auth = _client.AuthenticateDeviceAsync(deviceId, NetBridge.NickName);
             yield return Await(auth);
@@ -180,6 +181,19 @@ namespace Awlamy.Net
         }
 
         // ── أدوات ───────────────────────────────────────────────────────
+        // ListMatchesAsync بيرجّع IApiMatch مش IMatch — تحويل صريح بدل ما نغيّر النوع
+        private static LobbyRoom ToRoom(IApiMatch m, bool isPrivate) => new LobbyRoom
+        {
+            code = m.MatchId,
+            name = string.IsNullOrEmpty(m.Label) ? m.MatchId : m.Label,
+            region = "",
+            players = m.Size,
+            maxPlayers = m.Size > 0 ? m.Size : 30,
+            address = "",
+            port = 0,
+            isPrivate = isPrivate
+        };
+
         private static LobbyRoom ToRoom(IMatch m, bool isPrivate) => new LobbyRoom
         {
             code = m.Id,
