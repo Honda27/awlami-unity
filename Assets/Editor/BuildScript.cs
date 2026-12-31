@@ -40,6 +40,21 @@ public static class BuildScript
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
         PlayerSettings.bundleVersion = Env("AWLAMI_VERSION") is var v && !string.IsNullOrEmpty(v) ? v : PlayerSettings.bundleVersion;
 
+        // النسخة والكوميت بيتحطوا في البناء أوتوماتيك (قاعدة ثابتة: مفيش بناء من غير رقم)
+        string commit = Env("GITHUB_SHA"); if (commit.Length > 8) commit = commit.Substring(0, 8);
+        if (commit == "") commit = Env("AWLAMI_COMMIT"); if (commit == "") commit = "local";
+        string buildNo = Env("GITHUB_RUN_NUMBER"); if (buildNo == "") buildNo = "0";
+        int code = 0; int.TryParse(buildNo, out code);
+        if (code > 0) PlayerSettings.Android.bundleVersionCode = code;
+        if (PlayerSettings.bundleVersion == "" || PlayerSettings.bundleVersion == null)
+            PlayerSettings.bundleVersion = "1.0." + code;
+        System.IO.Directory.CreateDirectory("Assets/Resources");
+        System.IO.File.WriteAllText("Assets/Resources/build_info.txt",
+            "version=" + PlayerSettings.bundleVersion + "\ncode=" + PlayerSettings.Android.bundleVersionCode +
+            "\ncommit=" + commit + "\nunity=" + Application.unityVersion + "\nbuilt=" + DateTime.UtcNow.ToString("o") + "\n");
+        AssetDatabase.ImportAsset("Assets/Resources/build_info.txt");
+        Debug.Log("GATE version=" + PlayerSettings.bundleVersion + " versionCode=" + PlayerSettings.Android.bundleVersionCode + " commit=" + commit);
+
         var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         Debug.Log("GATE scenes=" + scenes.Length + " " + string.Join(",", scenes));
 
