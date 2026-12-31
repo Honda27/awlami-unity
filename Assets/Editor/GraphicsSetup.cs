@@ -62,6 +62,59 @@ public static class GraphicsSetup
             EditorSceneManager.SaveScene(scene);
         }
 
+        // ضباب حجمي حقيقي: الـfeature بيتضاف على الـURP renderer asset
+        int fogFeatures = 0;
+        foreach (var guid in AssetDatabase.FindAssets("t:UniversalRendererData"))
+        {
+            var path = AssetDatabase.GUIDToAssetPath(guid);
+            var rd = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path);
+            if (rd == null) continue;
+            if (!rd.rendererFeatures.OfType<VolumetricFogFeature>().Any())
+            {
+                var f = ScriptableObject.CreateInstance<VolumetricFogFeature>();
+                f.name = "Awlamy Volumetric Fog";
+                AssetDatabase.AddObjectToAsset(f, rd);
+                rd.rendererFeatures.Add(f);
+                EditorUtility.SetDirty(rd);
+                fogFeatures++;
+            }
+            Debug.Log("GATE_GFX fog_feature_on=" + path + " count=" + rd.rendererFeatures.Count);
+        }
+
+        // نيون: مادة واحدة بإصدار عالي + ٣ لافتات في المشهد عشان الـBloom يبان
+        var neonPath = DIR + "/Neon.mat";
+        var neon = AssetDatabase.LoadAssetAtPath<Material>(neonPath);
+        if (neon == null)
+        {
+            neon = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            neon.name = "Neon";
+            neon.EnableKeyword("_EMISSION");
+            neon.SetColor("_BaseColor", new Color(0.05f, 0.05f, 0.08f));
+            neon.SetColor("_EmissionColor", new Color(2.8f, 0.35f, 3.4f) * 2.0f);
+            neon.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            AssetDatabase.CreateAsset(neon, neonPath);
+        }
+        int signs = 0;
+        if (File.Exists(SCENE))
+        {
+            var sc = EditorSceneManager.OpenScene(SCENE, OpenSceneMode.Single);
+            for (int i = 0; i < 3; i++)
+            {
+                string nm = "NeonSign_" + (i + 1);
+                if (GameObject.Find(nm) != null) continue;
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                q.name = nm;
+                q.transform.position = new Vector3(-10f + i * 10f, 4.5f, 20f);
+                q.transform.rotation = Quaternion.Euler(0, 180, 0);
+                q.transform.localScale = new Vector3(3f, 1.2f, 1f);
+                q.GetComponent<MeshRenderer>().sharedMaterial = neon;
+                signs++;
+            }
+            EditorSceneManager.MarkSceneDirty(sc);
+            EditorSceneManager.SaveScene(sc);
+        }
+        Debug.Log("GATE_GFX neon_mat=" + (neon != null) + " emission=" + (neon != null ? neon.GetColor("_EmissionColor").ToString("0.0") : "-") + " signs_added=" + signs);
+
         // تركيب FootIK على الشخصيات اللي عندها Animator
         int ik = 0;
         foreach (var a in Object.FindObjectsOfType<Animator>())
