@@ -14,6 +14,9 @@ public static class BuildScript
 
     public static void BuildAndroid()
     {
+        // الصورة أول: ACES + Bloom + ضباب + FootIK، وبيطبع GATE_GFX
+        try { GraphicsSetup.Apply(); } catch (Exception e) { Debug.Log("GATE_GFX threw=" + e.Message); }
+
         // التركيب الأول — المشهد بيتجهّز قبل أي بناء، والعدد بيتطبع في GATE mounted
         try { SceneBuilder.Mount(); } catch (Exception e) { Debug.Log("GATE_MOUNT threw=" + e.Message); }
 
