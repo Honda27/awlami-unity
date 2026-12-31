@@ -13,6 +13,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Nakama;
 using UnityEngine;
@@ -56,7 +57,8 @@ namespace Awlamy.Net
                 PlayerPrefs.Save();
             }
 
-            _client = new Client(_config.scheme, _config.host, _config.port, _config.serverKey);
+            // ترتيب الوسائط في SDK يونيتي: (serverKey, scheme, host, port)
+            _client = new Client(_config.serverKey, _config.scheme, _config.host, _config.port);
 
             var auth = _client.AuthenticateDeviceAsync(deviceId, NetBridge.NickName);
             yield return Await(auth);
@@ -69,7 +71,7 @@ namespace Awlamy.Net
             _session = auth.Result;
 
             _socket = _client.NewSocket();
-            var connect = _socket.ConnectAsync(_session, true);
+            var connect = _socket.ConnectAsync(_session);
             yield return Await(connect);
             if (connect.IsFaulted)
             {
