@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c43c54985a073e192acc922c1d3c6980, type: 3}
+  m_Name: EosConfig
+  m_EditorClassIdentifier: 
+  productId: 25b9cdedb8924e06af4c60dbdb4e68ac
+  sandboxId: 40d3a29777bc4f1284f8183095b43b8c
+  deploymentId: e4929bf72f2146a6bd1c82c1107ed5b9
+  clientId: xyza7891z0D8QnZKtrBusgTn9SP7ZxfR
+  p2pSocketName: awlamy
+  maxPlayers: 30
