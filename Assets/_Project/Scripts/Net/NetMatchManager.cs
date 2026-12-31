@@ -46,6 +46,9 @@ namespace Awlamy.Net
         protected override void Awake()
         {
             base.Awake();
+            // الأصل في Resources/EosConfig — يعني الإعدادات بتتقرا وقت التشغيل،
+            // مش مدفونة في الكود، ولو الحقل في الـInspector فاضي بيلاقيها لوحده
+            if (_config == null) _config = Resources.Load<EosConfig>("EosConfig");
             Config = _config;
         }
 

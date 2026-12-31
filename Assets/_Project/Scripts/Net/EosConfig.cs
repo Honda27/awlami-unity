@@ -22,15 +22,15 @@ namespace Awlamy.Net
         public string clientId = "";
 
         [Header("التشغيل")]
-        [Tooltip("مفتاح تشفير الاتصال P2P — يتولّد مرة ويتحفظ، مش بيتغير")]
-        public string p2pSocketKey = "";
+        [Tooltip("اسم سوكيت EOS P2P — نص عادي مش سر، بيتكتب مرة وبيفضل")]
+        public string p2pSocketName = "awlamy";
         [Tooltip("أقصى عدد لاعبين في الغرفة")]
         public int maxPlayers = 30;
 
         public bool IsComplete =>
             !string.IsNullOrEmpty(productId) && !string.IsNullOrEmpty(sandboxId) &&
             !string.IsNullOrEmpty(deploymentId) && !string.IsNullOrEmpty(clientId) &&
-            !string.IsNullOrEmpty(p2pSocketKey);
+            !string.IsNullOrEmpty(p2pSocketName);
 
         // رسالة واحدة واضحة بدل ما اللعبة تفشل بصمت
         public string MissingFields()
@@ -40,7 +40,7 @@ namespace Awlamy.Net
             if (string.IsNullOrEmpty(sandboxId)) m += "sandboxId ";
             if (string.IsNullOrEmpty(deploymentId)) m += "deploymentId ";
             if (string.IsNullOrEmpty(clientId)) m += "clientId ";
-            if (string.IsNullOrEmpty(p2pSocketKey)) m += "p2pSocketKey ";
+            if (string.IsNullOrEmpty(p2pSocketName)) m += "p2pSocketName ";
             return m.Trim();
         }
     }
