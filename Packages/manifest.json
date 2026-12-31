@@ -56,7 +56,8 @@
     "com.unity.cloud.gltfast": "6.9.1",
     "com.playeveryware.eos": "6.3.2",
     "com.heroiclabs.nakama-unity": "3.23.0",
-    "com.crashkonijn.goap": "3.1.2"
+    "com.crashkonijn.goap": "3.1.2",
+    "com.unity.localization": "1.5.9"
   },
   "scopedRegistries": [
     {
