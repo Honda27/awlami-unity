@@ -1,7 +1,4 @@
 using UnityEngine;
-using Photon.Pun;
-
-
 public class AimTargetController : MonoBehaviourPun
 {
     [SerializeField] private Transform _aimTarget;

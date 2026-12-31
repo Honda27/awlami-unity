@@ -1,6 +1,4 @@
 using UnityEngine;
-using Photon.Pun;
-
 public class BotDeadState : IState
 {
     private readonly BotStateMachine _sm;
