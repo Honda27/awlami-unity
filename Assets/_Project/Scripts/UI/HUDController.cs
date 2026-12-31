@@ -169,7 +169,7 @@ public class HUDController : MonoBehaviour
 
     private void OnPlayerEliminated(string playerId, int placement)
     {
-        if (playerId == NetBridge.LocalUserId)
+        if (playerId == GameManager.Instance?.LocalPlayerId)
         {
             _myPlacement = placement;
             
