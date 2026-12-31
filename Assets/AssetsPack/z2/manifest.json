@@ -1,0 +1,5220 @@
+{
+ "pack": "zone-unity-assets",
+ "built": "2026-12-31",
+ "target": "Unity (mobile)",
+ "totals": {
+  "files": 649,
+  "size_mb": 77.37
+ },
+ "counts": {
+  "character_fbx": 4,
+  "character_lods": 8,
+  "animations": 2,
+  "animals": 3,
+  "rocketbox_civilians": 40,
+  "furniture_fbx": 120,
+  "audio_ogg": 73,
+  "polyhaven_textures": 120,
+  "ambientcg_textures": 20
+ },
+ "notes": [
+  "Unity does not read .glb natively - every model ships as FBX.",
+  "No WebP anywhere; textures are JPG (PNG only where alpha is needed).",
+  "Character LODs carry no textures - they reuse the base character material.",
+  "Rocketbox civilians: 2048 TGA rescaled to 512 JPG, rigged, no animations."
+ ],
+ "files": [
+  {
+   "path": "fbx/camel-slim.fbx",
+   "format": "FBX",
+   "size_mb": 2.96,
+   "size_bytes": 3103020,
+   "licence": "CC0 1.0 — public domain (creditText: Grab3D)",
+   "source": "grab3d.com"
+  },
+  {
+   "path": "fbx/crypto_2k.fbx",
+   "format": "FBX",
+   "size_mb": 1.28,
+   "size_bytes": 1339084,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/crypto_lod1.fbx",
+   "format": "FBX",
+   "size_mb": 0.74,
+   "size_bytes": 772764,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/crypto_lod2.fbx",
+   "format": "FBX",
+   "size_mb": 0.45,
+   "size_bytes": 472492,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/donkey-slim.fbx",
+   "format": "FBX",
+   "size_mb": 1.07,
+   "size_bytes": 1121068,
+   "licence": "CC0 1.0 — public domain (creditText: Grab3D)",
+   "source": "grab3d.com"
+  },
+  {
+   "path": "fbx/gas_mask_2k.fbx",
+   "format": "FBX",
+   "size_mb": 1.74,
+   "size_bytes": 1822524,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/gas_mask_lod1.fbx",
+   "format": "FBX",
+   "size_mb": 0.98,
+   "size_bytes": 1026060,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/gas_mask_lod2.fbx",
+   "format": "FBX",
+   "size_mb": 0.58,
+   "size_bytes": 611756,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/goat-slim.fbx",
+   "format": "FBX",
+   "size_mb": 4.31,
+   "size_bytes": 4516316,
+   "licence": "CC0 1.0 — public domain (creditText: Grab3D)",
+   "source": "grab3d.com"
+  },
+  {
+   "path": "fbx/rifle_idle_inplace_anim.fbx",
+   "format": "FBX (skeleton + animation, no mesh)",
+   "size_mb": 0.44,
+   "size_bytes": 462556,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/rifle_run_inplace_anim.fbx",
+   "format": "FBX (skeleton + animation, no mesh)",
+   "size_mb": 0.4,
+   "size_bytes": 417996,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/swat_guy_2k.fbx",
+   "format": "FBX",
+   "size_mb": 1.98,
+   "size_bytes": 2076988,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/swat_guy_lod1.fbx",
+   "format": "FBX",
+   "size_mb": 1.13,
+   "size_bytes": 1185708,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/swat_guy_lod2.fbx",
+   "format": "FBX",
+   "size_mb": 0.67,
+   "size_bytes": 706892,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/vanguard_2k.fbx",
+   "format": "FBX",
+   "size_mb": 1.11,
+   "size_bytes": 1159612,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/vanguard_lod1.fbx",
+   "format": "FBX",
+   "size_mb": 0.69,
+   "size_bytes": 721516,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/vanguard_lod2.fbx",
+   "format": "FBX",
+   "size_mb": 0.47,
+   "size_bytes": 493900,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/camel-slim.fbm/rig_basecolor.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.47,
+   "size_bytes": 488657,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/camel-slim.fbm/rig_normal.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.32,
+   "size_bytes": 337562,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/crypto_2k.fbm/Ch45_1001_Diffuse.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.32,
+   "size_bytes": 339939,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/crypto_2k.fbm/Ch45_1001_Emissive.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.01,
+   "size_bytes": 5738,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/crypto_2k.fbm/Ch45_1001_Normal.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.45,
+   "size_bytes": 468725,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/donkey-slim.fbm/Image_0.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.49,
+   "size_bytes": 510821,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/donkey-slim.fbm/Image_2.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.15,
+   "size_bytes": 154672,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/gas_mask_2k.fbm/Ch35_1001_Diffuse.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.28,
+   "size_bytes": 293109,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/gas_mask_2k.fbm/Ch35_1001_Normal.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.41,
+   "size_bytes": 428348,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/gas_mask_2k.fbm/Ch35_1002_Diffuse.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.22,
+   "size_bytes": 235258,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/gas_mask_2k.fbm/Ch35_1002_Normal.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.4,
+   "size_bytes": 416138,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/gas_mask_2k.fbm/Ch35_1003_Diffuse.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.28,
+   "size_bytes": 289355,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/gas_mask_2k.fbm/Ch35_1003_Normal.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.45,
+   "size_bytes": 473036,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/goat-slim.fbm/Image_0.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.6,
+   "size_bytes": 625394,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/goat-slim.fbm/Image_2.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.32,
+   "size_bytes": 339192,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/swat_guy_2k.fbm/Ch15_1001_Diffuse.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.4,
+   "size_bytes": 416616,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/swat_guy_2k.fbm/Ch15_1001_Normal.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.5,
+   "size_bytes": 521186,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/swat_guy_2k.fbm/Ch15_1002_Diffuse.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.32,
+   "size_bytes": 337587,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/swat_guy_2k.fbm/Ch15_1002_Emissive.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.0,
+   "size_bytes": 3269,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/swat_guy_2k.fbm/Ch15_1002_Normal.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.48,
+   "size_bytes": 507512,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/vanguard_2k.fbm/vanguard_diffuse1.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.35,
+   "size_bytes": 370301,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "fbx/vanguard_2k.fbm/vanguard_normal.png",
+   "format": "PNG (FBX sidecar texture)",
+   "size_mb": 0.41,
+   "size_bytes": 429192,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/ambientcg/Gravel043_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 105829,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Gravel043_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 92705,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground037_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.11,
+   "size_bytes": 118159,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground037_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 102801,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground068_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 97214,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground068_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 99052,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground103_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 86489,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground103_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 92735,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground106_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 89417,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground106_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 86416,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground108_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.11,
+   "size_bytes": 113302,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground108_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 98706,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground109_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 78509,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground109_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 73064,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground110_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.11,
+   "size_bytes": 114944,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground110_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.11,
+   "size_bytes": 116775,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground111_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 109079,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground111_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 74280,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground112_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 105712,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/ambientcg/Ground112_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 79732,
+   "licence": "CC0 1.0 Universal (docs.ambientcg.com/license)",
+   "source": "ambientcg.com"
+  },
+  {
+   "path": "textures/camel-slim/rig_basecolor.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 73560,
+   "licence": "CC0 1.0 — public domain (creditText: Grab3D)",
+   "source": "grab3d.com"
+  },
+  {
+   "path": "textures/camel-slim/rig_metallic-rig_roughness.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 28026,
+   "licence": "CC0 1.0 — public domain (creditText: Grab3D)",
+   "source": "grab3d.com"
+  },
+  {
+   "path": "textures/camel-slim/rig_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 42544,
+   "licence": "CC0 1.0 — public domain (creditText: Grab3D)",
+   "source": "grab3d.com"
+  },
+  {
+   "path": "textures/crypto_2k/Ch45_1001_Diffuse.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 46200,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/crypto_2k/Ch45_1001_Emissive.jpg",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 3751,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/crypto_2k/Ch45_1001_Glossiness.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 48093,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/crypto_2k/Ch45_1001_Normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 76087,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/crypto_2k/Ch45_1001_Specular.jpg",
+   "format": "JPG",
+   "size_mb": 0.02,
+   "size_bytes": 21967,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/donkey-slim/Image_0.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 87481,
+   "licence": "CC0 1.0 — public domain (creditText: Grab3D)",
+   "source": "grab3d.com"
+  },
+  {
+   "path": "textures/donkey-slim/Image_1.jpg",
+   "format": "JPG",
+   "size_mb": 0.02,
+   "size_bytes": 16415,
+   "licence": "CC0 1.0 — public domain (creditText: Grab3D)",
+   "source": "grab3d.com"
+  },
+  {
+   "path": "textures/donkey-slim/Image_2.jpg",
+   "format": "JPG",
+   "size_mb": 0.01,
+   "size_bytes": 14567,
+   "licence": "CC0 1.0 — public domain (creditText: Grab3D)",
+   "source": "grab3d.com"
+  },
+  {
+   "path": "textures/gas_mask_2k/Ch35_1001_Diffuse.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 36484,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/gas_mask_2k/Ch35_1001_Glossiness.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 43107,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/gas_mask_2k/Ch35_1001_Normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 61668,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/gas_mask_2k/Ch35_1001_Specular.jpg",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4594,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/gas_mask_2k/Ch35_1002_Diffuse.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 29303,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/gas_mask_2k/Ch35_1002_Glossiness.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 40085,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/gas_mask_2k/Ch35_1002_Normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 70363,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/gas_mask_2k/Ch35_1002_Specular.jpg",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 5218,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/gas_mask_2k/Ch35_1003_Diffuse.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 37787,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/gas_mask_2k/Ch35_1003_Glossiness.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 46567,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/gas_mask_2k/Ch35_1003_Normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 84543,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/gas_mask_2k/Ch35_1003_Specular.jpg",
+   "format": "JPG",
+   "size_mb": 0.01,
+   "size_bytes": 9361,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/goat-slim/Image_0.jpg",
+   "format": "JPG",
+   "size_mb": 0.14,
+   "size_bytes": 142215,
+   "licence": "CC0 1.0 — public domain (creditText: Grab3D)",
+   "source": "grab3d.com"
+  },
+  {
+   "path": "textures/goat-slim/Image_1.jpg",
+   "format": "JPG",
+   "size_mb": 0.01,
+   "size_bytes": 9980,
+   "licence": "CC0 1.0 — public domain (creditText: Grab3D)",
+   "source": "grab3d.com"
+  },
+  {
+   "path": "textures/goat-slim/Image_2.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 34815,
+   "licence": "CC0 1.0 — public domain (creditText: Grab3D)",
+   "source": "grab3d.com"
+  },
+  {
+   "path": "textures/polyhaven/aerial_beach_01_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 35348,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/aerial_beach_01_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 84987,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/aerial_rocks_01_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 109635,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/aerial_rocks_01_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.13,
+   "size_bytes": 134401,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/aerial_rocks_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 98918,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/aerial_rocks_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 109484,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/aerial_rocks_04_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 107105,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/aerial_rocks_04_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.12,
+   "size_bytes": 124217,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/asphalt_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 101983,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/asphalt_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 70714,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/beige_wall_001_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4672,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/beige_wall_001_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.02,
+   "size_bytes": 21758,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/brick_4_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 93486,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/brick_4_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 78606,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/brick_wall_001_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 76619,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/brick_wall_001_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 90597,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/castle_brick_02_red_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 103502,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/castle_brick_02_red_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.12,
+   "size_bytes": 121774,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/castle_wall_slates_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 100883,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/castle_wall_slates_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.11,
+   "size_bytes": 115267,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/coast_land_rocks_01_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 71737,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/coast_land_rocks_01_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 107581,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/coast_sand_01_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 81520,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/coast_sand_01_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 87778,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/coast_sand_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 77499,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/coast_sand_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 87219,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/coast_sand_05_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 71360,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/coast_sand_05_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.12,
+   "size_bytes": 122705,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/coast_sand_rocks_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 71840,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/coast_sand_rocks_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.12,
+   "size_bytes": 121074,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/concrete_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 70866,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/concrete_floor_01_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 104535,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/concrete_floor_01_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 52683,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/concrete_floor_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 108612,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/concrete_floor_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 34345,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/concrete_floor_worn_001_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 31868,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/concrete_floor_worn_001_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.01,
+   "size_bytes": 15491,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/concrete_layers_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 39016,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/concrete_layers_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 27663,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/concrete_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.02,
+   "size_bytes": 23406,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/concrete_wall_003_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 74727,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/concrete_wall_003_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 57882,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/cracked_concrete_wall_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 100790,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/cracked_concrete_wall_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 64553,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/dirt_aerial_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 61328,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/dirt_aerial_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 56878,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/dirty_concrete_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 77627,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/dirty_concrete_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 75830,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/ganges_river_pebbles_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 87024,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/ganges_river_pebbles_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.12,
+   "size_bytes": 128539,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/gravel_concrete_03_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 66027,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/gravel_concrete_03_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 30211,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/gravel_embedded_concrete_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 108577,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/gravel_embedded_concrete_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.11,
+   "size_bytes": 119048,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/gravelly_sand_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 84547,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/gravelly_sand_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 104286,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/gray_rocks_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 93878,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/gray_rocks_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.12,
+   "size_bytes": 124949,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/grey_plaster_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 86777,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/grey_plaster_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.02,
+   "size_bytes": 20985,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/japanese_stone_wall_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 85496,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/japanese_stone_wall_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 100920,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/laminate_floor_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 44259,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/laminate_floor_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.01,
+   "size_bytes": 15257,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/medieval_blocks_03_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 83884,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/medieval_blocks_03_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.13,
+   "size_bytes": 134952,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/mud_cracked_dry_03_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 84077,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/mud_cracked_dry_03_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.12,
+   "size_bytes": 126507,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/oak_veneer_01_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 47134,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/oak_veneer_01_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.01,
+   "size_bytes": 10528,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/painted_plaster_wall_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 34350,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/painted_plaster_wall_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 32673,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/plaster_grey_04_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 51323,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/plaster_grey_04_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 66270,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/plywood_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 58411,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/plywood_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.02,
+   "size_bytes": 22173,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/red_brick_03_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 84105,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/red_brick_03_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 69790,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/red_brick_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 57831,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/red_brick_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 75560,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/red_bricks_04_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 88014,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/red_bricks_04_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 94286,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/red_laterite_soil_stones_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 64739,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/red_laterite_soil_stones_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.12,
+   "size_bytes": 123514,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rock_01_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 83664,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rock_01_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 50881,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rock_boulder_dry_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 78544,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rock_boulder_dry_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 53702,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rock_face_03_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 72897,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rock_face_03_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 96241,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rocks_ground_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.11,
+   "size_bytes": 120357,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rocks_ground_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.13,
+   "size_bytes": 133144,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rocky_terrain_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 63601,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rocky_terrain_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 72766,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rocky_trail_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 65541,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rocky_trail_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.11,
+   "size_bytes": 117948,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rocky_trail_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 97512,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rocky_trail_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.13,
+   "size_bytes": 137767,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rustic_stone_wall_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 72574,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/rustic_stone_wall_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.11,
+   "size_bytes": 110855,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/sand_01_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 68003,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/sand_01_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 89928,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/sandy_gravel_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 65639,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/sandy_gravel_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 68658,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/sandy_gravel_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 43812,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/sandy_gravel_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 66274,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/stone_brick_wall_001_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 70331,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/stone_brick_wall_001_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.09,
+   "size_bytes": 97564,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/stone_tiles_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 63935,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/stone_tiles_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 62647,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/stone_wall_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 79627,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/stone_wall_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.12,
+   "size_bytes": 120855,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/weathered_brown_planks_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 63524,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/weathered_brown_planks_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 46118,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/white_plaster_02_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 58921,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/white_plaster_02_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 31557,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/wood_table_001_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 52557,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/wood_table_001_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.01,
+   "size_bytes": 5532,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/wood_table_worn_diff.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 50372,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/polyhaven/wood_table_worn_nor.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 30887,
+   "licence": "CC0 — 'Our assets are all licensed as CC0' (polyhaven.com/license)",
+   "source": "polyhaven.com"
+  },
+  {
+   "path": "textures/swat_guy_2k/Ch15_1001_Diffuse.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 75483,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/swat_guy_2k/Ch15_1001_Glossiness.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 27996,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/swat_guy_2k/Ch15_1001_Normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 103766,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/swat_guy_2k/Ch15_1001_Specular.jpg",
+   "format": "JPG",
+   "size_mb": 0.01,
+   "size_bytes": 6711,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/swat_guy_2k/Ch15_1002_Diffuse.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 56004,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/swat_guy_2k/Ch15_1002_Emissive.jpg",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 2860,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/swat_guy_2k/Ch15_1002_Glossiness.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 58583,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/swat_guy_2k/Ch15_1002_Normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.1,
+   "size_bytes": 105617,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/swat_guy_2k/Ch15_1002_Specular.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 50882,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/vanguard_2k/vanguard_diffuse1.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 79794,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/vanguard_2k/vanguard_normal.png",
+   "format": "PNG",
+   "size_mb": 0.42,
+   "size_bytes": 435964,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "textures/vanguard_2k/vanguard_specular.png",
+   "format": "PNG",
+   "size_mb": 0.44,
+   "size_bytes": 457914,
+   "licence": "Mixamo / Adobe — royalty free for personal, commercial and non-profit projects (helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)",
+   "source": "mixamo.com (signed export URL, 2026-12-31)"
+  },
+  {
+   "path": "models/bathroomCabinet.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 20391,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/bathroomMirror.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 20842,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/bathroomSink.fbx",
+   "format": "FBX",
+   "size_mb": 0.05,
+   "size_bytes": 51074,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/bathtub.fbx",
+   "format": "FBX",
+   "size_mb": 0.09,
+   "size_bytes": 90329,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/bear.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 34615,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/bedBunk.fbx",
+   "format": "FBX",
+   "size_mb": 0.08,
+   "size_bytes": 80621,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/bedDouble.fbx",
+   "format": "FBX",
+   "size_mb": 0.05,
+   "size_bytes": 49182,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/bedSingle.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 40651,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/bench.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 25189,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/benchCushion.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 27976,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/benchCushionLow.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 24048,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/bookcaseClosed.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 44753,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/bookcaseClosedDoors.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 44087,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/bookcaseClosedWide.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 44501,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/bookcaseOpen.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 38322,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/bookcaseOpenLow.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 26397,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/books.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 19460,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/cabinetBed.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 21867,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/cabinetBedDrawer.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 36444,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/cabinetBedDrawerTable.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 29572,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/cabinetTelevision.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 25399,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/cabinetTelevisionDoors.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 35966,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/cardboardBoxClosed.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 17647,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/cardboardBoxOpen.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 17731,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/ceilingFan.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 41665,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/chair.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 25338,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/chairCushion.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 28023,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/chairDesk.fbx",
+   "format": "FBX",
+   "size_mb": 0.09,
+   "size_bytes": 94494,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/chairRounded.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 36820,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/coatRack.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 27712,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/coatRackStanding.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 33353,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/computerKeyboard.fbx",
+   "format": "FBX",
+   "size_mb": 0.01,
+   "size_bytes": 15581,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/computerMouse.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 20305,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/computerScreen.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 21702,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/desk.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 34432,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/deskCorner.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 41536,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/doorway.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 36950,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/doorwayFront.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 32719,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/doorwayOpen.fbx",
+   "format": "FBX",
+   "size_mb": 0.01,
+   "size_bytes": 14188,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/dryer.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 43516,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/floorCorner.fbx",
+   "format": "FBX",
+   "size_mb": 0.01,
+   "size_bytes": 12791,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/floorCornerRound.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 18718,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/floorFull.fbx",
+   "format": "FBX",
+   "size_mb": 0.01,
+   "size_bytes": 12138,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/floorHalf.fbx",
+   "format": "FBX",
+   "size_mb": 0.01,
+   "size_bytes": 12126,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenBar.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 17813,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenBarEnd.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 31199,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenBlender.fbx",
+   "format": "FBX",
+   "size_mb": 0.05,
+   "size_bytes": 49860,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenCabinet.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 25149,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenCabinetCornerInner.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 17408,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenCabinetCornerRound.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 35557,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenCabinetDrawer 1.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 33161,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenCabinetDrawer.fbx",
+   "format": "FBX",
+   "size_mb": 0.07,
+   "size_bytes": 70715,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenCabinetUpper.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 22025,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenCabinetUpperCorner.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 36881,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenCabinetUpperDouble.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 39194,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenCabinetUpperLow.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 20421,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenCoffeeMachine.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 34141,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenFridge.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 42445,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenFridgeBuiltIn.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 46024,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenFridgeSmall.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 30161,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenMicrowave.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 28120,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenSink.fbx",
+   "format": "FBX",
+   "size_mb": 0.05,
+   "size_bytes": 51101,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenStove.fbx",
+   "format": "FBX",
+   "size_mb": 0.11,
+   "size_bytes": 110912,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/kitchenStoveElectric.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 42075,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/lampRoundFloor.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 20379,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/lampRoundTable.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 20495,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/lampSquareCeiling.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 17695,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/lampSquareFloor.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 17251,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/lampSquareTable.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 17263,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/laptop.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 18846,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/loungeChair.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 24796,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/loungeChairRelax.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 34389,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/loungeSofa.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 24642,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/loungeSofaCorner.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 31299,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/loungeSofaLong.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 30302,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/loungeSofaOttoman.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 19424,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/paneling.fbx",
+   "format": "FBX",
+   "size_mb": 0.01,
+   "size_bytes": 15583,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/pillow.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 19777,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/pillowLong.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 20053,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/plantSmall1.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 25486,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/plantSmall2.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 38858,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/plantSmall3.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 25994,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/pottedPlant.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 23829,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/radio.fbx",
+   "format": "FBX",
+   "size_mb": 0.06,
+   "size_bytes": 62849,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/rugRectangle.fbx",
+   "format": "FBX",
+   "size_mb": 0.01,
+   "size_bytes": 13736,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/rugRound.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 29488,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/rugRounded.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 30261,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/rugSquare.fbx",
+   "format": "FBX",
+   "size_mb": 0.01,
+   "size_bytes": 13765,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/shower.fbx",
+   "format": "FBX",
+   "size_mb": 0.11,
+   "size_bytes": 115452,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/sideTable.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 22669,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/sideTableDrawers.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 41092,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/speaker.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 42472,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/speakerSmall.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 40558,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/stoolBar.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 31083,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/stoolBarSquare.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 25545,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/table.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 24614,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/tableCloth.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 27664,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/tableCoffee.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 22138,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/tableCoffeeGlass.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 24007,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/tableCoffeeGlassSquare.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 24594,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/tableCoffeeSquare.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 22695,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/tableCross.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 33162,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/tableCrossCloth.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 36235,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/tableGlass.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 27626,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/tableRound.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 19914,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/televisionAntenna.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 18509,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/televisionModern.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 19746,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/televisionVintage.fbx",
+   "format": "FBX",
+   "size_mb": 0.05,
+   "size_bytes": 49425,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/toilet.fbx",
+   "format": "FBX",
+   "size_mb": 0.04,
+   "size_bytes": 45766,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/trashcan.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 21667,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/wall.fbx",
+   "format": "FBX",
+   "size_mb": 0.01,
+   "size_bytes": 13211,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/wallCorner.fbx",
+   "format": "FBX",
+   "size_mb": 0.01,
+   "size_bytes": 15138,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/wallCornerRond.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 27496,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/wallDoorway.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 18593,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/wallDoorwayWide.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 18922,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/wallHalf.fbx",
+   "format": "FBX",
+   "size_mb": 0.01,
+   "size_bytes": 13228,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/wallWindow.fbx",
+   "format": "FBX",
+   "size_mb": 0.02,
+   "size_bytes": 25967,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/wallWindowSlide.fbx",
+   "format": "FBX",
+   "size_mb": 0.03,
+   "size_bytes": 32534,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/washer.fbx",
+   "format": "FBX",
+   "size_mb": 0.1,
+   "size_bytes": 108581,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "models/washerDryerStacked.fbx",
+   "format": "FBX",
+   "size_mb": 0.14,
+   "size_bytes": 143192,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/computerNoise_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.11,
+   "size_bytes": 119024,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/computerNoise_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.11,
+   "size_bytes": 120178,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/computerNoise_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.12,
+   "size_bytes": 130861,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/computerNoise_003.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.12,
+   "size_bytes": 123515,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/doorClose_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.02,
+   "size_bytes": 20369,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/doorClose_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.02,
+   "size_bytes": 21561,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/doorClose_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.02,
+   "size_bytes": 20530,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/doorOpen_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.02,
+   "size_bytes": 19616,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/doorOpen_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.02,
+   "size_bytes": 21442,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/doorOpen_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.02,
+   "size_bytes": 19864,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/engineCircular_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.17,
+   "size_bytes": 177470,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/engineCircular_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.19,
+   "size_bytes": 199100,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/engineCircular_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.18,
+   "size_bytes": 188542,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/engineCircular_003.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.18,
+   "size_bytes": 184193,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/engineCircular_004.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.17,
+   "size_bytes": 180870,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/explosionCrunch_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.03,
+   "size_bytes": 28274,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/explosionCrunch_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.05,
+   "size_bytes": 47916,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/explosionCrunch_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.05,
+   "size_bytes": 47907,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/explosionCrunch_003.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.05,
+   "size_bytes": 54824,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/explosionCrunch_004.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.08,
+   "size_bytes": 79250,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/forceField_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.02,
+   "size_bytes": 25672,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/forceField_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.03,
+   "size_bytes": 28947,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/forceField_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.03,
+   "size_bytes": 27647,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/forceField_003.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.02,
+   "size_bytes": 23938,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/forceField_004.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.03,
+   "size_bytes": 26885,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/impactMetal_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 15491,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/impactMetal_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 15305,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/impactMetal_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 12708,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/impactMetal_003.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.02,
+   "size_bytes": 17303,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/impactMetal_004.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 11290,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserLarge_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.02,
+   "size_bytes": 25566,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserLarge_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.03,
+   "size_bytes": 26220,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserLarge_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.03,
+   "size_bytes": 27440,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserLarge_003.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.02,
+   "size_bytes": 26104,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserLarge_004.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.03,
+   "size_bytes": 26283,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserRetro_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 12588,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserRetro_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 12732,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserRetro_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 13130,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserRetro_003.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 14271,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserRetro_004.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 12701,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserSmall_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 7286,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserSmall_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 7448,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserSmall_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 8973,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserSmall_003.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 8179,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/laserSmall_004.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 8632,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/lowFrequency_explosion_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 14317,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/lowFrequency_explosion_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.01,
+   "size_bytes": 9408,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/slime_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.02,
+   "size_bytes": 20870,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/slime_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.15,
+   "size_bytes": 159177,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineLarge_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.18,
+   "size_bytes": 189900,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineLarge_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.2,
+   "size_bytes": 212818,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineLarge_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.2,
+   "size_bytes": 214424,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineLarge_003.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.2,
+   "size_bytes": 214580,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineLarge_004.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.2,
+   "size_bytes": 210809,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineLow_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.1,
+   "size_bytes": 99760,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineLow_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.09,
+   "size_bytes": 99120,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineLow_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.07,
+   "size_bytes": 72688,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineLow_003.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.08,
+   "size_bytes": 85760,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineLow_004.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.1,
+   "size_bytes": 100444,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineSmall_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.11,
+   "size_bytes": 116880,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineSmall_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.13,
+   "size_bytes": 133181,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineSmall_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.11,
+   "size_bytes": 120467,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineSmall_003.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.12,
+   "size_bytes": 129935,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngineSmall_004.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.12,
+   "size_bytes": 130520,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngine_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.1,
+   "size_bytes": 109059,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngine_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.12,
+   "size_bytes": 121385,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngine_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.11,
+   "size_bytes": 111072,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/spaceEngine_003.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.06,
+   "size_bytes": 67503,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/thrusterFire_000.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.19,
+   "size_bytes": 201216,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/thrusterFire_001.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.19,
+   "size_bytes": 204218,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/thrusterFire_002.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.2,
+   "size_bytes": 205657,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/thrusterFire_003.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.19,
+   "size_bytes": 196273,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "audio/thrusterFire_004.ogg",
+   "format": "OGG (Vorbis)",
+   "size_mb": 0.2,
+   "size_bytes": 209339,
+   "licence": "CC0 — Kenney (kenney.nl), 'You may use these graphics in personal and commercial projects'",
+   "source": "kenney.nl"
+  },
+  {
+   "path": "rocketbox/Business_Female_01/Business_Female_01.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Female_01/Business_Female_01.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.5,
+   "size_bytes": 525644,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Female_01/f014_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 39163,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Female_01/f014_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 44090,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Female_01/f014_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 48287,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Female_01/f014_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 36633,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Female_02/Business_Female_02.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Female_02/Business_Female_02.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.5,
+   "size_bytes": 520620,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Female_02/f015_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 47978,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Female_02/f015_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 48088,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Female_02/f015_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 68977,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Female_02/f015_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 35627,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_01/Business_Male_01.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_01/Business_Male_01.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.44,
+   "size_bytes": 462332,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_01/m005_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 33897,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_01/m005_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 42757,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_01/m005_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 40344,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_01/m005_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 27425,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_02/Business_Male_02.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_02/Business_Male_02.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.44,
+   "size_bytes": 462444,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_02/m008_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 38165,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_02/m008_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 53862,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_02/m008_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 38943,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_02/m008_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.02,
+   "size_bytes": 25817,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_03/Business_Male_03.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_03/Business_Male_03.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.45,
+   "size_bytes": 474188,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_03/m020_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 37553,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_03/m020_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 41209,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_03/m020_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 45335,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Business_Male_03/m020_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 38787,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_01/Construction_Male_01.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_01/Construction_Male_01.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.55,
+   "size_bytes": 580796,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_01/m111_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 87384,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_01/m111_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 48154,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_01/m111_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 50746,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_01/m111_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 32973,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_02/Construction_Male_02.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_02/Construction_Male_02.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.46,
+   "size_bytes": 483132,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_02/m101_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 48370,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_02/m101_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 47869,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_02/m101_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 46099,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_02/m101_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 31115,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_03/Construction_Male_03.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_03/Construction_Male_03.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.51,
+   "size_bytes": 536780,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_03/m102_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 47477,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_03/m102_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 57028,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_03/m102_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 35829,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_03/m102_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 29340,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_04/Construction_Male_04.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_04/Construction_Male_04.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.54,
+   "size_bytes": 563116,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_04/m103_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 54595,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_04/m103_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 57198,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_04/m103_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 43882,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Construction_Male_04/m103_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 31151,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Delivery_Male_01/Delivery_Male_01.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Delivery_Male_01/Delivery_Male_01.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.41,
+   "size_bytes": 429340,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Delivery_Male_01/m112_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.08,
+   "size_bytes": 81695,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Delivery_Male_01/m112_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 51307,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Delivery_Male_01/m112_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 49007,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Delivery_Male_01/m112_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 51792,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_01/Female_Adult_01.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_01/Female_Adult_01.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.49,
+   "size_bytes": 515532,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_01/f001_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 61031,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_01/f001_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 53662,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_01/f001_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 54439,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_01/f001_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 39650,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_02/Female_Adult_02.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_02/Female_Adult_02.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.5,
+   "size_bytes": 522940,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_02/f002_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 60274,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_02/f002_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 49879,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_02/f002_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 53011,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_02/f002_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 33983,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_03/Female_Adult_03.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_03/Female_Adult_03.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.66,
+   "size_bytes": 697036,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_03/f003_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 54139,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_03/f003_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 52540,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_03/f003_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 45551,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_03/f003_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 40272,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_04/Female_Adult_04.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_04/Female_Adult_04.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.51,
+   "size_bytes": 537660,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_04/f004_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 57178,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_04/f004_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 57958,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_04/f004_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 60588,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_04/f004_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 35318,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_05/Female_Adult_05.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_05/Female_Adult_05.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.48,
+   "size_bytes": 506172,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_05/f005_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 74604,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_05/f005_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 54132,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_05/f005_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 40176,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_05/f005_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.02,
+   "size_bytes": 23642,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_06/Female_Adult_06.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_06/Female_Adult_06.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.42,
+   "size_bytes": 444108,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_06/f202_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 42336,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_06/f202_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 45570,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_06/f202_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 43458,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_06/f202_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 48054,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_07/Female_Adult_07.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_07/Female_Adult_07.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.47,
+   "size_bytes": 496300,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_07/f007_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 52739,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_07/f007_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 55707,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_07/f007_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 48576,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_07/f007_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 38482,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_08/Female_Adult_08.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_08/Female_Adult_08.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.48,
+   "size_bytes": 503276,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_08/f008_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 57065,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_08/f008_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 49664,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_08/f008_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 49095,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Adult_08/f008_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 48683,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Child_01/Female_Child_01.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Child_01/Female_Child_01.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.42,
+   "size_bytes": 437548,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Child_01/cf001_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 50486,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Child_01/cf001_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 42473,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Child_01/cf001_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 51117,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Child_01/cf001_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 46407,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Child_02/Female_Child_02.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Child_02/Female_Child_02.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.42,
+   "size_bytes": 436444,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Child_02/cf011_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 41748,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Child_02/cf011_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 42612,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Child_02/cf011_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 48045,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Female_Child_02/cf011_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 56024,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Gardener_Male_01/Gardener_Male_01.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Gardener_Male_01/Gardener_Male_01.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.44,
+   "size_bytes": 461132,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Gardener_Male_01/m106_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 44042,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Gardener_Male_01/m106_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 49842,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Gardener_Male_01/m106_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 50231,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Gardener_Male_01/m106_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 33772,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_01/Male_Adult_01.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_01/Male_Adult_01.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.44,
+   "size_bytes": 462764,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_01/m002_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 70870,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_01/m002_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 38281,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_01/m002_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 44355,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_01/m002_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 27201,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_02/Male_Adult_02.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_02/Male_Adult_02.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.44,
+   "size_bytes": 458028,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_02/m003_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 52741,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_02/m003_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 44396,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_02/m003_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 42907,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_02/m003_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 32563,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_03/Male_Adult_03.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_03/Male_Adult_03.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.43,
+   "size_bytes": 455132,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_03/m004_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 62488,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_03/m004_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 45933,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_03/m004_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 50048,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_03/m004_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 40561,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_04/Male_Adult_04.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_04/Male_Adult_04.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.49,
+   "size_bytes": 510444,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_04/m006_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 56257,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_04/m006_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 66878,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_04/m006_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 44350,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_04/m006_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 30575,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_05/Male_Adult_05.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_05/Male_Adult_05.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.46,
+   "size_bytes": 478156,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_05/m009_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 54864,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_05/m009_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 56512,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_05/m009_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 50462,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_05/m009_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 32948,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_06/Male_Adult_06.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_06/Male_Adult_06.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.44,
+   "size_bytes": 463644,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_06/m011_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 54987,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_06/m011_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 44998,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_06/m011_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 48729,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_06/m011_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 40022,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_07/Male_Adult_07.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_07/Male_Adult_07.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.44,
+   "size_bytes": 459932,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_07/m013_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 54868,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_07/m013_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 67034,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_07/m013_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 42710,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_07/m013_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 28950,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_08/Male_Adult_08.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_08/Male_Adult_08.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.43,
+   "size_bytes": 455164,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_08/m014_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 46278,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_08/m014_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 49988,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_08/m014_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 45533,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_08/m014_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 28052,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_09/Male_Adult_09.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_09/Male_Adult_09.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.44,
+   "size_bytes": 464428,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_09/m017_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 54531,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_09/m017_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 46944,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_09/m017_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 45924,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_09/m017_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 33190,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_10/Male_Adult_10.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_10/Male_Adult_10.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.46,
+   "size_bytes": 483660,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_10/m024_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 49371,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_10/m024_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 52047,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_10/m024_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 38475,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Adult_10/m024_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 31299,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Child_01/Male_Child_01.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Child_01/Male_Child_01.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.41,
+   "size_bytes": 425196,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Child_01/cm001_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 58273,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Child_01/cm001_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 51157,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Child_01/cm001_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 37019,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Child_01/cm001_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 37931,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Child_02/Male_Child_02.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Child_02/Male_Child_02.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.43,
+   "size_bytes": 450380,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Child_02/cm012_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 49356,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Child_02/cm012_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 37341,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Child_02/cm012_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 36725,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Male_Child_02/cm012_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 41388,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Medical_Male_01/Medical_Male_01.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Medical_Male_01/Medical_Male_01.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.44,
+   "size_bytes": 465500,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Medical_Male_01/m152_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 50909,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Medical_Male_01/m152_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 52169,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Medical_Male_01/m152_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 42335,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Medical_Male_01/m152_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.03,
+   "size_bytes": 34258,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Medical_Male_02/Medical_Male_02.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Medical_Male_02/Medical_Male_02.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.44,
+   "size_bytes": 462732,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Medical_Male_02/m154_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 63874,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Medical_Male_02/m154_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 46600,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Medical_Male_02/m154_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 38410,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_01/Police_Male_01.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_01/Police_Male_01.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.49,
+   "size_bytes": 508988,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_01/m220_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 48444,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_01/m220_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 48563,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_01/m220_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 48590,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_01/m220_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 56975,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_02/Police_Male_02.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_02/Police_Male_02.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.58,
+   "size_bytes": 606588,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_02/m158_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 47348,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_02/m158_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.07,
+   "size_bytes": 73427,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_02/m158_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.02,
+   "size_bytes": 25094,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_02/m158_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.02,
+   "size_bytes": 22880,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_03/Police_Male_03.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_03/Police_Male_03.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.63,
+   "size_bytes": 659932,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_03/m172_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 40343,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_03/m172_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 61158,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_03/m172_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 51578,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Police_Male_03/m172_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 43539,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Security_Male_01/Security_Male_01.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Security_Male_01/Security_Male_01.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.51,
+   "size_bytes": 535852,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Security_Male_01/m171_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 37264,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Security_Male_01/m171_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 44958,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Security_Male_01/m171_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 55575,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Security_Male_01/m171_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 51156,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Wood_Male_01/Wood_Male_01.fbm",
+   "format": "JPG",
+   "size_mb": 0.0,
+   "size_bytes": 4096,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Wood_Male_01/Wood_Male_01.fbx",
+   "format": "FBX (rigged civilian)",
+   "size_mb": 0.42,
+   "size_bytes": 441500,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Wood_Male_01/m110_body_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.06,
+   "size_bytes": 61058,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Wood_Male_01/m110_body_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 56444,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Wood_Male_01/m110_head_color.jpg",
+   "format": "JPG",
+   "size_mb": 0.05,
+   "size_bytes": 56921,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  },
+  {
+   "path": "rocketbox/Wood_Male_01/m110_head_normal.jpg",
+   "format": "JPG",
+   "size_mb": 0.04,
+   "size_bytes": 38282,
+   "licence": "MIT — Copyright (c) 2020 Microsoft (github.com/microsoft/Microsoft-Rocketbox LICENSE.md)",
+   "source": "github.com/microsoft/Microsoft-Rocketbox"
+  }
+ ]
+}
