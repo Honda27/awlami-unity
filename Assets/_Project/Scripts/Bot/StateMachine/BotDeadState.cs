@@ -1,4 +1,5 @@
 using UnityEngine;
+using Awlamy.Net;
 public class BotDeadState : IState
 {
     private readonly BotStateMachine _sm;
@@ -11,7 +12,7 @@ public class BotDeadState : IState
     public void Enter()
     {
         string killerId = _sm._lastKillerUserId; // empty if zone killed
-        _sm.photonView.RPC("RPC_BotDied", RpcTarget.All, killerId);
+        NetRpcRelay.Instance?.BotDied(_sm.netId, killerId);
     }
 
     public void Tick(float dt) { }

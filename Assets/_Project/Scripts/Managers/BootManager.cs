@@ -23,7 +23,8 @@ public class BootManager : MonoBehaviour
         PlayerPrefs.SetString(USERNAME_KEY, username);
         PlayerPrefs.Save();
         GameManager.Instance.LocalPlayerName = username;
-        GameManager.Instance.LocalPlayerId = username;
+        // LocalPlayerId مش من الاسم — الهوية الشبكية netId وبتتحط لما اللاعب بيتولّد
+        // (PlayerStateMachine.OnStartLocalPlayer). الاسم للعرض واللوج بس.
 
         
         NetBridge.NickName = username;
