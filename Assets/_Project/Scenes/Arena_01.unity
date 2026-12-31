@@ -13712,11 +13712,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_IsGlobal: 0
+  m_IsGlobal: 1
   priority: 0
   blendDistance: 0
   weight: 1
-  sharedProfile: {fileID: 0}
+  sharedProfile: {fileID: 11400000, guid: a6560a915ef98420e9faacc1c7438823, type: 2}
 --- !u!4 &205941731
 Transform:
   m_ObjectHideFlags: 0
@@ -178856,6 +178856,7 @@ GameObject:
   - component: {fileID: 5511223344556677892}
   - component: {fileID: 5511223344556677893}
   - component: {fileID: 5511223344556677894}
+  - component: {fileID: 5511223344556677907}
   m_Layer: 0
   m_Name: Network
   m_TagString: Untagged
@@ -179104,3 +179105,17 @@ MonoBehaviour:
   smoke: {fileID: 0}
   ash: {fileID: 0}
   craterLight: {fileID: 0}
+--- !u!114 &5511223344556677907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5511223344556677889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4342d818114256fa44b8faec5ea3bfee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  intervalSeconds: 5
+  warmupSeconds: 10
