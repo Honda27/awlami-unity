@@ -84,7 +84,7 @@ public class MatchManager : SceneSingleton<MatchManager>
         if (survivors.Length > 0)
         {
             var survivor = survivors[0].GetComponent<NetworkIdentity>();
-            string winnerId = survivor != null ? survivor.Owner.UserId : "Unknown";
+            string winnerId = survivor != null ? survivor.netId.ToString() : "Unknown";
             EliminationManager.Instance?.BroadcastWinner(winnerId);
             Debug.Log($"[MatchManager] Winner: {winnerId}");
         }

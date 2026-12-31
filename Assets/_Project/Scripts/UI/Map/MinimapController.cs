@@ -134,7 +134,7 @@ public class MinimapController : MonoBehaviour
         var players = FindObjectsOfType<PhotonPlayerSetup>();
         foreach (var p in players)
         {
-            if (p.photonView.IsMine)
+            if (p.isOwned)
             {
                 _playerTransform = p.transform;
                 break;

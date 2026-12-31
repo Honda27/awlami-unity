@@ -28,6 +28,7 @@ namespace Awlamy.Net
         private ISession _session;
         private ISocket _socket;
         private readonly List<IMatch> _known = new List<IMatch>();
+        private IMatch _current;   // آخر ماتش دخلناه — LeaveMatchAsync بياخد IMatch مش نص
 
         public IClient Client => _client;
         public ISession Session => _session;
@@ -110,6 +111,7 @@ namespace Awlamy.Net
             if (join.IsFaulted) { onError?.Invoke($"JoinMatchAsync({code}): " + Flatten(join.Exception)); yield break; }
 
             var match = join.Result;
+            _current = match;
             Debug.Log($"[Nakama] دخل الغرفة · code={match.Id} · players={match.Presences.Count()}");
             onDone?.Invoke(ToRoom(match, false));
         }
@@ -140,7 +142,9 @@ namespace Awlamy.Net
         public IEnumerator Leave(string code, Action onDone, Action<string> onError)
         {
             if (!IsConnected || string.IsNullOrEmpty(code)) { onDone?.Invoke(); yield break; }
-            var leave = _socket.LeaveMatchAsync(code);
+            var target = _current ?? _known.Find(m => m.Id == code);
+            if (target == null) { onDone?.Invoke(); yield break; }   // مش دخلناها من هنا
+            var leave = _socket.LeaveMatchAsync(target);
             yield return Await(leave);
             if (leave.IsFaulted) { onError?.Invoke("LeaveMatchAsync: " + Flatten(leave.Exception)); yield break; }
             onDone?.Invoke();

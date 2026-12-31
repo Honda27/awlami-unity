@@ -10,13 +10,13 @@ public class AimTargetController : NetworkBehaviour
 
     void Start()
     {
-        if (!photonView.IsMine) return;
+        if (!isOwned) return;
         _mainCamera = Camera.main;
     }
 
     void LateUpdate()
     {
-        if (!photonView.IsMine) return;
+        if (!isOwned) return;
         if (_aimTarget == null) return;
         if (_mainCamera == null) return;
 

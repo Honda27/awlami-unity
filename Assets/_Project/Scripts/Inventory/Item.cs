@@ -50,8 +50,6 @@ namespace Reshyl.Inventory
         {
             var item = ScriptableObject.Instantiate<Item>(this);
 
-            if (stats != null)
-            
             if (isUsable)
                 item.UsageStrategy = useStrategy.GetRuntimeCopy();
             
