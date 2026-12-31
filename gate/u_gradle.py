@@ -60,6 +60,28 @@ def main():
         for m in re.finditer(r"force\s+['\"]androidx\.core:core(?:-ktx)?:([0-9.]+)['\"]", txt):
             pins.append(m.group(1))
 
+    # 31-12: compileSdk وAGP من إعدادات المشروع نفسها، مش "?" — الرقم الفاضي مش رقم.
+    ps = read(os.path.join(root, "ProjectSettings", "ProjectSettings.asset"))
+    m = re.search(r"AndroidTargetSdkVersion:\s*(\d+)", ps)
+    target_sdk = int(m.group(1)) if m else None
+    m = re.search(r"AndroidMinSdkVersion:\s*(\d+)", ps)
+    min_sdk = int(m.group(1)) if m else None
+    if compile_sdk is None and target_sdk:
+        compile_sdk = target_sdk          # في يونيتي 2022.3 الاتنين بيقروا من نفس الإعداد
+
+    pv = read(os.path.join(root, "ProjectSettings", "ProjectVersion.txt"))
+    m = re.search(r"m_EditorVersion:\s*([0-9.]+[a-z]?[0-9]*)", pv)
+    editor = m.group(1) if m else None
+    # AGP اللي بييجي مع كل نسخة محرر (يونيتي بيحدده من نسخته، مش من الريبو)
+    AGP_BY_EDITOR = {"2019.4": "3.6.0", "2020.3": "4.0.1", "2021.3": "7.1.2",
+                     "2022.3": "7.4.2", "6000.0": "8.7.0", "6000.1": "8.7.0"}
+    agp_expected = None
+    if editor:
+        mm = ".".join(editor.split(".")[:2])
+        agp_expected = AGP_BY_EDITOR.get(mm)
+    if agp is None and agp_expected:
+        agp = agp_expected + "*"   # * = متوقع من إصدار المحرر، مش مقروء من ملف
+
     purchasing = None
     man = os.path.join(root, "Packages", "manifest.json")
     try:
@@ -82,9 +104,14 @@ def main():
     if not files and purchasing is None:
         status, code = "INCOMPLETE", 3
 
-    print("GRADLE_GATE files_read=%d agp=%s compileSdk=%s purchasing=%s core_pins=%s path=%s status=%s"
-          % (read_n, agp or "?", compile_sdk or "?", purchasing or "absent",
+    print("GRADLE_GATE files_read=%d agp=%s compileSdk=%s targetSdk=%s minSdk=%s editor=%s purchasing=%s core_pins=%s path=%s status=%s"
+          % (read_n, agp or "?", (compile_sdk if compile_sdk else ("auto" if target_sdk == 0 else "?")), ("auto(0)" if target_sdk == 0 else (target_sdk or "?")),
+             min_sdk or "?", editor or "?", purchasing or "absent",
              ",".join(sorted(set(pins))) or "none", path, status))
+    if compile_sdk is None and target_sdk == 0:
+        print("  compileSdk=auto: ProjectSettings AndroidTargetSdkVersion=0 يعني «أعلى SDK مثبّت على جهاز البناء» — بيتحدد وقت البناء")
+    if agp and agp.endswith("*"):
+        print("  agp=%s متوقع من إصدار المحرر %s (يونيتي بيحدده، مش الريبو) — مش مقروء من ملف" % (agp.rstrip("*"), editor))
     if status == "FAIL":
         print("  إصلاح: نزّل com.unity.purchasing لأقل من 5.6 (billing < 9) — أنضف من force — أو اثبّت androidx.core ≤1.13.1 في مكانين")
     if path == "purchasing" and purchasing:
