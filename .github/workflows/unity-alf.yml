@@ -9,11 +9,8 @@ jobs:
         with:
           lfs: false
       - name: free disk
-        run: |
-          set -uo pipefail
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL 2>/dev/null || true
-          df -h / | tail -1
-      - name: try login activation + fall back to .alf
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc 2>/dev/null || true; df -h / | tail -1
+      - name: license probes
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
@@ -23,22 +20,29 @@ jobs:
           docker pull "$IMG"
           mkdir -p out
           docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD/out":/out -w /out "$IMG" bash -lc '
-            set -x
-            echo "== محاولة ١: دخول بحساب ورخصة تلقائية =="
-            /opt/unity/Editor/Unity -batchmode -nographics -logFile - \
+            echo "== ١) وين عميل الترخيص =="
+            find / -name "Unity.Licensing.Client*" -type f 2>/dev/null | head -5
+            LC=$(find / -name "Unity.Licensing.Client" -type f 2>/dev/null | head -1)
+            echo "LC=$LC"
+            if [ -n "$LC" ]; then
+              echo "== ٢) مساعدة العميل =="
+              "$LC" --help 2>&1 | head -40
+              echo "== ٣) تفعيل بالعميل =="
+              "$LC" --activate-license --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" 2>&1 | tail -40
+              echo "activate_rc=$?"
+            fi
+            echo "== ٤) دخول المحرر بلوج كامل =="
+            /opt/unity/Editor/Unity -batchmode -nographics -logFile /out/editor.log \
               -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -quit ; echo "login_rc=$?"
-            echo "== البحث عن رخصة =="
+            echo "== ٥) سطور التحقق في اللوج =="
+            grep -aiE "401|403|captcha|verif|2fa|token|denied|unauthor|error" /out/editor.log 2>/dev/null | head -40
+            echo "== ٦) أي رخصة على الجهاز =="
             ls -la /root/.local/share/unity3d/Unity/ 2>/dev/null
             find / -name "*.ulf" 2>/dev/null | head -5
-            cp /root/.local/share/unity3d/Unity/*.ulf /out/ 2>/dev/null || true
-            echo "== محاولة ٢: ملف تفعيل يدوي =="
-            /opt/unity/Editor/Unity -batchmode -nographics -quit -createManualActivationFile -logFile - ; echo "alf_rc=$?"
-            cp *.alf /out/ 2>/dev/null || true
-            ls -la /out
-          ' 2>&1 | tail -80
-          echo "GATE ulf_files=$(ls out/*.ulf 2>/dev/null | wc -l) alf_files=$(ls out/*.alf 2>/dev/null | wc -l)"
+          ' 2>&1 | tail -140
+          echo "GATE ulf_files=$(ls out/*.ulf 2>/dev/null | wc -l) log_bytes=$(stat -c %s out/editor.log 2>/dev/null || echo 0)"
       - uses: actions/upload-artifact@v4
         with:
-          name: unity-alf
+          name: unity-lic-logs
           path: out
           if-no-files-found: warn
