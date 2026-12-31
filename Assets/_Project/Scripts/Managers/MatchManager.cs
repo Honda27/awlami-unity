@@ -1,5 +1,5 @@
-﻿using System.Collections;
-using Photon.Pun;
+using System.Collections;
+using Mirror;
 using UnityEngine;
 
 public class MatchManager : SceneSingleton<MatchManager>
@@ -83,7 +83,7 @@ public class MatchManager : SceneSingleton<MatchManager>
         var survivors = GameObject.FindGameObjectsWithTag("Player");
         if (survivors.Length > 0)
         {
-            var survivor = survivors[0].GetComponent<PhotonView>();
+            var survivor = survivors[0].GetComponent<NetworkIdentity>();
             string winnerId = survivor != null ? survivor.Owner.UserId : "Unknown";
             EliminationManager.Instance?.BroadcastWinner(winnerId);
             Debug.Log($"[MatchManager] Winner: {winnerId}");

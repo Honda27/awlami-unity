@@ -1,5 +1,6 @@
 using UnityEngine;
-public class AimTargetController : MonoBehaviourPun
+using Mirror;
+public class AimTargetController : NetworkBehaviour
 {
     [SerializeField] private Transform _aimTarget;
     [SerializeField] private float _aimDistance = 50f;
