@@ -1,6 +1,6 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
-using Photon.Realtime;
+using Awlamy.Net;
 
 public class BootManager : MonoBehaviour
 {
@@ -26,8 +26,8 @@ public class BootManager : MonoBehaviour
         GameManager.Instance.LocalPlayerId = username;
 
         
-        Photon.Pun.PhotonNetwork.NickName = username;
-        Photon.Pun.PhotonNetwork.AuthValues = new AuthenticationValues(username);
+        NetBridge.NickName = username;
+        
 
         
     }
