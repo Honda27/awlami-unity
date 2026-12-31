@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61c9ebe5ddfce86afd46f9a46de6ad6d, type: 3}
+  m_Name: NakamaConfig
+  m_EditorClassIdentifier: 
+  scheme: http
+  host: nl-ams04.altare.global
+  port: 30957
+  serverKey: defaultkey
+  maxPlayers: 30
+  runSelfTestOnStart: 1
