@@ -6,3 +6,15 @@
 *.wav filter=lfs diff=lfs merge=lfs -text
 *.exr filter=lfs diff=lfs merge=lfs -text
 *.hdr filter=lfs diff=lfs merge=lfs -text
+
+# ٨ ملفات (٧ موديلات فوتون ديمو + أيقونة StarterAssets): الأوبجكت بتاعها مش موجود
+# على السيرفر (404) ولا في أي كوميت في التاريخ — فمفيش محتوى حقيقي يتسحب أصلًا.
+# بتتخزن blob عادي بدل LFS عشان الـcheckout ما يقعش. الملفات نفسها ما اتمسحتش.
+"Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/bush1.FBX" -filter -diff -merge -text
+"Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/car_1.FBX" -filter -diff -merge -text
+"Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/car_3.FBX" -filter -diff -merge -text
+"Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/car_4.FBX" -filter -diff -merge -text
+"Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/hamvee.FBX" -filter -diff -merge -text
+"Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/tree_1.FBX" -filter -diff -merge -text
+"Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/tree_6.FBX" -filter -diff -merge -text
+"Assets/StarterAssets/TutorialInfo/Icons/ReadMeImg.PNG" -filter -diff -merge -text
