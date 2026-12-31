@@ -57,7 +57,11 @@
     "com.playeveryware.eos": "6.3.2",
     "com.heroiclabs.nakama-unity": "3.23.0",
     "com.crashkonijn.goap": "3.1.2",
-    "com.unity.localization": "1.5.9"
+    "com.unity.localization": "1.5.9",
+    "com.unity.probuilder": "5.2.4",
+    "com.unity.memoryprofiler": "1.2.2",
+    "com.unity.purchasing": "5.6.2",
+    "com.unity.services.analytics": "6.3.0"
   },
   "scopedRegistries": [
     {
