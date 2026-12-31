@@ -35,7 +35,7 @@ namespace Awlamy.Economy
         private static bool _loaded;
 
         [Serializable]
-        private class Save
+        private class SaveData
         {
             public int balance;
             public List<LedgerEntry> ledger = new List<LedgerEntry>();
@@ -49,7 +49,7 @@ namespace Awlamy.Economy
             if (string.IsNullOrEmpty(raw)) return;
             try
             {
-                var s = JsonUtility.FromJson<Save>(raw);
+                var s = JsonUtility.FromJson<SaveData>(raw);
                 Balance = Mathf.Max(0, s.balance);
                 _ledger.Clear();
                 if (s.ledger != null) _ledger.AddRange(s.ledger);
@@ -101,7 +101,7 @@ namespace Awlamy.Economy
 
         public static void Save()
         {
-            var s = new Save { balance = Balance, ledger = _ledger };
+            var s = new SaveData { balance = Balance, ledger = _ledger };
             PlayerPrefs.SetString(KEY, JsonUtility.ToJson(s));
             PlayerPrefs.Save();
         }
