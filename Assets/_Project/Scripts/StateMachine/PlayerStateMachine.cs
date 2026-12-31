@@ -1,9 +1,10 @@
-﻿using UnityEngine;
-using Photon.Pun;
+using UnityEngine;
+using Mirror;
+using Awlamy.Net;
 using StarterAssets;
 using UnityEngine.Animations.Rigging;
 
-public class PlayerStateMachine : MonoBehaviourPun
+public class PlayerStateMachine : NetworkBehaviour
 {
     [Header("Stats")]
     public int MaxHP = 100;
@@ -30,7 +31,7 @@ public class PlayerStateMachine : MonoBehaviourPun
 
     void Start()
     {
-        if (!photonView.IsMine) return;
+        if (!isOwned) return;
 
         CurrentHP = MaxHP;
         EventBus.PlayerHealthChanged(CurrentHP, MaxHP);
@@ -57,7 +58,7 @@ public class PlayerStateMachine : MonoBehaviourPun
 
     void Update()
     {
-        if (!photonView.IsMine) return;
+        if (!isOwned) return;
         if (_isDead) return;
 
         // reset aim after shooting stops
@@ -80,7 +81,7 @@ public class PlayerStateMachine : MonoBehaviourPun
 
     private void LateUpdate()
     {
-        if (!photonView.IsMine) return;
+        if (!isOwned) return;
         if (_spine2 == null) return;
 
         if (_aimTimer > 0)
@@ -99,7 +100,7 @@ public class PlayerStateMachine : MonoBehaviourPun
 
     void OnEnable()
     {
-        if (photonView != null && !photonView.IsMine) return;
+        if (!isOwned) return;
         EventBus.OnZoneDamageTick += TakeDamageFromZone;
     }
 
@@ -116,7 +117,7 @@ public class PlayerStateMachine : MonoBehaviourPun
 
     public void TakeDamage(int damage, string attackerId = null)
     {
-        if (!photonView.IsMine) return;
+        if (!isOwned) return;
         if (_isDead) return;
 
         CurrentHP -= damage;
@@ -128,7 +129,7 @@ public class PlayerStateMachine : MonoBehaviourPun
 
     public void TryShoot()
     {
-        if (!photonView.IsMine) return;
+        if (!isOwned) return;
         if (_isDead) return;
 
         _animator?.SetBool("Aiming", true);
@@ -139,17 +140,24 @@ public class PlayerStateMachine : MonoBehaviourPun
         StartCoroutine(ShootNextFrame());
     }
 
-    // called remotely by shooter (runs on shooter's client, targets victim's PhotonView)
+    // called remotely by shooter (runs on shooter's client, targets victim by netId)
     public void RequestDamage(int damage, string attackerId)
     {
-        photonView.RPC("RPC_TakeDamage", RpcTarget.All, damage, attackerId);
+        NetRpcRelay.Instance?.RequestDamage(netId, damage, attackerId);
     }
 
-    [PunRPC]
-    private void RPC_TakeDamage(int damage, string attackerId)
+    // بتتنادى من NetRpcRelay على المالك بس (كانت [PunRPC])
+    public void ApplyDamage(int damage, string attackerId)
     {
-        if (!photonView.IsMine) return; // only actual owner applies it
         TakeDamage(damage, attackerId);
+    }
+
+    public override void OnStartLocalPlayer()
+    {
+        base.OnStartLocalPlayer();
+        // الهوية الشبكية = netId، والاسم للعرض بس
+        if (GameManager.Instance != null)
+            GameManager.Instance.LocalPlayerId = netId.ToString();
     }
 
     private System.Collections.IEnumerator ShootNextFrame()
@@ -170,28 +178,15 @@ public class PlayerStateMachine : MonoBehaviourPun
         PlayDeathAnim();
 
         // fire local event for HUD death screen
-        if (photonView.IsMine)
+        if (isOwned)
             EventBus.PlayerDied();
 
-        // notify all clients via RPC
-        photonView.RPC("RPC_PlayerDied", RpcTarget.All, photonView.Owner.UserId, killerId);
+        // notify all clients via the relay — the server reports the elimination there
+        NetRpcRelay.Instance?.ReportDeath(netId, killerId);
     }
 
-    [PunRPC]
-    private void RPC_PlayerDied(string playerId, string killerId)
-    {
-        // play death anim on all clients
-        PlayDeathAnim();
-
-        // only master client reports elimination
-        if (PhotonNetwork.IsMasterClient)
-        {
-            int placement = MatchManager.Instance.PlayersAlive;
-            EliminationManager.Instance.ReportElimination(playerId, placement, killerId);
-        }
-    }
-
-    private void PlayDeathAnim()
+    // عامة لأن الريلاي بيناديها على كل جهاز
+    public void PlayDeathAnim()
     {
         // disable animator
         var anim = GetComponentInChildren<Animator>();
@@ -208,7 +203,7 @@ public class PlayerStateMachine : MonoBehaviourPun
 
     public void TakeDamageFromBot(int damage)
     {
-        if (!photonView.IsMine) return;
+        if (!isOwned) return;
         TakeDamage(damage, null);
     }
 }

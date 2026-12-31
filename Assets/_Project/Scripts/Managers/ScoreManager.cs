@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
-using Photon.Pun;
+using Awlamy.Net;
 using UnityEngine;
 using PlayFab;
 using PlayFab.ClientModels;
@@ -103,10 +103,10 @@ public class ScoreManager : SceneSingleton<ScoreManager>
     {
         Reset();
 
-        foreach (var p in PhotonNetwork.PlayerList)
+        foreach (var p in NetBridge.Players)
         {
-            if (string.IsNullOrEmpty(p.UserId)) continue;
-            RegisterPlayer(p.UserId, p.NickName);
+            if (string.IsNullOrEmpty(p.userId)) continue;
+            RegisterPlayer(p.userId, p.nickName);
         }
     }
 

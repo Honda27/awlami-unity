@@ -1,8 +1,8 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using TMPro;
-using Photon.Pun;
+using Awlamy.Net;
 
 public class MainMenuManager : MonoBehaviour
 {
@@ -93,7 +93,7 @@ public class MainMenuManager : MonoBehaviour
 
         PhotonNetworkManager.Instance?.Connect();
 
-        if (PhotonNetwork.IsConnectedAndReady)
+        if (PhotonNetworkManager.Instance != null && PhotonNetworkManager.Instance.IsConnected)
         {
             PhotonNetworkManager.Instance?.JoinOrCreateRoom();
           
@@ -107,7 +107,7 @@ public class MainMenuManager : MonoBehaviour
 
     private System.Collections.IEnumerator WaitAndJoin()
     {
-        while (!PhotonNetwork.IsConnectedAndReady)
+        while (PhotonNetworkManager.Instance == null || !PhotonNetworkManager.Instance.IsConnected)
             yield return null;
 
         PhotonNetworkManager.Instance?.JoinOrCreateRoom();
@@ -149,15 +149,12 @@ public class MainMenuManager : MonoBehaviour
 
     private System.Collections.IEnumerator WaitAndCreateRoom()
     {
-        if (PhotonNetwork.InRoom)
+        if (PhotonNetworkManager.Instance != null && PhotonNetworkManager.Instance.IsInRoom)
         {
-            PhotonNetwork.LeaveRoom();
-            while (PhotonNetwork.InRoom)
+            PhotonNetworkManager.Instance.LeaveRoom();
+            while (PhotonNetworkManager.Instance.IsInRoom)
                 yield return null;
         }
-
-        while (PhotonNetwork.NetworkClientState != Photon.Realtime.ClientState.ConnectedToMasterServer)
-            yield return null;
 
         PhotonNetworkManager.Instance?.CreatePrivateRoom();
         
@@ -186,15 +183,12 @@ public class MainMenuManager : MonoBehaviour
 
     private System.Collections.IEnumerator WaitAndJoinByCode(string code)
     {
-        if (PhotonNetwork.InRoom)
+        if (PhotonNetworkManager.Instance != null && PhotonNetworkManager.Instance.IsInRoom)
         {
-            PhotonNetwork.LeaveRoom();
-            while (PhotonNetwork.InRoom)
+            PhotonNetworkManager.Instance.LeaveRoom();
+            while (PhotonNetworkManager.Instance.IsInRoom)
                 yield return null;
         }
-
-        while (PhotonNetwork.NetworkClientState != Photon.Realtime.ClientState.ConnectedToMasterServer)
-            yield return null;
 
         PhotonNetworkManager.Instance?.JoinRoomByCode(code);
         

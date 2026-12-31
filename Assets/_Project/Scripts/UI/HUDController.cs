@@ -1,8 +1,9 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using TMPro;
-using Photon.Pun;
+using Mirror;
+using Awlamy.Net;
 
 public class HUDController : MonoBehaviour
 {
@@ -168,7 +169,7 @@ public class HUDController : MonoBehaviour
 
     private void OnPlayerEliminated(string playerId, int placement)
     {
-        if (playerId == PhotonNetwork.LocalPlayer.UserId)
+        if (playerId == GameManager.Instance?.LocalPlayerId)
         {
             _myPlacement = placement;
             
@@ -179,8 +180,8 @@ public class HUDController : MonoBehaviour
 
     private string GetPlayerName(string userId)
     {
-        foreach (var p in PhotonNetwork.PlayerList)
-            if (p.UserId == userId) return p.NickName;
+        foreach (var p in NetBridge.Players)
+            if (p.userId == userId) return p.nickName;
         return userId; // fallback
     }
 
@@ -225,10 +226,8 @@ public class HUDController : MonoBehaviour
         Debug.Log("[HUD] Returning to lobby");
 
         
-        PhotonNetwork.AutomaticallySyncScene = false;
-
-        if (PhotonNetwork.InRoom)
-            PhotonNetwork.LeaveRoom();
+        if (NetworkClient.active)
+            NetworkManager.singleton.StopClient();
 
         SceneManager.LoadScene("MainMenu");
     }

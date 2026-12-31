@@ -1,6 +1,7 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
-using Photon.Pun;
+using Mirror;
+using Awlamy.Net;
 
 public class BotManager : SceneSingleton<BotManager>
 {
@@ -19,7 +20,7 @@ public class BotManager : SceneSingleton<BotManager>
 
     void Update()
     {
-        if (!PhotonNetwork.IsMasterClient) return; // only master runs LOD
+        if (!NetBridge.IsServer) return; // only master runs LOD
         _lodTimer += Time.deltaTime;
         if (_lodTimer < _lodUpdateInterval) return;
         _lodTimer = 0f;
@@ -62,7 +63,7 @@ public class BotManager : SceneSingleton<BotManager>
 
     public void SpawnBots(int seed, int realPlayerCount)
     {
-        if (!PhotonNetwork.IsMasterClient) return;
+        if (!NetBridge.IsServer) return;
 
         int botsToSpawn = Mathf.Max(0, _totalSlots - realPlayerCount);
         TotalBots = botsToSpawn;
@@ -80,7 +81,8 @@ public class BotManager : SceneSingleton<BotManager>
         for (int i = 0; i < count; i++)
         {
             Vector3 spawnPos = SpawnManager.Instance.GetSeededSpawnPoint(i, seed);
-            var bot = PhotonNetwork.Instantiate(_botPrefab.name, spawnPos, Quaternion.identity);
+            var bot = Instantiate(_botPrefab, spawnPos, Quaternion.identity);
+            if (NetworkServer.active) NetworkServer.Spawn(bot);
             bot.name = $"Bot_{i}";
             _bots.Add(bot);
             yield return new WaitForSeconds(0.1f); // small delay between each

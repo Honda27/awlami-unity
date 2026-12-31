@@ -1,6 +1,6 @@
 using System.Collections;
 using UnityEngine;
-using Photon.Pun;
+using Awlamy.Net;
 
 public class ZoneManager : SceneSingleton<ZoneManager>
 {
@@ -115,7 +115,7 @@ public class ZoneManager : SceneSingleton<ZoneManager>
         }
 
         // damage bots outside zone only master
-        if (!PhotonNetwork.IsMasterClient) return;
+        if (!NetBridge.IsServer) return;
         var bots = GameObject.FindGameObjectsWithTag("Bot");
         foreach (var bot in bots)
         {

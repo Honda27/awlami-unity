@@ -1,5 +1,5 @@
 using BigRookGames.Weapons;
-using Photon.Pun;
+using Awlamy.Net;
 using UnityEngine;
 
 public class RifleWeapon : WeaponBase
@@ -48,6 +48,6 @@ public class RifleWeapon : WeaponBase
 
         var playerSM = hit.collider.GetComponentInParent<PlayerStateMachine>();
         if (playerSM != null)
-            playerSM.RequestDamage(Damage, PhotonNetwork.LocalPlayer.UserId);
+            playerSM.RequestDamage(Damage, NetBridge.LocalUserId);
     }
 }

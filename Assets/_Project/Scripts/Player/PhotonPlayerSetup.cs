@@ -1,5 +1,5 @@
-﻿using UnityEngine;
-using Photon.Pun;
+using UnityEngine;
+using Mirror;
 using Cinemachine;
 using StarterAssets;
 using UnityEngine.InputSystem;
@@ -7,13 +7,13 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem;
 #endif
 
-public class PhotonPlayerSetup : MonoBehaviourPun
+public class PhotonPlayerSetup : NetworkBehaviour
 {
     private PlayerStateMachine _psm;
 
     void Awake()
     {
-        if (!photonView.IsMine)
+        if (!isOwned)
         {
             var tpc = GetComponent<ThirdPersonController>();
             if (tpc != null) tpc.enabled = false;
@@ -77,7 +77,7 @@ public class PhotonPlayerSetup : MonoBehaviourPun
 
     void Update()
     {
-        if (!photonView.IsMine) return;
+        if (!isOwned) return;
 
 #if UNITY_EDITOR || UNITY_STANDALONE
         if (Mouse.current.leftButton.isPressed)

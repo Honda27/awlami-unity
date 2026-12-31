@@ -1,6 +1,6 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
-using Photon.Realtime;
+using Awlamy.Net;
 
 public class BootManager : MonoBehaviour
 {
@@ -23,11 +23,12 @@ public class BootManager : MonoBehaviour
         PlayerPrefs.SetString(USERNAME_KEY, username);
         PlayerPrefs.Save();
         GameManager.Instance.LocalPlayerName = username;
-        GameManager.Instance.LocalPlayerId = username;
+        // LocalPlayerId مش من الاسم — الهوية الشبكية netId وبتتحط لما اللاعب بيتولّد
+        // (PlayerStateMachine.OnStartLocalPlayer). الاسم للعرض واللوج بس.
 
         
-        Photon.Pun.PhotonNetwork.NickName = username;
-        Photon.Pun.PhotonNetwork.AuthValues = new AuthenticationValues(username);
+        NetBridge.NickName = username;
+        
 
         
     }

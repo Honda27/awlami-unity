@@ -1,4 +1,4 @@
-﻿using Photon.Pun;
+using Mirror;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM 
 using UnityEngine.InputSystem;
@@ -75,7 +75,7 @@ namespace StarterAssets
         private CharacterController _controller;
         private StarterAssetsInputs _input;
         private GameObject _mainCamera;
-        private PhotonView _photonView;
+        private NetworkIdentity _netIdentity;
 
         private const float _threshold = 0.01f;
         private bool _hasAnimator;
@@ -94,7 +94,7 @@ namespace StarterAssets
 
         private void Awake()
         {
-            _photonView = GetComponent<PhotonView>();
+            _netIdentity = GetComponent<NetworkIdentity>();
 
             if (_mainCamera == null)
                 _mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
@@ -118,7 +118,7 @@ namespace StarterAssets
 
         private void Update()
         {
-            if (_photonView != null && !_photonView.IsMine) return;
+            if (_netIdentity != null && !_netIdentity.isOwned) return;
 
             // removed TryGetComponent from Update ← fix
             JumpAndGravity();
@@ -128,7 +128,7 @@ namespace StarterAssets
 
         private void LateUpdate()
         {
-            if (_photonView != null && !_photonView.IsMine) return;
+            if (_netIdentity != null && !_netIdentity.isOwned) return;
 
             CameraRotation();
         }

@@ -1,8 +1,9 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
-using Photon.Pun;
+using Mirror;
+using Awlamy.Net;
 
-public class BotStateMachine : MonoBehaviour
+public class BotStateMachine : NetworkBehaviour
 {
     public BotPatrolState PatrolState { get; private set; }
     public BotAlertState AlertState { get; private set; }
@@ -35,7 +36,6 @@ public class BotStateMachine : MonoBehaviour
     public int DeadHash { get; private set; }
     public int AimingHash { get; private set; }
     public int MotionSpeedHash { get; private set; }
-    public PhotonView photonView { get; private set; }
 
     private Transform _spine;
     private Quaternion _originalSpineRotation;
@@ -46,7 +46,6 @@ public class BotStateMachine : MonoBehaviour
     {
         Agent = GetComponent<UnityEngine.AI.NavMeshAgent>();
         BotAnimator = GetComponentInChildren<Animator>();
-        photonView = GetComponent<PhotonView>();
 
         SpeedHash = Animator.StringToHash("Speed");
         DeadHash = Animator.StringToHash("Dead");
@@ -75,7 +74,7 @@ public class BotStateMachine : MonoBehaviour
 
     void Update()
     {
-        if (!PhotonNetwork.IsMasterClient) return;
+        if (!isServer) return;
         if (!IsActive) return;
 
         _currentState?.Tick(Time.deltaTime);
@@ -99,8 +98,8 @@ public class BotStateMachine : MonoBehaviour
         }
     }
 
-    [PunRPC]
-    public void RPC_BotDied(string killerUserId)
+    // بتتنادى من NetRpcRelay على كل جهاز (كانت [PunRPC])
+    public void ApplyBotDied(string killerUserId)
     {
         // ragdoll
         BotAnimator.enabled = false;
@@ -115,13 +114,13 @@ public class BotStateMachine : MonoBehaviour
             ScoreManager.Instance?.PlayerKilledBot(killerUserId);
 
         
-        if (!string.IsNullOrEmpty(killerUserId) && killerUserId == PhotonNetwork.LocalPlayer.UserId)
+        if (!string.IsNullOrEmpty(killerUserId) && killerUserId == NetBridge.LocalUserId)
             EventBus.BotKilled(0);
 
-        if (PhotonNetwork.IsMasterClient)
+        if (isServer)
         {
             EliminationManager.Instance?.ReportElimination(
-                $"BOT_{gameObject.name}_{photonView.ViewID}", 
+                $"BOT_{gameObject.name}_{netId}", 
                 MatchManager.Instance.PlayersAlive,
                 killerUserId 
             );
@@ -132,7 +131,7 @@ public class BotStateMachine : MonoBehaviour
     private System.Collections.IEnumerator DestroyAfterDelay()
     {
         yield return new WaitForSeconds(2f);
-        PhotonNetwork.Destroy(gameObject);
+        NetworkServer.Destroy(gameObject);
     }
 
     private void DetectPlayer()
@@ -179,7 +178,26 @@ public class BotStateMachine : MonoBehaviour
 
     public void TakeDamage(int damage, Transform attacker = null)
     {
-        if (PhotonNetwork.IsMasterClient)
+        if (!isServer)
+        {
+            // العميل مش مالك البوت — الطلب بيمشي من الريلاي للسيرفر
+            uint attId = 0;
+            if (attacker != null)
+            {
+                var attIdentity = attacker.GetComponentInParent<NetworkIdentity>();
+                if (attIdentity != null) attId = attIdentity.netId;
+            }
+            NetRpcRelay.Instance?.RequestBotDamage(netId, damage, attId);
+            return;
+        }
+
+        ServerApplyDamage(damage, attacker);
+    }
+
+    // السيرفر بس
+    public void ServerApplyDamage(int damage, Transform attacker = null)
+    {
+        if (isServer)
         {
             if (!IsActive) { IsActive = true; Agent.enabled = true; }
             if (_currentState == DeadState) return;
@@ -189,10 +207,10 @@ public class BotStateMachine : MonoBehaviour
             if (attacker != null)
             {
                
-                var attackerPV = attacker.GetComponentInParent<PhotonView>();
-                _lastKillerUserId = (attackerPV != null && attackerPV.Owner != null)
-                    ? attackerPV.Owner.UserId
-                    : PhotonNetwork.LocalPlayer.UserId; // fallback
+                var attackerId = attacker.GetComponentInParent<NetworkIdentity>();
+                _lastKillerUserId = attackerId != null
+                    ? attackerId.netId.ToString()
+                    : NetBridge.LocalUserId; // fallback
 
                 if (_currentState != ShootState)
                 {
@@ -205,22 +223,6 @@ public class BotStateMachine : MonoBehaviour
             if (CurrentHP <= 0)
                 TransitionTo(DeadState);
         }
-        else
-        {
-           
-            var attackerPV = attacker != null ? attacker.GetComponentInParent<PhotonView>() : null;
-            photonView.RPC("RPC_TakeDamage", RpcTarget.MasterClient, damage, attackerPV?.ViewID ?? -1);
-        }
-    }
-
-    [PunRPC]
-    public void RPC_TakeDamage(int damage, int attackerViewID)
-    {
-        Transform attacker = null;
-        var attackerView = PhotonView.Find(attackerViewID);
-        if (attackerView != null)
-            attacker = attackerView.transform;
-        TakeDamage(damage, attacker);
     }
 
     public void TransitionTo(IState newState)
