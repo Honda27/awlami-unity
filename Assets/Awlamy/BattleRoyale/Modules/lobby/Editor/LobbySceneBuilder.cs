@@ -103,6 +103,13 @@ namespace Awlamy.BattleRoyale.Lobby.EditorTools
             so.FindProperty("_startButton").objectReferenceValue = start;
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            // شاشة الإعدادات — بتتبني من الكود، محتاجة أوبجكت بس
+            if (Object.FindObjectOfType<SettingsScreen>() == null)
+            {
+                var settingsGo = new GameObject("SettingsScreen");
+                settingsGo.AddComponent<SettingsScreen>();
+            }
+
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath) ?? "Assets/_Project/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings(ScenePath);

@@ -65,6 +65,8 @@ public static class MatchAssembler
             // الإنعاش: لازم المكونين على الأصل قبل أي Spawn — Mirror بيسجّل الـNetworkBehaviour
             // وقت الـSpawn، فإضافتهم بعده على كائن شغال مش بتتزامن.
             if (root.GetComponent<DownedReviveController>() == null) root.AddComponent<DownedReviveController>();
+            // تبديل السلاح على بريفاب اللاعب
+            if (root.GetComponent<WeaponSwitcher>() == null) root.AddComponent<WeaponSwitcher>();
             if (root.GetComponent<MirrorDownedAdapter>() == null) { root.AddComponent<MirrorDownedAdapter>(); reviveAdded++; }
 
             // حركة idle حقيقية: مفيش كليب أنيميشن في المشروع، فالتنفّس والميل بيتحركوا بالكود
@@ -215,6 +217,15 @@ public static class MatchAssembler
             zoneAdded++;
         }
         Debug.Log("GATE_ZONE objects_added=" + zoneAdded);
+
+        // لوحة المشاهدة — بتسمع EventBus لوحدها
+        if (UnityEngine.Object.FindObjectOfType<SpectatorHud>() == null)
+        {
+            var sh = new GameObject("SpectatorHud");
+            sh.AddComponent<SpectatorHud>();
+            Debug.Log("GATE_SPECTATE hud_added=1");
+        }
+        else Debug.Log("GATE_SPECTATE hud_added=0");
 
         EditorSceneManager.SaveScene(scene);
 
