@@ -129,26 +129,41 @@ DEFAULT_REQUIRED = [
 ]
 
 
-def check_symbol(symbol, declared_in, corpus):
-    pattern = re.compile(r"(?<![\w])" + re.escape(symbol) + r"(?![\w])")
-    hits = {}
+def check_symbol(symbol, declared_in, corpus, declaring_type=None, strict=False):
+    """المستدعي الخارجي = ظهور الرمز في ملف تاني، بشرط إن الملف ده يشاور على النوع المعلن.
+
+    السبب: اسم عام زي Refresh موجود في InventoryUI وServerWallet. المطابقة بالاسم
+    لوحدها بتطلع OK على نداء كلاس تاني — البوابة اللي بتطلع OK على اسم عام بتشهد زور.
+    """
+    symbol_re = re.compile(r"(?<![\w])" + re.escape(symbol) + r"(?![\w])")
+    type_re = re.compile(r"(?<![\w])" + re.escape(declaring_type) + r"(?![\w])") if declaring_type else None
+    # الرمز اللي بيحتوي على اسم النوع (زي "new InventoryCore") محدد بنفسه
+    self_typed = bool(declaring_type and declaring_type in symbol)
+
+    declaring = [p for p in corpus if declared_in and os.path.basename(p) == declared_in]
+    if declared_in and not declaring:
+        return "DECLARATION_NOT_FOUND", 0, {}
+
+    qualified_re = None
+    if declaring_type and strict and not self_typed:
+        qualified_re = re.compile(r"(?<![\w])" + re.escape(declaring_type) + r"\s*\.\s*" + re.escape(symbol) + r"(?![\w])")
+
+    hits, callers = {}, {}
     for path, code in corpus.items():
-        count = len(pattern.findall(code))
-        if count:
-            hits[path] = count
-    if declared_in:
-        declaring = [p for p in corpus if os.path.basename(p) == declared_in]
-        if not declaring:
-            return "DECLARATION_NOT_FOUND", 0, hits
-        external = sum(c for p, c in hits.items() if p not in declaring)
-        nfiles = len([p for p in hits if p not in declaring])
-        return ("OK" if external else "DEAD"), nfiles, hits
-    # مفيش declared_in: الملف اللي فيه أكبر عدد ظهور هو المعرّف
-    if not hits:
-        return "NOT_FOUND", 0, hits
-    declaring = max(hits, key=lambda p: hits[p])
-    external_files = [p for p in hits if p != declaring]
-    return ("OK" if external_files else "DEAD"), len(external_files), hits
+        if path in declaring:
+            continue
+        if qualified_re is not None:
+            n = len(qualified_re.findall(code))
+        elif type_re is not None and not self_typed:
+            if not type_re.search(code):
+                continue
+            n = len(symbol_re.findall(code))
+        else:
+            n = len(symbol_re.findall(code))
+        if n:
+            callers[path] = n
+            hits[path] = n
+    return ("OK" if callers else "DEAD"), len(callers), hits
 
 
 def overall_status(rows, read_failures):
@@ -182,7 +197,8 @@ def run(root, config_path, fail_on_dead, verbose):
     for entry in required:
         symbol = entry["symbol"]
         declared_in = entry.get("declared_in")
-        status, nfiles, hits = check_symbol(symbol, declared_in, corpus)
+        status, nfiles, hits = check_symbol(symbol, declared_in, corpus,
+                                            entry.get("declaring_type"), bool(entry.get("strict")))
         rows.append((status, symbol, declared_in or "?", nfiles, hits, entry.get("why", "")))
 
     for status, symbol, declared_in, nfiles, hits, why in sorted(rows, key=lambda r: (r[0] != "DEAD", r[1])):
@@ -259,6 +275,36 @@ def selftest():
         cases.append(("string-only", check_symbol("StringOnly", "InString.cs", corpus)[0], "DEAD"))
         cases.append(("new-inventory", check_symbol("new InventoryCore", "InventoryCore.cs", corpus)[0], "OK"))
         cases.append(("no-declaration", check_symbol("BeginMatch", "Missing.cs", corpus)[0], "DECLARATION_NOT_FOUND"))
+
+        # ٧) اسم عام في كلاس تاني، ومفيش نداء على النوع → لازم DEAD
+        with open(os.path.join(root, "Loot", "ServerWallet.cs"), "w", encoding="utf-8") as fh:
+            fh.write("public static class ServerWallet { public static void Refresh() { } }\n")
+        with open(os.path.join(root, "UI", "GenericName.cs"), "w", encoding="utf-8") as fh:
+            fh.write("class InventoryUI { public void Refresh() { } void Go(InventoryUI ui) { ui.Refresh(); } }\n")
+        corpus, _ = load_corpus(root)
+        cases.append(("generic-name-other-class",
+                      check_symbol("Refresh", "ServerWallet.cs", corpus, "ServerWallet", True)[0], "DEAD"))
+
+        # ٨) نداء مؤكد على النوع → OK
+        with open(os.path.join(root, "UI", "Qualified.cs"), "w", encoding="utf-8") as fh:
+            fh.write("class Q { void Go() { ServerWallet.Refresh(); } }\n")
+        corpus, _ = load_corpus(root)
+        cases.append(("qualified-call",
+                      check_symbol("Refresh", "ServerWallet.cs", corpus, "ServerWallet", True)[0], "OK"))
+
+        # ٩) متغير من نوعه في ملف بيشاور على النوع → OK (وضع غير صارم)
+        with open(os.path.join(root, "Loot", "InstanceUse.cs"), "w", encoding="utf-8") as fh:
+            fh.write("class Use { Called _c; void Go() { _c.BeginMatch(1); } }\n")
+        corpus, _ = load_corpus(root)
+        cases.append(("typed-variable",
+                      check_symbol("BeginMatch", "Called.cs", corpus, "Called")[0], "OK"))
+
+        # ١٠) اسم الرمز في ملف مبيشاورش على النوع خالص → مش نداء
+        with open(os.path.join(root, "UI", "Unrelated.cs"), "w", encoding="utf-8") as fh:
+            fh.write("class Other { void Refresh() { } void Go(Other o) { o.Refresh(); } }\n")
+        corpus, _ = load_corpus(root)
+        cases.append(("unrelated-type-same-name",
+                      check_symbol("Refresh", "ServerWallet.cs", corpus, "ServerWallet", True)[0], "OK"))
 
         # ٣ حالات على الحكم نفسه: الحالة التالتة ممنوعة تعدّي
         missing = check_symbol("BeginMatch", "Missing.cs", corpus)[0]
