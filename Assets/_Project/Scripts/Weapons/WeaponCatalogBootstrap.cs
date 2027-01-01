@@ -22,7 +22,13 @@ public static class WeaponCatalogBootstrap
             if (w == null) continue;
 
             var spec = Match(w);
-            if (spec == null) { missed++; Debug.Log("WEAPON_CATALOG_NOMATCH name=" + w.gameObject.name); continue; }
+            if (spec == null)
+            {
+                missed++;
+                Debug.Log("WEAPON_CATALOG_NOMATCH name=" + w.gameObject.name
+                          + " catalogId=" + (string.IsNullOrEmpty(w.catalogId) ? "(فاضي)" : w.catalogId));
+                continue;
+            }
 
             WeaponCatalog.Apply(spec, w);
             applied++;
@@ -32,17 +38,10 @@ public static class WeaponCatalogBootstrap
         Debug.Log($"WEAPON_CATALOG_DONE applied={applied} missed={missed} total={weapons.Length}");
     }
 
+    // المطابقة من الحقل الصريح على المكوّن — مفيش تخمين بالاسم.
     static WeaponCatalog.Spec Match(WeaponBase w)
     {
-        string name = w.gameObject.name.ToLowerInvariant();
-        string type = w.GetType().Name.ToLowerInvariant();
-
-        for (int i = 0; i < WeaponCatalog.All.Length; i++)
-        {
-            var s = WeaponCatalog.All[i];
-            string id = s.Id.ToLowerInvariant();
-            if (name.Contains(id) || type.Contains(id)) return s;
-        }
-        return null;
+        if (string.IsNullOrEmpty(w.catalogId)) return null;
+        return WeaponCatalog.Get(w.catalogId);
     }
 }

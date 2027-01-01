@@ -9,6 +9,9 @@ public abstract class WeaponBase : MonoBehaviour
     public float ReloadTime = 1.5f;
     public float Range = 100f;
 
+    [Tooltip("معرّف السلاح في WeaponCatalog (akm · m416 · sniper …). سيب فاضي = أرقام مكتوبة بالإيد.")]
+    public string catalogId = "";
+
     [Header("References")]
     [SerializeField] protected Transform _firePoint;
     [SerializeField] protected ParticleSystem _muzzleFlash;
