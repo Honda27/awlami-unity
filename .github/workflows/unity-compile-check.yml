@@ -1,0 +1,68 @@
+name: unity-compile-check
+# فحص تصريف بس: يونتي بيفتح المشروع في batchmode ويقفل. مفيش بناء APK.
+# الهدف: كل أخطاء الكود مرة واحدة في ١٠-١٥ دقيقة بدل ٥٠.
+# الرن بيفشل لو فيه أي `error CS` في اللوج، حتى لو يونتي رجّع ٠.
+on:
+  workflow_dispatch:
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: LFS best-effort
+        run: |
+          set -uo pipefail
+          git lfs install --local
+          git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed_continue"
+          git lfs checkout || echo "GATE lfs_checkout=failed_continue"
+      - name: free disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL 2>/dev/null || true
+          df -h / | tail -1
+      # نفس مفتاح الكاش بتاع unity-build.yml بالحرف — عشان الفحص يشارك الـLibrary مع البناء
+      - name: Cache Library
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-Android-${{ runner.os }}-${{ hashFiles('ProjectSettings/**', 'Packages/**', 'Assets/**/*.meta') }}
+          restore-keys: |
+            Library-Android-${{ runner.os }}-
+      - name: Unity compile only
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          set -uo pipefail
+          echo "GATE cache_hit=${{ steps.cache.outputs.cache-hit }}"
+          docker run --rm -v "$PWD":/github/workspace -w /github/workspace \
+            -e UNITY_LICENSE -e UNITY_EMAIL -e UNITY_PASSWORD \
+            unityci/editor:ubuntu-2022.3.62f3-android-4.0.0 \
+            bash -lc 'if command -v unity-editor >/dev/null 2>&1; then B=unity-editor; else B=/opt/unity/Editor/unity; fi; \
+                      echo "GATE unity_bin=$B"; \
+                      "$B" -batchmode -nographics -quit -projectPath . -logFile /github/workspace/unity-compile.log; \
+                      echo "GATE unity_exit=$?"' || echo "GATE docker_exit=$?"
+      - name: gates
+        if: always()
+        run: |
+          set -uo pipefail
+          if [ ! -f unity-compile.log ]; then echo "GATE log=missing"; exit 1; fi
+          echo "GATE log_lines=$(wc -l < unity-compile.log)"
+          echo "GATE cs_errors=$(grep -c 'error CS' unity-compile.log || true)"
+          grep -n 'error CS' unity-compile.log | head -20 || true
+          if grep -q 'error CS' unity-compile.log; then
+            echo "GATE compile=FAILED"
+            exit 1
+          fi
+          echo "GATE compile=clean"
+      - name: upload log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: compile-log
+          path: unity-compile.log
+          if-no-files-found: warn
