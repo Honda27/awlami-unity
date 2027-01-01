@@ -399,3 +399,9 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
 | ١٤ | `Player/ArmorSystem.cs` | CS0102 `OnArmorChanged` | الاسم معرّف مرتين في نفس الكلاس: method للـSyncVar hook (سطر ٣٥) وevent ستاتيك (سطر ١٠٠) | الـhook اتسمّى `HookArmorChanged` و`nameof` اتحدّث. الـevent العام زي ما هو فمفيش كود بره اتأثر |
 
 **بند متوقف جديد للتسجيل:** مؤشرات `Damaged`/`Died` في `LocalPlayerWatcher` **متوقفة** — محتاجة مكوّن صحة متزامن (`PlayerHealth` مش في الريبو). شرط الرجوع: لما مكوّن صحة فيه `[SyncVar]` للصحة يبقى موجود، يتشال الـguard ويتعمل رن. `WeaponChanged`/`DistanceStep` شغالين.
+
+### رن #55 · `53202691261` · كوميت c826166 · **فشل** · ٨ دقايق ١٥ ثانية (٢١:٣١:٤٣Z → ٢١:٣٩:٣٣Z)
+- **١ موقع فريد** (كان ١٤). الخمسة اللي كانوا في #54 كلهم **٠**: NakamaLobbyProvider · PlayerHealth · MirrorMatchManager · ItemManager(CS0118 اللي اتعالج) · ArmorSystem.
+- المتبقي الوحيد: `Items/AwlamyItemBridge.cs(71,16): error CS0118: 'ItemManager' is a namespace but is used like a type`.
+- السبب: الـalias `IMItem` غطّى `ItemManager.Instance` بس، وفيه ٣ استخدامات للنوع نفسه فضلت عريانة: `static ItemManager Ensure()` · `AddComponent<ItemManager>()` · `typeof(ItemManager)`.
+- الإصلاح: التلاتة اتبدّلوا لـ`IMItem`. صفر استخدام عريان للنوع باقي (اللي فاضل: تعليقات ونصوص و`using ItemManager.Runtime` والـalias).

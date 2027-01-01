@@ -68,7 +68,7 @@ namespace Awlamy.Items
             if (IMItem.Instance != null) IMItem.Instance.OnCollectedCallback -= OnCollected;
         }
 
-        static ItemManager Ensure()
+        static IMItem Ensure()
         {
             if (IMItem.Instance != null) return IMItem.Instance;
 
@@ -77,8 +77,8 @@ namespace Awlamy.Items
             var go = new GameObject("AwlamyItemManager");
             go.SetActive(false);
 
-            var im = go.AddComponent<ItemManager>();
-            var field = typeof(ItemManager).GetField("definitions", BF);
+            var im = go.AddComponent<IMItem>();
+            var field = typeof(IMItem).GetField("definitions", BF);
             var list = field == null ? null : field.GetValue(im) as List<ItemWorldDefinition>;
             if (list == null)
             {
