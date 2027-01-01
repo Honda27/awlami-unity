@@ -1,20 +1,131 @@
 {
   "_note": "الرموز اللي لازم يكون لها مستدعي حقيقي خارج ملفها. قواعد: (١) اسم مميز مش عام زي Init/Update. (٢) declaring_type = اسم الكلاس اللي بيعرّف الرمز؛ النداء ما بيتحسبش غير لو الملف بيشاور على النوع ده. (٣) strict=true للكلاسات الثابتة (static) — ساعتها النداء لازم يكون Type.Method بالاسم الكامل. (٤) declared_in لازم يكون الملف الموجود في الريبو دلوقتي؛ الملف اللي اتنقل = DECLARATION_NOT_FOUND = فشل مش PASS.",
   "required": [
-    {"symbol": "TryStartMatch", "declared_in": "MirrorMatchManager.cs", "declaring_type": "MirrorMatchManager", "strict": false, "why": "بداية الماتش على السيرفر — من غيرها MatchStarted بيفضل false"},
-    {"symbol": "AssignTeam", "declared_in": "MirrorMatchManager.cs", "declaring_type": "MirrorMatchManager", "strict": false, "why": "توزيع الفرق عند دخول اللاعب — من غيرها مفيش زمايل للإنعاش"},
-    {"symbol": "BeginMatch", "declared_in": "LootSpawner.cs", "declaring_type": "LootSpawner", "strict": false, "why": "بداية الماتش هي اللي بتخلي اللوت يشتغل"},
-    {"symbol": "EndMatch", "declared_in": "LootSpawner.cs", "declaring_type": "LootSpawner", "strict": false, "why": "من غيرها اللوت بيفضل يتفرّخ بعد نهاية الماتش"},
-    {"symbol": "NotifyPickedUp", "declared_in": "LootSpawner.cs", "declaring_type": "LootSpawner", "strict": false, "why": "من غيرها عدّاد اللوت الحي ما بينقصش"},
-    {"symbol": "new LootRoller", "declared_in": "LootRoller.cs", "declaring_type": "LootRoller", "strict": false, "why": "الرولر لازم يتعمل مرة لكل ماتش ببذرة معروفة"},
-    {"symbol": "new InventoryCore", "declared_in": "InventoryCore.cs", "declaring_type": "InventoryCore", "strict": false, "why": "من غير instance الجيب مش موجود"},
-    {"symbol": "DrainAll", "declared_in": "InventoryCore.cs", "declaring_type": "InventoryCore", "strict": false, "why": "إسقاط الأغراض عند الموت — من غيرها الغرض بيختفي"},
-    {"symbol": "RequestAdRevive", "declared_in": "DownedReviveController.cs", "declaring_type": "DownedReviveController", "strict": false, "why": "زرار الإنعاش بالإعلان لازم يكون موصول بالواجهة"},
-    {"symbol": "ApplyRemoteReviveProgress", "declared_in": "DownedReviveController.cs", "declaring_type": "DownedReviveController", "strict": false, "why": "مزامنة تقدم الإنعاش على الكلاينتات"},
-    {"symbol": "ApplyRemoteDowned", "declared_in": "DownedReviveController.cs", "declaring_type": "DownedReviveController", "strict": false, "why": "لازم يتنادى من المحوّل الشبكي عند السقوط"},
-    {"symbol": "Refresh", "declared_in": "ServerWallet.cs", "declaring_type": "ServerWallet", "strict": true, "why": "الرصيد بيتقري من السيرفر — النداء لازم يكون ServerWallet.Refresh"},
-    {"symbol": "Spend", "declared_in": "ServerWallet.cs", "declaring_type": "ServerWallet", "strict": true, "why": "الصرف لازم يعدي على السيرفر — النداء لازم يكون ServerWallet.Spend"},
-    {"symbol": "ClaimAdReward", "declared_in": "ServerWallet.cs", "declaring_type": "ServerWallet", "strict": true, "why": "مكافأة الإعلان لازم السيرفر يمنحها — ServerWallet.ClaimAdReward"},
-    {"symbol": "ClaimAdRevive", "declared_in": "ServerWallet.cs", "declaring_type": "ServerWallet", "strict": true, "why": "الإحياء بالإعلان قراره من السيرفر — لو محدش بينادي ServerWallet.ClaimAdRevive فالإنعاش بيمشي بالطريق المحلي"}
+    {
+      "symbol": "TryStartMatch",
+      "declared_in": "MirrorMatchManager.cs",
+      "declaring_type": "MirrorMatchManager",
+      "strict": false,
+      "why": "بداية الماتش على السيرفر — من غيرها MatchStarted بيفضل false"
+    },
+    {
+      "symbol": "AssignTeam",
+      "declared_in": "MirrorMatchManager.cs",
+      "declaring_type": "MirrorMatchManager",
+      "strict": false,
+      "why": "توزيع الفرق عند دخول اللاعب — من غيرها مفيش زمايل للإنعاش"
+    },
+    {
+      "symbol": "BeginMatch",
+      "declared_in": "LootSpawner.cs",
+      "declaring_type": "LootSpawner",
+      "strict": false,
+      "why": "بداية الماتش هي اللي بتخلي اللوت يشتغل"
+    },
+    {
+      "symbol": "EndMatch",
+      "declared_in": "LootSpawner.cs",
+      "declaring_type": "LootSpawner",
+      "strict": false,
+      "why": "من غيرها اللوت بيفضل يتفرّخ بعد نهاية الماتش"
+    },
+    {
+      "symbol": "NotifyPickedUp",
+      "declared_in": "LootSpawner.cs",
+      "declaring_type": "LootSpawner",
+      "strict": false,
+      "why": "من غيرها عدّاد اللوت الحي ما بينقصش"
+    },
+    {
+      "symbol": "new LootRoller",
+      "declared_in": "LootRoller.cs",
+      "declaring_type": "LootRoller",
+      "strict": false,
+      "why": "الرولر لازم يتعمل مرة لكل ماتش ببذرة معروفة"
+    },
+    {
+      "symbol": "new InventoryCore",
+      "declared_in": "InventoryCore.cs",
+      "declaring_type": "InventoryCore",
+      "strict": false,
+      "why": "من غير instance الجيب مش موجود"
+    },
+    {
+      "symbol": "DrainAll",
+      "declared_in": "InventoryCore.cs",
+      "declaring_type": "InventoryCore",
+      "strict": false,
+      "why": "إسقاط الأغراض عند الموت — من غيرها الغرض بيختفي"
+    },
+    {
+      "symbol": "RequestAdRevive",
+      "declared_in": "DownedReviveController.cs",
+      "declaring_type": "DownedReviveController",
+      "strict": false,
+      "why": "زرار الإنعاش بالإعلان لازم يكون موصول بالواجهة"
+    },
+    {
+      "symbol": "ApplyRemoteReviveProgress",
+      "declared_in": "DownedReviveController.cs",
+      "declaring_type": "DownedReviveController",
+      "strict": false,
+      "why": "مزامنة تقدم الإنعاش على الكلاينتات"
+    },
+    {
+      "symbol": "ApplyRemoteDowned",
+      "declared_in": "DownedReviveController.cs",
+      "declaring_type": "DownedReviveController",
+      "strict": false,
+      "why": "لازم يتنادى من المحوّل الشبكي عند السقوط"
+    },
+    {
+      "symbol": "Refresh",
+      "declared_in": "ServerWallet.cs",
+      "declaring_type": "ServerWallet",
+      "strict": true,
+      "why": "الرصيد بيتقري من السيرفر — النداء لازم يكون ServerWallet.Refresh"
+    },
+    {
+      "symbol": "Spend",
+      "declared_in": "ServerWallet.cs",
+      "declaring_type": "ServerWallet",
+      "strict": true,
+      "why": "الصرف لازم يعدي على السيرفر — النداء لازم يكون ServerWallet.Spend"
+    },
+    {
+      "symbol": "ClaimAdReward",
+      "declared_in": "ServerWallet.cs",
+      "declaring_type": "ServerWallet",
+      "strict": true,
+      "why": "مكافأة الإعلان لازم السيرفر يمنحها — ServerWallet.ClaimAdReward"
+    },
+    {
+      "symbol": "ClaimAdRevive",
+      "declared_in": "ServerWallet.cs",
+      "declaring_type": "ServerWallet",
+      "strict": true,
+      "why": "الإحياء بالإعلان قراره من السيرفر — لو محدش بينادي ServerWallet.ClaimAdRevive فالإنعاش بيمشي بالطريق المحلي"
+    },
+    {
+      "symbol": "BuildAll",
+      "declared_in": "WorldBuilder.cs",
+      "declaring_type": "WorldBuilder",
+      "strict": false,
+      "why": "نقطة بداية الماتش هي اللي بتبني العالم — لو محدش بينادي BuildAll المشهد بيفضل أرض فاضية"
+    },
+    {
+      "symbol": "Build",
+      "declared_in": "VegetationBuilder.cs",
+      "declaring_type": "VegetationBuilder",
+      "strict": false,
+      "why": "الشجر والنبات لازم يتنادى من بناء العالم"
+    },
+    {
+      "symbol": "Build",
+      "declared_in": "HouseBuilder.cs",
+      "declaring_type": "HouseBuilder",
+      "strict": false,
+      "why": "البيوت لازم تتبني من بناء العالم"
+    }
   ]
 }

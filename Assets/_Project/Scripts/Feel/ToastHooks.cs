@@ -38,7 +38,7 @@ namespace Awlamy.Feel
         {
             if (after <= 0f) return;
             float max = _watcher != null && Mirror.NetworkClient.localPlayer != null
-                ? Mirror.NetworkClient.localPlayer.GetComponent<PlayerHealth>()?.MaxHealth ?? 150
+                ? Mirror.NetworkClient.localPlayer.GetComponent<PlayerStateMachine>()?.MaxHP ?? 150
                 : 150;
             float fraction = after / Mathf.Max(1f, max);
 

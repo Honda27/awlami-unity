@@ -405,3 +405,59 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
 - المتبقي الوحيد: `Items/AwlamyItemBridge.cs(71,16): error CS0118: 'ItemManager' is a namespace but is used like a type`.
 - السبب: الـalias `IMItem` غطّى `ItemManager.Instance` بس، وفيه ٣ استخدامات للنوع نفسه فضلت عريانة: `static ItemManager Ensure()` · `AddComponent<ItemManager>()` · `typeof(ItemManager)`.
 - الإصلاح: التلاتة اتبدّلوا لـ`IMItem`. صفر استخدام عريان للنوع باقي (اللي فاضل: تعليقات ونصوص و`using ItemManager.Runtime` والـalias).
+
+## 2027-01-02 — توصيل العالم بنقطة بداية الماتش (توصيل مش بناء)
+
+### اللي اتقاس الأول (قبل أي تعديل)
+| الحقيقة | الدليل |
+|---|---|
+| `WorldBuilder` **موجود وشغّال في Arena_01** | `Arena_01.unity` سطر ١٧٩١٠٧-١٧٩١١٨: GameObject اسمه `WorldBuilder` · `m_IsActive: 1` · المكوّن `m_Enabled: 1` (guid `27c32770…`) |
+| `HouseBuilder` و`VegetationBuilder` على نفس الـGameObject | نفس البلوك: `cb7c590d…` (HouseBuilder) و`990eca29…` (VegetationBuilder) |
+| `WorldBuilder.Start()` بينادي `BuildAll()` | `WorldBuilder.cs` |
+| `TerrainField` مش محتاج مكوّن | `public static class TerrainField` — النداء ستاتيك (`TerrainField.Height`) |
+| `EnvironmentRig` مش في أي مشهد | بيتعمل من `Editor/MatchAssembler.Assemble()` اللي `BuildScript` بيناديها قبل كل بناء (`BuildScript.cs:99`) |
+| `Arena_01` في Build Settings | `ProjectSettings/EditorBuildSettings.asset` → `enabled: 1` |
+| `MatchBootstrap` مش في مشهد في الريبو | بيتحط على جذر Arena_01 وقت البناء بـ`MatchAssembler` (خطوة ٥) |
+| **المشكلة الحقيقية** | `u_wiring`: `WorldBuilder.BuildAll` = **caller_files=0 (DEAD)** — مفيش أي كود بينادي بناء العالم، فلو الـGameObject اتقفل أو المشهد اتغيّر مفيش حاجة هتنبّه |
+
+### التعديل
+- `WorldBuilder`: اتضاف `public bool Built` + حماية `if (Built) return;` في أول `BuildAll()` — البناء مرة واحدة مهما اتنده من كذا نقطة.
+- `MatchBootstrap` (نقطة بداية الماتش): بعد ما الهوست يقوم وقبل البوتات، بيدوّر على `WorldBuilder`:
+  - موجود ولسه ما بناش → `wb.BuildAll()` + `GATE_WORLD built_from=match_bootstrap`
+  - موجود وباني → `GATE_WORLD already_built=1`
+  - مش موجود → `GATE_WORLD builder=missing`
+- `gate/wiring_required.json`: اتضاف `WorldBuilder.BuildAll` و`VegetationBuilder.Build` و`HouseBuilder.Build` كرموز مطلوبة.
+
+### القياس قبل/بعد (u_wiring)
+| | قبل | بعد |
+|---|---|---|
+| `BuildAll` caller_files | **0 (DEAD)** | **1 (OK)** |
+| رموز البوابة | ١٧/١٨ · VERDICT REPORT | **١٨/١٨ · VERDICT PASS** |
+
+**مفيش كتابة عالم جديد ومفيش مسح.** التغيير: ٣ ملفات (`WorldBuilder.cs` · `MatchBootstrap.cs` · `gate/wiring_required.json`).
+
+### رن #56 · `53203847538` · كوميت 73c5c50 · **فشل** · ٨ دقايق ٣٧ ثانية (٢١:٤١:٠٩Z → ٢١:٤٩:٤٦Z)
+- **٢٨ موقع فريد** (كان ١). التوزيع: CS0103 ×١١ · CS0246 ×٦ · CS1061 ×٤ · CS1503 ×٤ · CS0117 ×٢ · CS0034 ×١.
+- **مش انحدار من إصلاح الـalias:** لوج #55 فيه **صفر** سطر `CS0117`/`OnServerConnect` (اتقاس بالبحث في اللوج كله). السبب إن الخطأ القديم (CS0118) كان **خطأ إعلان** فالمترجم مابيشتغلش على أجسام الميثودز؛ أول ما اتصلح، بانوا كل أخطاء الأجسام مرة واحدة. الدليل: كل الـ٢٨ كلهم أخطاء جسم (CS0117 على `base.OnServerConnect`، CS1503 تحويل وسيط، CS0103 اسم، CS1061 عضو) — مفيش ولا خطأ إعلان فيهم.
+
+### الـ٢٨ — سبب مسمّى لكل مجموعة قبل التعديل
+| # | المواقع | السبب | التعديل |
+|---|---|---|---|
+| ١ | ٥ · `stats/MatchStatsTracker.cs` | `PlayerHealth` مش في الريبو. توقيع `OnAnyDamage(string,string,float,bool)` و`OnAnyDeath(string,string)` **مطابق بالحرف** لـ`PlayerStateMachine`، و`netId` موجودة (NetworkBehaviour) | النوع اتبدّل لـ`PlayerStateMachine` |
+| ٢ | ٣ · `Feel/HitMarker.cs` | نفس السبب، ونفس التطابق (`isLocalPlayer`/`netId` موجودين) | نفس التبديل |
+| ٣ | ١ · `Feel/ToastHooks.cs` | `PlayerHealth.MaxHealth` ↔ `PlayerStateMachine.MaxHP` | `GetComponent<PlayerStateMachine>()?.MaxHP ?? 150` |
+| ٤ | ١ · `Player/SpectatorController.cs` | `PlayerHealth.IsAlive` ↔ `PlayerStateMachine.IsDead` (اللاعب نفسه، مش مكوّن تاني) | `if (ph.IsDead) continue;` |
+| ٥ | ٢ · `netcode/MirrorMatchManager.cs` | `base.OnServerConnect/OnServerDisconnect` — الميثودز دي مش على `NetworkBehaviour`؛ كانت متبقية من شيل الـ`override` في الكوميت اللي قبله | الـ`base.` اتشال من الاتنين (النداء بقى على أحداث `NetworkServer`) |
+| ٦ | ١ · `Feel/LocalPlayerWatcher.cs` | `_player = null;` بره الـguard بعد ما الحقل نفسه اتحط في `#if` | السطر دخل جوه نفس الـguard |
+| ٧ | ٣ · `UI/AwlamyDownedHud.cs` | `_player` **مش معرّف في الكلاس خالص** (CS0103)، و`isLocalPlayer` على `DownedReviveController` (MonoBehaviour مش NetworkBehaviour) | اتضاف حقل `PlayerStateMachine _player` وبيتسند لحظة الربط، و`isLocalPlayer` بقى من `NetworkIdentity` |
+| ٨ | ٢ · `Net/QueueClient.cs` · `Zone/ZoneController.cs` | `NetBridge` في `namespace Awlamy.Net` والملفين مش مستوردينه | `using Awlamy.Net;` |
+| ٩ | ١ · `Zone/ZoneController.cs` | `MatchBuildSettings` في `Awlamy.Core` | `using Awlamy.Core;` |
+| ١٠ | ١ · `Auth/AuthService.cs` | `res` هو `FirebaseUser` نفسه، فـ`res.User` مش موجود | `res != null ? res.UserId : "?"` |
+| ١١ | ١ · `World/HouseBuilder.cs` | `Mathf.Sqrt(rng.NextDouble())` — `NextDouble` بترجّع double و`Mathf.Sqrt` بتاخد float | `System.Math.Sqrt` |
+| ١٢ | ٣ · `World/VegetationBuilder.cs` | `Graphics.DrawMeshInstanced` بتاخد `Matrix4x4[]` وإحنا بنديلها `List<Matrix4x4>` | `.ToArray()` |
+| ١٣ | ١ · `World/VegetationBuilder.cs` | `m.GetColumn(3)` بترجّع `Vector4` و`Vector4 + Vector3` غامضة | `(Vector3)m.GetColumn(3)` |
+
+### بند متوقف جديد
+`BattleRoyale/net/ServerClock.cs` — **متوقف**: `IClient.TimeAsync` و`ITime` **مش موجودين في Nakama 3.x** (اتأكد من `IClient.cs` في nakama-dotnet v3: مفيش أي ميثود وقت، ومفيش نوع `ITime`). الـguard `AWLAMI_NAKAMA_TIME_API`.
+شرط الرجوع: لما يبقى فيه مصدر وقت من السيرفر (RPC على ناكاما بيرجّع الوقت، أو قرار باستعمال `ISession.Expires` كمرساة) — يتشال الـguard ويتعمل رن.
+أثره: `MissionService` بيستنى `ServerClock.IsSynced` فالمهام اليومية/الأسبوعية مش هتشتغل لحد ساعتها.

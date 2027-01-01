@@ -69,6 +69,13 @@ public class MatchBootstrap : MonoBehaviour
 
         if (!NetworkServer.active) { Debug.Log("GATE_MATCH bots=skipped_not_server"); yield break; }
 
+        // العالم: WorldBuilder قاعد في Arena_01 كـGameObject شغّال. النداء من هنا بيربطه بنقطة بداية الماتش
+        // (البناء idempotent — لو Start سبقه مش بيتكرر).
+        var wb = FindObjectOfType<WorldBuilder>();
+        if (wb == null) Debug.Log("GATE_WORLD builder=missing");
+        else if (!wb.Built) { wb.BuildAll(); Debug.Log("GATE_WORLD built_from=match_bootstrap"); }
+        else Debug.Log("GATE_WORLD already_built=1");
+
         int players = Mathf.Max(1, NetworkServer.connections.Count);
         if (BotManager.Instance != null)
         {

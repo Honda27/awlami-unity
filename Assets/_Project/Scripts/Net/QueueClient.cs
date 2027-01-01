@@ -1,6 +1,7 @@
 // PATH: Assets/_Project/Scripts/Net/QueueClient.cs
 // بيتحقق منه: زر «العب» بيبعت اللاعب للطابور، وزر تاني بيطلّعه.
 using Mirror;
+using Awlamy.Net;
 using UnityEngine;
 
 /// <summary>

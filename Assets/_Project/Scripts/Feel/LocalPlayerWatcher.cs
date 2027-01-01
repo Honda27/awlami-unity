@@ -62,7 +62,9 @@ namespace Awlamy.Feel
             var net = Mirror.NetworkClient.localPlayer;
             if (net == null)
             {
+#if AWLAMI_PLAYER_HEALTH_PRESENT
                 _player = null;
+#endif
                 _lastHealth = -1;
                 _hasPos = false;
                 return;

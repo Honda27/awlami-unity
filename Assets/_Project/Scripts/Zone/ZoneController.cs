@@ -3,6 +3,8 @@
 // وبذرة واحدة للماتش هي اللي بتحدد المركز الجديد. السيرفر هو اللي بيحسب، والكلاينت بيستقبل.
 // تركيب: عطّل مكوّن ZoneManager في Arena_01 — الملف ده بياخد مكانه بنفس أحداث EventBus.
 using Mirror;
+using Awlamy.Net;
+using Awlamy.Core;
 using UnityEngine;
 
 /// <summary>

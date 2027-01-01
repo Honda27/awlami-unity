@@ -31,6 +31,9 @@ public class WorldBuilder : MonoBehaviour
     [Header("المواد")]
     [SerializeField] private Material _groundMat;
 
+    /// <summary>خلص بناء ولا لأ — عشان البناء يتحمّل يتنادى من أكتر من نقطة من غير تكرار.</summary>
+    public bool Built { get; private set; }
+
     private Transform _terrainRoot;
     private int _terrainTris;
     private int _skirtVerts;
@@ -42,6 +45,7 @@ public class WorldBuilder : MonoBehaviour
 
     public void BuildAll()
     {
+        if (Built) return;   // البناء مرة واحدة — Start ونداء بداية الماتش ميتكرروش
         var t0 = System.DateTime.UtcNow;
         EnsureMaterial();
         BuildTerrain();
@@ -52,6 +56,7 @@ public class WorldBuilder : MonoBehaviour
         if (veg != null) veg.Build();
         double ms = (System.DateTime.UtcNow - t0).TotalMilliseconds;
 
+        Built = true;
         Debug.Log($"WORLD_TOTAL terrain_tris={_terrainTris} house_tris={houseTris} total={_terrainTris + houseTris} build_ms={ms:F0}");
     }
 

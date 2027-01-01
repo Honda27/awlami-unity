@@ -26,6 +26,7 @@ public static class ServerClock
 
         try
         {
+#if AWLAMI_NAKAMA_TIME_API
             ITime t = await client.TimeAsync();
             long offset = (long)(t.Time.ToUniversalTime() - DateTime.UtcNow).TotalMilliseconds;
 
@@ -40,6 +41,11 @@ public static class ServerClock
             _nextResync = Time.realtimeSinceStartup + ResyncSeconds;
             Debug.Log($"SERVERCLOCK_SYNCED offset={offset}ms server_utc={t.Time:O} unix={t.UnixTime}");
             OnSynced?.Invoke();
+#else
+            // Nakama 3.x مفيش فيه TimeAsync ولا ITime (اتأكد من IClient بتاع nakama-dotnet v3: مفيش أي ميثود وقت).
+            // مفيش مصدر وقت سيرفر غير ده، فالمزامنة متوقفة لحد ما يبقى فيه RPC على السيرفر بيرجّع الوقت.
+            Debug.Log("SERVERCLOCK_REJECT reason=no_time_api :: Nakama 3.x مالوش TimeAsync/ITime");
+#endif
         }
         catch (Exception e)
         {

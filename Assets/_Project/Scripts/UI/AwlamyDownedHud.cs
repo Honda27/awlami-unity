@@ -20,6 +20,7 @@ namespace Awlamy.UI
         TMP_Text _prompt;
         GameObject _reviveBtn;
         bool _bound;
+        PlayerStateMachine _player;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
@@ -122,7 +123,8 @@ namespace Awlamy.UI
             DownedReviveController ctl = null;
             foreach (var c in FindObjectsOfType<DownedReviveController>())
             {
-                if (c != null && c.isLocalPlayer) { ctl = c; break; }
+                var ni = c != null ? c.GetComponent<Mirror.NetworkIdentity>() : null;
+                if (ni != null && ni.isLocalPlayer) { ctl = c; break; }
             }
             if (ctl == null) { Debug.Log("REVIVE_BTN_NOCTRL"); return; }
             Debug.Log("REVIVE_BTN pressed");
@@ -148,6 +150,7 @@ namespace Awlamy.UI
             }
             if (local == null) return;
 
+            _player = local;
             _hud.SetPlayer(local);
             _bound = true;
             Debug.Log("DOWNEDHUD_BIND player=local");

@@ -187,13 +187,13 @@ public class VegetationBuilder : MonoBehaviour
             if (d > range + 100f) continue;
 
             if (cell.Trunks.Count > 0)
-                Graphics.DrawMeshInstanced(_trunkMesh, 0, _trunkMat, cell.Trunks, cell.Trunks.Count,
+                Graphics.DrawMeshInstanced(_trunkMesh, 0, _trunkMat, cell.Trunks.ToArray(), cell.Trunks.Count,
                     null, UnityEngine.Rendering.ShadowCastingMode.On, true);
             if (cell.Foliage.Count > 0)
-                Graphics.DrawMeshInstanced(_foliageMesh, 0, _foliageMat, cell.Foliage, cell.Foliage.Count,
+                Graphics.DrawMeshInstanced(_foliageMesh, 0, _foliageMat, cell.Foliage.ToArray(), cell.Foliage.Count,
                     null, UnityEngine.Rendering.ShadowCastingMode.On, true);
             if (cell.Rocks.Count > 0)
-                Graphics.DrawMeshInstanced(_rockMesh, 0, _rockMat, cell.Rocks, cell.Rocks.Count,
+                Graphics.DrawMeshInstanced(_rockMesh, 0, _rockMat, cell.Rocks.ToArray(), cell.Rocks.Count,
                     null, UnityEngine.Rendering.ShadowCastingMode.Off, true);
         }
     }
@@ -207,7 +207,7 @@ public class VegetationBuilder : MonoBehaviour
             {
                 var go = new GameObject("TreeCol");
                 go.transform.SetParent(root, false);
-                go.transform.position = m.GetColumn(3) + Vector3.up * 4.5f;
+                go.transform.position = (Vector3)m.GetColumn(3) + Vector3.up * 4.5f;
                 var cap = go.AddComponent<CapsuleCollider>();
                 cap.radius = 0.3f;      // world.gd: shape.radius = 0.3
                 cap.height = 9.0f;      // world.gd: shape.height = 9.0

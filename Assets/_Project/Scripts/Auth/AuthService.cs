@@ -69,7 +69,7 @@ public class AuthService : IAuthService
             {
                 var cred = GoogleAuthProvider.GetCredential(gUser.IdToken, null);
                 var res = await FirebaseAuth.DefaultInstance.SignInWithCredentialAsync(cred);
-                Debug.Log("AUTH_OK firebase uid=" + (res != null && res.User != null ? res.User.UserId : "?"));
+                Debug.Log("AUTH_OK firebase uid=" + (res != null ? res.UserId : "?"));
             }
             catch (Exception e) { Debug.Log("AUTH_FAIL firebase :: " + e.GetType().Name + " " + e.Message); }
 

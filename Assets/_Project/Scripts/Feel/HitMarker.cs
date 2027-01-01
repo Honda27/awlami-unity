@@ -47,13 +47,13 @@ namespace Awlamy.Feel
             rt.sizeDelta = new Vector2(_size, _size);
         }
 
-        void OnEnable() => PlayerHealth.OnAnyDamage += Handle;
-        void OnDisable() => PlayerHealth.OnAnyDamage -= Handle;
+        void OnEnable() => PlayerStateMachine.OnAnyDamage += Handle;
+        void OnDisable() => PlayerStateMachine.OnAnyDamage -= Handle;
 
         void ResolveMe()
         {
             if (!string.IsNullOrEmpty(_myId)) return;
-            foreach (var ph in FindObjectsOfType<PlayerHealth>())
+            foreach (var ph in FindObjectsOfType<PlayerStateMachine>())
             {
                 if (ph == null || !ph.isLocalPlayer) continue;
                 _myId = ph.netId.ToString();

@@ -124,7 +124,7 @@ public class HouseBuilder : MonoBehaviour
             {
                 guard++;
                 double a = rng.NextDouble() * Mathf.PI * 2.0;
-                double r = Mathf.Sqrt(rng.NextDouble()) * poi.r;
+                double r = System.Math.Sqrt(rng.NextDouble()) * poi.r;
                 float x = c.x + (float)System.Math.Cos(a) * (float)r;
                 float z = c.y + (float)System.Math.Sin(a) * (float)r;
 

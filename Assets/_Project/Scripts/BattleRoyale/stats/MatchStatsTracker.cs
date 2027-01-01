@@ -1,5 +1,5 @@
 // MatchStatsTracker.cs — بيجمع إحصاءات الماتش على السيرفر بس (زي المواصفة: if (!isServer) return).
-// مفيش نسخة تانية من الإحصاءات: بيقرأ من EventBus ومن PlayerHealth، وبيسجّل في جدول واحد.
+// مفيش نسخة تانية من الإحصاءات: بيقرأ من EventBus ومن PlayerStateMachine، وبيسجّل في جدول واحد.
 using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
@@ -28,8 +28,8 @@ public class MatchStatsTracker : NetworkBehaviour
         EventBus.OnMatchStarted += HandleMatchStarted;
         EventBus.OnWeaponFired += HandleWeaponFired;
         EventBus.OnPlayerEliminated += HandleEliminated;
-        PlayerHealth.OnAnyDamage += HandleDamage;
-        PlayerHealth.OnAnyDeath += HandleDeath;
+        PlayerStateMachine.OnAnyDamage += HandleDamage;
+        PlayerStateMachine.OnAnyDeath += HandleDeath;
     }
 
     private void OnDisable()
@@ -37,8 +37,8 @@ public class MatchStatsTracker : NetworkBehaviour
         EventBus.OnMatchStarted -= HandleMatchStarted;
         EventBus.OnWeaponFired -= HandleWeaponFired;
         EventBus.OnPlayerEliminated -= HandleEliminated;
-        PlayerHealth.OnAnyDamage -= HandleDamage;
-        PlayerHealth.OnAnyDeath -= HandleDeath;
+        PlayerStateMachine.OnAnyDamage -= HandleDamage;
+        PlayerStateMachine.OnAnyDeath -= HandleDeath;
     }
 
     private void HandleMatchStarted(int totalPlayers)
@@ -106,7 +106,7 @@ public class MatchStatsTracker : NetworkBehaviour
         if (_sampleTimer < _distanceSampleSeconds) return;
         _sampleTimer = 0f;
 
-        foreach (var ph in FindObjectsOfType<PlayerHealth>())
+        foreach (var ph in FindObjectsOfType<PlayerStateMachine>())
         {
             string id = ph.netId.ToString();
             Vector3 p = ph.transform.position;

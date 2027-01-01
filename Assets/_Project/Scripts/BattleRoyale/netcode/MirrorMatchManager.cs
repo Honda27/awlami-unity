@@ -63,7 +63,6 @@ namespace Awlamy.BattleRoyale.Netcode
         // أول ما لاعب يتصل: فريق على السيرفر فوراً
         public void OnServerConnect(NetworkConnectionToClient conn)
         {
-            base.OnServerConnect(conn);
             string team = AssignTeam(conn);
             Debug.Log("MATCH_CONNECT conn=" + conn.connectionId + " team=" + (team ?? "none")
                       + " players=" + PlayerCount);
@@ -85,7 +84,6 @@ namespace Awlamy.BattleRoyale.Netcode
                 else Debug.Log("MATCH_DISCONNECT conn=" + conn.connectionId + " team=none");
             }
             SyncPlayerCount();
-            base.OnServerDisconnect(conn);
         }
 
         public override void OnStartClient()
