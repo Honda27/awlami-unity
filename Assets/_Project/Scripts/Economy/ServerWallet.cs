@@ -13,6 +13,7 @@ using System;
 using System.Collections;
 using System.Threading.Tasks;
 using Nakama;
+using Awlamy.Net;
 using UnityEngine;
 
 namespace Awlamy.Economy

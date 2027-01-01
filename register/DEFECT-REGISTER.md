@@ -382,3 +382,20 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
    — المرجع لـ`Reshyl.Stats` معلّق من الأصل (الـGUID `c5b84db04cd0edd4c8757b8a39e3f0f2` مالوش `.meta`، والـnamespace مش موجود في أي ملف ولا في أي كوميت في التاريخ).
    - المواضع الخمسة + السطرين اللي بيستعملوهم (`Price`/`Weight`) اتعطّلوا بـ`#if AWLAMI_RESHYL_STATS_PRESENT`. مفيش ملف اتمسح ومفيش سطر اتشال.
    - صفر مستخدم لـ`Item.Price`/`Item.Weight`/`Item.Stats` بره الملف (اتقاس بـgrep).
+
+### رن #54 · `53201107434` → التصحيح: `53201107431` · كوميت c0b5a57 · **فشل**
+- جوب `compile` · ٨ دقايق ٣١ ثانية · **١٤ موقع فريد** (كان ١٢٦).
+- الشرط التلاتي: CS0234 `DevsDaddy` = **٠** · CS0103 `ZoneDamageMath` = **٠** · CS0234 `Reshyl.Stats` = **٠**.
+- ليه ظهرت أخطاء جديدة: `_Project/Scripts` (Assembly-CSharp) **كانت مش بتتترجم** وهي تبع GameShield — لما GameShield فشل، اتخطّت، فأخطاؤها كانت مستخبية ورا الـ١٢٦.
+
+### الـ١٤ موقع — سبب مسمّى لكل واحدة قبل التعديل
+| # | الموقع | الكود | السبب المقيس | التعديل |
+|---|---|---|---|---|
+| ١-٦ | `Economy/ServerWallet.cs` | CS0246 `NakamaLobbyProvider` | الكلاس موجود في `Net/NakamaLobbyProvider.cs` جوه `namespace Awlamy.Net`، والملف في `Awlamy.Economy` ومفيهوش `using Awlamy.Net` | اتضاف الـusing |
+| ٧-٩ | `security/AntiCheat.cs` | CS0246 `PlayerHealth` | `PlayerHealth` مش موجود في الريبو. الحدث اللي الملف بيسمعه `OnAnyDamage(string,string,float,bool)` هو **بالحرف** توقيع `PlayerStateMachine.OnAnyDamage` | النوع اتبدّل لـ`PlayerStateMachine` (٩ مواضع) — نفس التوقيع، والسيرفر-أونلي مفيش فيه مشكلة مزامنة |
+| ١٠ | `Feel/LocalPlayerWatcher.cs` | CS0246 `PlayerHealth` | نفس السبب، **بس مش نفس الحل**: الملف بيقرا `Health`/`IsAlive` من لاعب محلي على العميل، و`PlayerStateMachine.CurrentHP` **مش `[SyncVar]`** (اتقاس: صفر SyncVar في الملف) — فتبديل النوع كان هيسكت الحدث من غير ما يبان | بلوك الصحة/الموت اتعطّل بـ`#if AWLAMI_PLAYER_HEALTH_PRESENT`، والسلاح بقى بيتقرا من `net` مباشرة ففضل شغال |
+| ١١-١٢ | `netcode/MirrorMatchManager.cs` | CS0115 | الكلاس `NetworkBehaviour`، و`OnServerConnect`/`OnServerDisconnect` دول `virtual` على `NetworkManager` مش على `NetworkBehaviour` | الـ`override` اتشال، والاتنين بقوا بيتسجلوا على `NetworkServer.OnConnectedEvent`/`OnDisconnectedEvent` (موجودين فعلًا في `Mirror/Core/NetworkServer.cs:129-130`) في `OnStartServer`، وبيتشالوا في `OnStopServer` |
+| ١٣ | `Items/AwlamyItemBridge.cs` | CS0118 `ItemManager` | `ItemManager` اسم namespace (`ItemManager.Runtime`/`ItemManager.Editor`) فبيغلب على اسم الكلاس | alias `using IMItem = ItemManager.Runtime.ItemManager;` |
+| ١٤ | `Player/ArmorSystem.cs` | CS0102 `OnArmorChanged` | الاسم معرّف مرتين في نفس الكلاس: method للـSyncVar hook (سطر ٣٥) وevent ستاتيك (سطر ١٠٠) | الـhook اتسمّى `HookArmorChanged` و`nameof` اتحدّث. الـevent العام زي ما هو فمفيش كود بره اتأثر |
+
+**بند متوقف جديد للتسجيل:** مؤشرات `Damaged`/`Died` في `LocalPlayerWatcher` **متوقفة** — محتاجة مكوّن صحة متزامن (`PlayerHealth` مش في الريبو). شرط الرجوع: لما مكوّن صحة فيه `[SyncVar]` للصحة يبقى موجود، يتشال الـguard ويتعمل رن. `WeaponChanged`/`DistanceStep` شغالين.

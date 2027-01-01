@@ -6,7 +6,7 @@
 // ثلاث طبقات، وكلها من غير أي تعديل في ملف تاني:
 //   ١) الحركة: بيعيّن مكان كل لاعب كل فريم ويحسب السرعة من الفرق ÷ الوقت.
 //   ٢) الإطلاق: بيقرأ عدّاد NetworkWeaponFire.ShotsFired لكل لاعب ويقيس الفاصل بين الطلقات.
-//   ٣) الضرر: بيسمع PlayerHealth.OnAnyDamage ويقارن بالسلاح اللي في إيد الضارب.
+//   ٣) الضرر: بيسمع PlayerStateMachine.OnAnyDamage ويقارن بالسلاح اللي في إيد الضارب.
 //
 // حدود السلاح مابتتألفش — بتتقرأ من WeaponBase بتاع اللاعب نفسه (Damage · Range · FireRate).
 //
@@ -53,7 +53,7 @@ namespace Awlamy.BattleRoyale.Security
         bool _isServer;
         float _nextStats;
         float _nextRefresh;
-        PlayerHealth[] _players = new PlayerHealth[0];
+        PlayerStateMachine[] _players = new PlayerStateMachine[0];
         NetworkWeaponFire[] _shooters = new NetworkWeaponFire[0];
 
         void Awake()
@@ -64,12 +64,12 @@ namespace Awlamy.BattleRoyale.Security
 
         void OnEnable()
         {
-            PlayerHealth.OnAnyDamage += OnAnyDamage;
+            PlayerStateMachine.OnAnyDamage += OnAnyDamage;
         }
 
         void OnDisable()
         {
-            PlayerHealth.OnAnyDamage -= OnAnyDamage;
+            PlayerStateMachine.OnAnyDamage -= OnAnyDamage;
         }
 
         void Update()
@@ -80,7 +80,7 @@ namespace Awlamy.BattleRoyale.Security
             if (Time.unscaledTime >= _nextRefresh)
             {
                 _nextRefresh = Time.unscaledTime + 0.5f;   // مش كل فريم — FindObjectsOfType غالية على الموبايل
-                _players = FindObjectsOfType<PlayerHealth>();
+                _players = FindObjectsOfType<PlayerStateMachine>();
                 _shooters = FindObjectsOfType<NetworkWeaponFire>();
             }
 
@@ -198,13 +198,13 @@ namespace Awlamy.BattleRoyale.Security
             Accepts++;
         }
 
-        static PlayerHealth FindAttacker(string id)
+        static PlayerStateMachine FindAttacker(string id)
         {
-            foreach (var p in FindObjectsOfType<PlayerHealth>())
+            foreach (var p in FindObjectsOfType<PlayerStateMachine>())
                 if (p != null && p.gameObject.name == id) return p;
             return null;
         }
-        static PlayerHealth FindVictim(string id) => FindAttacker(id);
+        static PlayerStateMachine FindVictim(string id) => FindAttacker(id);
 
         // ---------- الرفض ----------
 

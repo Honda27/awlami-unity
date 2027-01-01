@@ -10,6 +10,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using ItemManager.Runtime;
+using IMItem = ItemManager.Runtime.ItemManager;
 using UnityEngine;
 
 namespace Awlamy.Items
@@ -64,12 +65,12 @@ namespace Awlamy.Items
 
         void OnDestroy()
         {
-            if (ItemManager.Instance != null) ItemManager.Instance.OnCollectedCallback -= OnCollected;
+            if (IMItem.Instance != null) IMItem.Instance.OnCollectedCallback -= OnCollected;
         }
 
         static ItemManager Ensure()
         {
-            if (ItemManager.Instance != null) return ItemManager.Instance;
+            if (IMItem.Instance != null) return IMItem.Instance;
 
             // لازم نعمل الـGameObject مقفول: ItemManager بيبني فهرسه في Awake،
             // فلو اتفتح قبل ما نملأ التعريفات الفهرسين بيفضل فاضي.

@@ -2,7 +2,7 @@
 // ملف جديد. مابيلمسش أي ملف موجود.
 //
 // ليه ده موجود:
-//   PlayerHealth.ApplyDamage بترفض على العميل ("سيرفر-سلطة")، وأحداث OnAnyDamage/OnAnyDeath
+//   [متوقف] PlayerHealth.ApplyDamage بترفض على العميل ("سيرفر-سلطة")، وأحداث OnAnyDamage/OnAnyDeath
 //   بتتنادى على السيرفر بس. يعني أي هزّة أو إشعار أو XP متوصّل بالأحداث دي
 //   كان هيشتغل على الهوست بس، واللاعب العادي مش هيشوف حاجة.
 //
@@ -31,7 +31,9 @@ namespace Awlamy.Feel
         public event Action<string> WeaponChanged;
         public event Action<int> DistanceStep;
 
+#if AWLAMI_PLAYER_HEALTH_PRESENT
         PlayerHealth _player;
+#endif
         int _lastHealth = -1;
         bool _lastAlive = true;
         string _lastWeapon = "";
@@ -66,6 +68,7 @@ namespace Awlamy.Feel
                 return;
             }
 
+#if AWLAMI_PLAYER_HEALTH_PRESENT
             var ph = net.GetComponent<PlayerHealth>();
             if (ph == null) return;
             if (_player != ph)
@@ -97,9 +100,10 @@ namespace Awlamy.Feel
                 Debug.Log("LOCAL_DEATH");
             }
             _lastAlive = ph.IsAlive;
+#endif // AWLAMI_PLAYER_HEALTH_PRESENT
 
-            // السلاح
-            var w = ph.GetComponentInChildren<WeaponBase>(true);
+            // السلاح — من اللاعب نفسه، مش من مكوّن الصحة
+            var w = net.GetComponentInChildren<WeaponBase>(true);
             string wname = (w != null && w.gameObject.activeInHierarchy) ? w.gameObject.name : "";
             if (wname != _lastWeapon)
             {

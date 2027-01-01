@@ -19,7 +19,7 @@ public sealed class ArmorSystem : NetworkBehaviour
     [Header("الخزان")]
     [SerializeField] private int _maxArmor = 100;
 
-    [SyncVar(hook = nameof(OnArmorChanged))] private int _armor;
+    [SyncVar(hook = nameof(HookArmorChanged))] private int _armor;
     [SyncVar] private int _armorLevel;
     [SyncVar] private int _helmetLevel;
 
@@ -32,7 +32,7 @@ public sealed class ArmorSystem : NetworkBehaviour
 
     public event System.Action<int, int> OnArmorUpdated;
 
-    void OnArmorChanged(int oldV, int newV) => OnArmorUpdated?.Invoke(newV, _maxArmor);
+    void HookArmorChanged(int oldV, int newV) => OnArmorUpdated?.Invoke(newV, _maxArmor);
 
     public override void OnStartServer()
     {

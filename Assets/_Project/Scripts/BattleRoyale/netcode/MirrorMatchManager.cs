@@ -47,10 +47,21 @@ namespace Awlamy.BattleRoyale.Netcode
         {
             base.OnStartServer();
             SyncPlayerCount();
+            // OnServerConnect/OnServerDisconnect مش موجودين على NetworkBehaviour — دول على NetworkManager.
+            // فبنسجّل على أحداث NetworkServer نفسها.
+            NetworkServer.OnConnectedEvent += OnServerConnect;
+            NetworkServer.OnDisconnectedEvent += OnServerDisconnect;
+        }
+
+        public override void OnStopServer()
+        {
+            NetworkServer.OnConnectedEvent -= OnServerConnect;
+            NetworkServer.OnDisconnectedEvent -= OnServerDisconnect;
+            base.OnStopServer();
         }
 
         // أول ما لاعب يتصل: فريق على السيرفر فوراً
-        public override void OnServerConnect(NetworkConnectionToClient conn)
+        public void OnServerConnect(NetworkConnectionToClient conn)
         {
             base.OnServerConnect(conn);
             string team = AssignTeam(conn);
@@ -59,7 +70,7 @@ namespace Awlamy.BattleRoyale.Netcode
         }
 
         // الفصل: الصف والاتصال بيتشالوا، والخانة بتترجّع للفرق
-        public override void OnServerDisconnect(NetworkConnectionToClient conn)
+        public void OnServerDisconnect(NetworkConnectionToClient conn)
         {
             if (conn != null)
             {
