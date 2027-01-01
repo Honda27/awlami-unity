@@ -25,6 +25,17 @@ public class ThirdPersonCamera : MonoBehaviour
     private float _yaw;
     private float _pitch;
 
+    void Awake()
+    {
+        // لو الكاميرا عليها CinemachineBrain، سينماشين هي اللي بتحرّكها — الكاميرا المكتوبة بإيدنا بديل بس
+        var brain = GetComponent<Cinemachine.CinemachineBrain>();
+        if (brain != null)
+        {
+            Debug.Log("TPCAM_OFF cinemachine_brain_present");
+            enabled = false;
+        }
+    }
+
     void LateUpdate()
     {
         if (_target == null) return;
