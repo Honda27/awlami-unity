@@ -7,6 +7,11 @@ using Awlamy.Net;
 using Nakama;
 using UnityEngine;
 
+#if AWLAMI_FIREBASE
+using Firebase.Auth;
+using Google;
+#endif
+
 public class AuthService : IAuthService
 {
     public static AuthService Instance { get; private set; }
@@ -37,8 +42,41 @@ public class AuthService : IAuthService
     // ── دخول جوجل ────────────────────────────────────────────
     // ناكاما بتقبل توكن جوجل (AuthenticateGoogleAsync). اللي ناقص هو مصدر التوكن:
     // مفيش أي مزوّد Google Sign-In في المشروع، فبيتسجل AUTH_SKIP بسبب واضح.
+    // WebClientId من google-services.json بتاع المشروع (client_type 3) — معرّف عميل عام، مش سر
+    public const string GoogleWebClientId = "884028507726-395hh9lrbnv347btvl42i33hb5h2bhl4.apps.googleusercontent.com";
+
     public async Task<bool> SignInWithGoogleAsync()
     {
+#if AWLAMI_FIREBASE
+        try
+        {
+            GoogleSignIn.Configuration = new GoogleSignInConfiguration
+            {
+                WebClientId = GoogleWebClientId,
+                RequestIdToken = true,
+                RequestEmail = true,
+            };
+
+            var gUser = await GoogleSignIn.DefaultInstance.SignIn();
+            if (gUser == null || string.IsNullOrEmpty(gUser.IdToken))
+            {
+                Debug.Log("AUTH_FAIL google :: مفيش IdToken من Google Sign-In");
+                return false;
+            }
+            Debug.Log("AUTH_OK google_signin email=" + gUser.Email + " token_len=" + gUser.IdToken.Length);
+
+            try
+            {
+                var cred = GoogleAuthProvider.GetCredential(gUser.IdToken, null);
+                var res = await FirebaseAuth.DefaultInstance.SignInWithCredentialAsync(cred);
+                Debug.Log("AUTH_OK firebase uid=" + (res != null && res.User != null ? res.User.UserId : "?"));
+            }
+            catch (Exception e) { Debug.Log("AUTH_FAIL firebase :: " + e.GetType().Name + " " + e.Message); }
+
+            return await SignInWithGoogleTokenAsync(gUser.IdToken);
+        }
+        catch (Exception e) { Debug.Log("AUTH_FAIL google :: " + e.GetType().Name + " " + e.Message); return false; }
+#else
         var idToken = GoogleTokenProvider.GetIdToken();
         if (string.IsNullOrEmpty(idToken))
         {
@@ -46,6 +84,7 @@ public class AuthService : IAuthService
             return false;
         }
         return await SignInWithGoogleTokenAsync(idToken);
+#endif
     }
 
     public async Task<bool> SignInWithGoogleTokenAsync(string idToken)
