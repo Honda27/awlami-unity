@@ -13,6 +13,18 @@ public abstract class WeaponBase : MonoBehaviour
     [SerializeField] protected Transform _firePoint;
     [SerializeField] protected ParticleSystem _muzzleFlash;
 
+    // ١-١: مسار الطلقة السيرفر-سلطة. لو فيه NetworkWeaponFire على نفس الكائن، الطلقة بتروح للسيرفر
+    // وهو اللي بيحسب الضرر — العميل مابيكتبش صحة حد.
+    protected NetworkWeaponFire _netFire;
+    protected bool TryNetworkFire(Vector3 origin, Vector3 direction)
+    {
+        if (_netFire == null) _netFire = GetComponent<NetworkWeaponFire>();
+        if (_netFire == null) _netFire = GetComponentInParent<NetworkWeaponFire>();
+        if (_netFire == null) return false;
+        _netFire.Fire(origin, direction, Range, Damage, GetType().Name, null);
+        return true;
+    }
+
     protected int _currentAmmo;
     protected float _nextFireTime;
     protected bool _isReloading;

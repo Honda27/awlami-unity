@@ -56,6 +56,9 @@ public class MatchManager : SceneSingleton<MatchManager>
         int actualPlacement = PlayersAlive + 1;
 
         Debug.Log($"[MatchManager] Elimination reported: {eliminatedId} | Killer: {killerId} | Remaining: {PlayersAlive}");
+
+        // ١-١: نقاط المركز بتتطبق على كل لاعب مش الفايز بس (كان عيب مقيس)
+        ScoreManager.Instance?.ApplyPlacement(eliminatedId, actualPlacement);
         EventBus.PlayersAliveChanged(PlayersAlive);
 
         
@@ -84,7 +87,9 @@ public class MatchManager : SceneSingleton<MatchManager>
         if (survivors.Length > 0)
         {
             var survivor = survivors[0].GetComponent<NetworkIdentity>();
-            string winnerId = survivor != null ? survivor.netId.ToString() : "Unknown";
+            string rawId = survivor != null ? survivor.netId.ToString() : "Unknown";
+            // ١-١: النتايج متسجلة بـuserId والـnetId مختلف — بنوحّدهم قبل ما نعلن الفايز
+            string winnerId = ScoreManager.Instance != null ? ScoreManager.Instance.ResolveKey(rawId) : rawId;
             EliminationManager.Instance?.BroadcastWinner(winnerId);
             Debug.Log($"[MatchManager] Winner: {winnerId}");
         }

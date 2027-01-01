@@ -22,6 +22,10 @@ public class RifleWeapon : WeaponBase
         // trigger muzzle flash + sound
         _gunVFX?.FireWeapon();
 
+        // ١-١: الطلقة بقت سيرفر-سلطة — لو فيه NetworkWeaponFire، الضرر بيتحسب على السيرفر
+        // والسطر اللي بعده (Raycast محلي) مابيتنفذش، فمفيش ضرر على العميل.
+        if (TryNetworkFire(Camera.main.transform.position, Camera.main.transform.forward)) return;
+
         Transform cam = Camera.main.transform;
         Ray ray = new Ray(cam.position, cam.forward);
         int layerMask = LayerMask.GetMask("Player", "Bot", "Default"); // all layers it should hit
