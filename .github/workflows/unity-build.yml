@@ -77,21 +77,33 @@ jobs:
           unityVersion: 2022.3.62f3
           buildMethod: BuildScript.CompileOnly
           buildsPath: build
+          # يونتي بيشتغل في كونتينر، فلوجه مش بيوصل للمضيف. الملف ده جوه
+          # الـworkspace عشان خطوة الفشل تقراه وتطلّع سطر error CS بالحرف.
+          customParameters: -logFile /github/workspace/unity-editor.log
       # «Scripts have compiler errors» من غير أي سطر error CS في اللوج العام.
       # الخطوة دي بتطلّع أخطاء الترجمة الحقيقية من لوج المحرر وBee قبل ما الشغل يضيع.
       - name: unity compile errors (on failure)
         if: failure()
         run: |
           set -u
-          echo "::group::لوجات المحرر"
-          sudo find /github /root /home -maxdepth 8 -name '*.log' 2>/dev/null > /tmp/logs.txt || true
-          echo "GATE logs_found=$(wc -l < /tmp/logs.txt)"
-          while read -r f; do
-            [ -z "$f" ] && continue
-            echo "== $f ($(sudo stat -c %s "$f" 2>/dev/null) bytes)"
-            sudo grep -a -E 'error CS[0-9]+|\.cs\([0-9]+,[0-9]+\): error|Aborting batchmode|Scripts have compiler' "$f" 2>/dev/null | head -40 || true
-          done < /tmp/logs.txt
-          echo "::endgroup::"
+          L=/github/workspace/unity-editor.log
+          echo "GATE editor_log_exists=$([ -f "$L" ] && echo 1 || echo 0) bytes=$([ -f "$L" ] && stat -c %s "$L" || echo 0)"
+          if [ -f "$L" ]; then
+            echo "::group::أخطاء الترجمة"
+            grep -a -n -E 'error CS[0-9]+|\.cs\([0-9]+,[0-9]+\): error|Aborting batchmode|Scripts have compiler' "$L" | head -60 || true
+            echo "::endgroup::"
+            echo "::group::آخر ٤٠ سطر"
+            tail -40 "$L" || true
+            echo "::endgroup::"
+          else
+            echo "GATE editor_log_missing — بنلف على اللوجات التانية"
+            sudo find /github /root /home -maxdepth 8 -name '*.log' 2>/dev/null > /tmp/logs.txt || true
+            while read -r f; do
+              [ -z "$f" ] && continue
+              echo "== $f"
+              sudo grep -a -E 'error CS[0-9]+|\.cs\([0-9]+,[0-9]+\): error' "$f" 2>/dev/null | head -20 || true
+            done < /tmp/logs.txt
+          fi
 
       - name: compile verdict
         run: |
@@ -190,6 +202,7 @@ jobs:
           targetPlatform: Android
           unityVersion: 2022.3.62f3
           buildMethod: BuildScript.BuildAndroid
+          customParameters: -logFile /github/workspace/unity-editor.log
           androidExportType: androidPackage
           # رمز التنقيح بيتشال: أرتفاكت أصغر وقرص أرحم (مفيش كود لعبة اتغير)
           androidSymbolType: none
