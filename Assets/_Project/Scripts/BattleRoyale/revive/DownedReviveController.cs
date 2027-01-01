@@ -83,12 +83,13 @@ namespace Awlamy.BattleRoyale.Downed
         // ---- network -> client view: call these from the netcode adapter's receive path ----
         public void ApplyRemoteDowned(bool isDowned, float bleedOutRemaining)
         {
-            if (isDowned) State.ForceDown();
+            if (isDowned) State.ApplyDowned(bleedOutRemaining);
             OnStateChanged?.Invoke(State);
         }
 
         public void ApplyRemoteReviveProgress(float progress01)
         {
+            State.ApplyProgress(progress01);
             OnStateChanged?.Invoke(State);
         }
 
@@ -110,7 +111,7 @@ namespace Awlamy.BattleRoyale.Downed
 
         public void ApplyRemoteRevived(float health)
         {
-            State.ForceRevive();
+            State.ApplyRevived(health);
             OnStateChanged?.Invoke(State);
         }
 

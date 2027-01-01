@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Mirror;
 using UnityEngine;
 
 namespace Awlamy.BattleRoyale.Loot
@@ -7,6 +9,9 @@ namespace Awlamy.BattleRoyale.Loot
     /// timer, and stops spawning once the match is over. Works with any netcode; Mirror users can
     /// turn it into a NetworkBehaviour and spawn the prefab with NetworkServer.Spawn.
     /// </summary>
+    /// <summary>بس عشان الحوض يعرف الغرض ده رجع من أنهي prefab.</summary>
+    public sealed class LootPoolTag : MonoBehaviour { public int PrefabKey; }
+
     public sealed class LootSpawner : MonoBehaviour
     {
         [SerializeField] Transform[] _spawnPoints;
@@ -17,6 +22,10 @@ namespace Awlamy.BattleRoyale.Loot
         [SerializeField] int _maxCount = 2;
         [SerializeField] int _maxPerRoll = 3;
         [SerializeField] int _pityThreshold = 20;
+
+        // حوض إعادة الاستخدام: نفس الأجسام بترجع تاني بدل Instantiate كل ٤٥ ثانية
+        readonly Dictionary<int, Stack<GameObject>> _pools = new Dictionary<int, Stack<GameObject>>();
+        int _created, _rented;
 
         LootRoller _roller;
         int _alive;
@@ -35,6 +44,8 @@ namespace Awlamy.BattleRoyale.Loot
             _alive = 0;
             _nextSpawnAt = Time.time;
             _matchActive = true;
+            Debug.Log("LOOT_START ok=1 seed=" + seed + " rarities=" + rarities.Length
+                      + " maxAlive=" + _maxAlive + " points=" + (_spawnPoints == null ? 0 : _spawnPoints.Length));
         }
 
         public void EndMatch() { _matchActive = false; }
@@ -62,8 +73,66 @@ namespace Awlamy.BattleRoyale.Loot
             for (int i = 0; i < count && _alive < _maxAlive; i++)
             {
                 var point = _spawnPoints[Random.Range(0, _spawnPoints.Length)];
-                Instantiate(prefab, point.position, point.rotation);
+                Rent(prefab, point);
                 _alive++;
+            }
+        }
+
+        // ── الحوض ────────────────────────────────────────────────────────
+        GameObject Rent(GameObject prefab, Transform point)
+        {
+            int key = prefab.GetInstanceID();
+            Stack<GameObject> stack;
+            if (_pools.TryGetValue(key, out stack) && stack.Count > 0)
+            {
+                var pooled = stack.Pop();
+                pooled.transform.SetPositionAndRotation(point.position, point.rotation);
+                pooled.SetActive(true);
+
+                var pickup = pooled.GetComponent<ItemManager.Runtime.ItemPickup>();
+                if (pickup != null) pickup.ResetPickup();
+
+                var niPooled = pooled.GetComponent<NetworkIdentity>();
+                if (niPooled != null && NetworkServer.active) NetworkServer.Spawn(pooled);
+
+                _rented++;
+                Debug.Log("LOOT_POOL rented=" + _rented + " created=" + _created + " live=" + _alive);
+                return pooled;
+            }
+
+            var go = Instantiate(prefab, point.position, point.rotation);
+            var tagNew = go.GetComponent<LootPoolTag>();
+            if (tagNew == null) tagNew = go.AddComponent<LootPoolTag>();
+            tagNew.PrefabKey = key;
+
+            var ni = go.GetComponent<NetworkIdentity>();
+            if (ni != null && NetworkServer.active) NetworkServer.Spawn(go);
+
+            _created++;
+            Debug.Log("LOOT_POOL created=" + _created + " live=" + _alive);
+            return go;
+        }
+
+        /// <summary>إرجاع الغرض للحوض بدل تدميره. بيتنادى من LootPickupNet على السيرفر.</summary>
+        public void Recycle(GameObject go)
+        {
+            if (go == null) return;
+
+            var ni = go.GetComponent<NetworkIdentity>();
+            if (ni != null && NetworkServer.active) NetworkServer.UnSpawn(go);
+
+            go.SetActive(false);
+
+            int key = 0;
+            var tag = go.GetComponent<LootPoolTag>();
+            if (tag != null) key = tag.PrefabKey;
+
+            if (key != 0)
+            {
+                Stack<GameObject> stack;
+                if (!_pools.TryGetValue(key, out stack)) { stack = new Stack<GameObject>(); _pools[key] = stack; }
+                stack.Push(go);
+                Debug.Log("LOOT_RECYCLE key=" + key + " pool=" + stack.Count);
             }
         }
 

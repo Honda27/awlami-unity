@@ -21,7 +21,12 @@ namespace Awlamy.BattleRoyale.Netcode
         readonly Dictionary<int, string> _teamByConnection = new Dictionary<int, string>();
         Teams.SquadAssigner _squads;
 
-        public int PlayerCount => NetworkServer.connections.Count;
+        // عدد اللاعبين: على السيرفر من الاتصالات، وعلى الكلاينت من قيمة متزامنة.
+        // قبل كده كان بيقرأ NetworkServer على الكلاينت ويرجع صفر دايماً.
+        [SyncVar(hook = nameof(HookPlayerCount))] int _netPlayerCount;
+        public int PlayerCount => isServer ? NetworkServer.connections.Count : _netPlayerCount;
+        public static event Action<int> OnPlayerCountChanged;
+        void HookPlayerCount(int oldValue, int newValue) { OnPlayerCountChanged?.Invoke(newValue); }
         public bool MatchStarted { get; private set; }
         public string CurrentMap { get; private set; }
 
@@ -33,12 +38,50 @@ namespace Awlamy.BattleRoyale.Netcode
         }
 
         [Server]
+        void SyncPlayerCount()
+        {
+            _netPlayerCount = NetworkServer.connections.Count;
+        }
+
+        public override void OnStartServer()
+        {
+            base.OnStartServer();
+            SyncPlayerCount();
+        }
+
+        // الفصل: الصف والاتصال بيتشالوا، والخانة بتترجّع للفرق
+        public override void OnServerDisconnect(NetworkConnectionToClient conn)
+        {
+            if (conn != null)
+            {
+                string team;
+                if (_teamByConnection.TryGetValue(conn.connectionId, out team))
+                {
+                    _teamByConnection.Remove(conn.connectionId);
+                    _squads?.Leave(conn.connectionId.ToString());
+                    Debug.Log("MATCH_DISCONNECT conn=" + conn.connectionId + " team=" + team
+                              + " remaining=" + _teamByConnection.Count);
+                }
+                else Debug.Log("MATCH_DISCONNECT conn=" + conn.connectionId + " team=none");
+            }
+            SyncPlayerCount();
+            base.OnServerDisconnect(conn);
+        }
+
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            OnPlayerCountChanged?.Invoke(_netPlayerCount);
+        }
+
+        [Server]
         public string AssignTeam(NetworkConnectionToClient conn)
         {
             if (_teamByConnection.TryGetValue(conn.connectionId, out string existing)) return existing;
 
             string team = _squads.Assign(conn.connectionId.ToString(), _maxPlayers);
             if (team != null) _teamByConnection[conn.connectionId] = team;
+            SyncPlayerCount();
             return team;
         }
 

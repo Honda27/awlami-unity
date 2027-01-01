@@ -72,6 +72,11 @@ public class MatchBootstrap : MonoBehaviour
         int players = Mathf.Max(1, NetworkServer.connections.Count);
         if (BotManager.Instance != null)
         {
+            // اللوت بيبدأ مع الماتش — من غيره الغنائم مش بتظهر أصلاً
+            var loot = FindObjectOfType<Awlamy.BattleRoyale.Loot.LootSpawner>();
+            if (loot != null) loot.BeginMatch(_seed);
+            else Debug.Log("GATE_LOOT no_spawner");
+
             BotManager.Instance.SpawnBots(_seed, players);
             Debug.Log("GATE_MATCH bots=spawn_requested seed=" + _seed + " players=" + players + " slots=" + _totalSlots);
         }

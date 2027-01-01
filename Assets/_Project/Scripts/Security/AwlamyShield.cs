@@ -15,12 +15,17 @@ namespace Awlamy.Security
         {
             if (GameShield.Main != null) return;
 
+            // الإعدادات بتتقرأ من الأصل اللي في Resources — مش بتتبني من الصفر
+            var cfg = Resources.Load<GameShieldConfig>("Config/GameShieldConfig");
+            if (cfg == null) Debug.Log("SHIELD_WARN config=missing — الحماية هتشتغل بلا وحدات");
+
             var go = new GameObject("AwlamyGameShield");
             var shield = go.AddComponent<GameShield>();
             if (shield == null) { Debug.Log("SHIELD_FAIL :: AddComponent رجع null"); return; }
 
             DontDestroyOnLoad(go);
-            Debug.Log("SHIELD_OK worker=" + go.name);
+            Debug.Log("SHIELD_OK modules=" + (cfg != null ? cfg.AvailableModules.Count : 0)
+                      + " config=" + (cfg != null) + " worker=" + go.name);
         }
     }
 }

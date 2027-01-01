@@ -106,6 +106,28 @@ namespace Awlamy.BattleRoyale.Downed
 
         public void ForceRevive() { if (IsDowned && !IsDead) Revive(); }
 
+        // ── تطبيق حالة جاية من الشبكة: البارامترات بتتحط فعلاً، مش بتتجاهل ──
+        public void ApplyDowned(float bleedOutRemaining)
+        {
+            if (IsDead) return;
+            if (!IsDowned) EnterDowned();
+            if (bleedOutRemaining > 0f) BleedOutRemaining = Math.Min(bleedOutRemaining, BleedOutSeconds);
+        }
+
+        public void ApplyProgress(float progress01)
+        {
+            if (!IsDowned || IsDead) return;
+            ReviveProgress = Math.Max(0f, Math.Min(1f, progress01)) * ReviveSeconds;
+            OnProgressChanged?.Invoke(Progress01);
+        }
+
+        public void ApplyRevived(float health)
+        {
+            if (IsDead) return;
+            if (IsDowned) Revive();
+            if (health > 0f) Health = Math.Min(health, MaxHealth);
+        }
+
         void EnterDowned()
         {
             IsDowned = true;

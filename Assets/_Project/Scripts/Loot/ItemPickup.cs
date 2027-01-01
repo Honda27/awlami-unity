@@ -70,9 +70,13 @@ namespace ItemManager.Runtime
             if (Definition == null) return;
             if (Definition.pickupBehaviour != ItemPickupBehaviour.AutoCollect) return;
 
-            // Collect when any collider with the "Player" tag enters
-            if (other.CompareTag("Player"))
-                Collect();
+            // اللاعب المحلي بس — مش أي جسم متسمّي Player (البوتات واللاعبين التانيين كمان)
+            if (!IsLocalPlayerCollider(other)) return;
+
+            // الالتقاط بيمر على السيرفر: هو اللي بيأكد ويشيل الغرض
+            var net = GetComponent<Awlamy.Loot.LootPickupNet>();
+            if (net != null) net.RequestCollect();
+            else Collect();
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -81,8 +85,25 @@ namespace ItemManager.Runtime
             if (Definition == null) return;
             if (Definition.pickupBehaviour != ItemPickupBehaviour.AutoCollect) return;
 
-            if (other.CompareTag("Player"))
-                Collect();
+            if (!IsLocalPlayerCollider(other)) return;
+
+            var net2 = GetComponent<Awlamy.Loot.LootPickupNet>();
+            if (net2 != null) net2.RequestCollect();
+            else Collect();
+        }
+
+        static bool IsLocalPlayerCollider(Collider other)
+        {
+            if (other == null) return false;
+            var id = other.GetComponentInParent<Mirror.NetworkIdentity>();
+            return id != null && id.isLocalPlayer;
+        }
+
+        static bool IsLocalPlayerCollider(Collider2D other)
+        {
+            if (other == null) return false;
+            var id = other.GetComponentInParent<Mirror.NetworkIdentity>();
+            return id != null && id.isLocalPlayer;
         }
 
         // ─── Reset state (called by ItemManager when re-spawning from pool) ──────
