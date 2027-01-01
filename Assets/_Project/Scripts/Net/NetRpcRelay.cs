@@ -80,18 +80,27 @@ namespace Awlamy.Net
         // والسيرفر هو اللي بيوصّله لكل الأجهزة، والمالك بس هو اللي بيطبّق.
         public void RequestDamage(uint victimNetId, int damage, string attackerId)
         {
-            if (isServer) RpcTakeDamage(victimNetId, damage, attackerId);
+            if (isServer) SendTakeDamage(victimNetId, damage, attackerId);
             else CmdRequestDamage(victimNetId, damage, attackerId);
+        }
+
+        // الضرر بيخص مالك الضحية بس — فبيروح له لوحده بدل ما يتبعت لكل العملاء
+        private void SendTakeDamage(uint victimNetId, int damage, string attackerId)
+        {
+            if (!isServer) return;
+            if (!NetworkServer.spawned.TryGetValue(victimNetId, out var identity)) return;
+            if (identity.connectionToClient == null) return;
+            TargetTakeDamage(identity.connectionToClient, victimNetId, damage, attackerId);
         }
 
         [Command(requiresAuthority = false)]
         private void CmdRequestDamage(uint victimNetId, int damage, string attackerId)
         {
-            RpcTakeDamage(victimNetId, damage, attackerId);
+            SendTakeDamage(victimNetId, damage, attackerId);
         }
 
-        [ClientRpc]
-        private void RpcTakeDamage(uint victimNetId, int damage, string attackerId)
+        [TargetRpc]
+        private void TargetTakeDamage(NetworkConnectionToClient target, uint victimNetId, int damage, string attackerId)
         {
             var id = Find(victimNetId);
             if (id == null) return;

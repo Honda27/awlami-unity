@@ -84,11 +84,15 @@ public class HitboxRouter : NetworkBehaviour
     /// <summary>
     /// مسار احتياطي لو عميل عايز يبلّغ عن إصابة (مش المسار الأساسي — السيرفر هو اللي بيحسب).
     /// </summary>
+    // سقف ضرر السيرفر: المسار الاحتياطي ده بياخد رقم من العميل، فبيتقصّ هنا
+    [SerializeField] private float _serverMaxDamage = 40f;
+
     [Command]
     public void CmdReportHit(float amount, string attackerId, string weaponId, Vector3 point, Vector3 normal, bool head)
     {
         var target = _owner != null ? _owner : GetComponentInParent<IDamageable>();
         if (target == null || !target.IsAlive) return;
-        target.ApplyDamage(new DamageInfo(amount, attackerId, weaponId, point, normal, head));
+        float safe = Mathf.Clamp(amount, 0f, _serverMaxDamage);
+        target.ApplyDamage(new DamageInfo(safe, attackerId, weaponId, point, normal, head));
     }
 }

@@ -11,6 +11,15 @@ public class NetworkWeaponFire : NetworkBehaviour
     [SerializeField] private LayerMask _hitMask;
     [SerializeField] private bool _debugRays = true;
 
+    // ── التحقق على السيرفر (مافيش ثقة في العميل) ─────────────────────
+    [Header("سيرفر-سلطة")]
+    [SerializeField] private float _maxRange = 150f;       // ١٥٠م سقف المدى
+    [SerializeField] private float _maxDamage = 25f;       // أعلى ضرر لطلقة واحدة في المشروع (Pistol)
+    [SerializeField] private float _fireRate = 8f;         // ٨ طلقات/ث = 0.125 ث أقل فاصل
+    [SerializeField] private float _maxOriginOffset = 3f;  // الأصل لازم يبقى قريب من اللاعب
+
+    private double _lastShotAt;
+
     public int ShotsFired { get; private set; }
     public int ServerHits { get; private set; }
 
@@ -31,7 +40,31 @@ public class NetworkWeaponFire : NetworkBehaviour
     [Command]
     private void CmdFire(Vector3 origin, Vector3 direction, float range, float amount, string weaponId, string attackerId)
     {
-        ServerResolve(origin, direction, range, amount, weaponId, attackerId);
+        if (!isServer) return;
+
+        // ١) معدل النار: أي طلقة أسرع من 0.125 ث بترفض على السيرفر
+        double now = NetworkTime.time;
+        double minInterval = 1.0 / Mathf.Max(1f, _fireRate);
+        if (_lastShotAt > 0 && now - _lastShotAt < minInterval * 0.9)
+        {
+            Debug.Log($"[NetFire] REJECT rate netId={netId} dt={(now - _lastShotAt):F3}s min={minInterval:F3}s");
+            return;
+        }
+        _lastShotAt = now;
+
+        // ٢) الأصل: لازم يبقى جنب اللاعب على السيرفر، مش في نص الخريطة
+        Vector3 serverPos = transform.position;
+        if ((origin - serverPos).sqrMagnitude > _maxOriginOffset * _maxOriginOffset)
+        {
+            Debug.Log($"[NetFire] REJECT origin netId={netId} dist={(origin - serverPos).magnitude:F1}m max={_maxOriginOffset}m");
+            return;
+        }
+
+        // ٣) المدى والضرر: السيرفر بيقصّهم على قيمه هو، مش على اللي العميل بعته
+        float safeRange = Mathf.Clamp(range, 0f, _maxRange);
+        float safeAmount = Mathf.Clamp(amount, 0f, _maxDamage);
+
+        ServerResolve(origin, direction, safeRange, safeAmount, weaponId, attackerId);
     }
 
     // السيرفر: هنا وبس بيتحسب الضرر
