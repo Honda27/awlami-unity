@@ -1,14 +1,8 @@
-// ToastHooks.cs — بيوصّل أحداث اللعبة الموجودة بالإشعارات. مابيلمسش أي ملف.
-// ملف جديد. بيتحط على نفس GameObject اللي عليه NotificationToast (أو أي GameObject في المشهد).
+// ToastHooks.cs — توصيل الإشعارات بأحداث اللاعب المحلي. النسخة ٢.
+// التغيير: بيسمع LocalPlayerWatcher بدل أحداث PlayerHealth (اللي بتتنادى على السيرفر بس).
 //
-// بيسمع لـ:
-//   PlayerHealth.OnAnyDeath(victimId, killerId)      → قتل = Achievement · موتك = Error
-//   PlayerHealth.OnAnyDamage(victim, attacker, amount, isZone) → دم قليل = Warning
-//
-// Success (غنيمة) مالوش حدث في الريبو — مفيش حدث «اتاخد حاجة».
-//   بيتنادى من برّه: ToastHooks.NotifyPickup("بندقية") لما الحدث يتبني.
-//
-// سطور التحقق: TOAST_HOOK event=… kind=… throttled=0/1
+// Warning عند الدم القليل · Error عند الموت · Achievement عند القتل (من KillBuzz/النداء الخارجي)
+// سطور التحقق: TOAST_HOOK *
 
 using UnityEngine;
 using Awlamy.BattleRoyale.Hud;
@@ -17,80 +11,67 @@ namespace Awlamy.Feel
 {
     public sealed class ToastHooks : MonoBehaviour
     {
-        [Header("حماية من التكرار")]
         [SerializeField] float _lowHpCooldownSeconds = 5f;
         [SerializeField] float _lowHpFraction = 0.3f;
 
-        static ToastHooks _instance;
+        LocalPlayerWatcher _watcher;
         float _lastLowHp = -99f;
-        PlayerHealth _local;
+        bool _warnedThisLife;
 
-        void Awake()
+        void Start()
         {
-            _instance = this;
-            PlayerHealth.OnAnyDeath += OnDeath;
-            PlayerHealth.OnAnyDamage += OnDamage;
+            _watcher = LocalPlayerWatcher.Instance;
+            if (_watcher == null) { Debug.LogWarning("TOAST_HOOK no_watcher"); return; }
+            _watcher.Damaged += OnDamaged;
+            _watcher.Died += OnDied;
             Debug.Log("TOAST_HOOK ready");
         }
 
         void OnDestroy()
         {
-            PlayerHealth.OnAnyDeath -= OnDeath;
-            PlayerHealth.OnAnyDamage -= OnDamage;
-            if (_instance == this) _instance = null;
+            if (_watcher == null) return;
+            _watcher.Damaged -= OnDamaged;
+            _watcher.Died -= OnDied;
         }
 
-        void Update()
+        void OnDamaged(float amount, float before, float after)
         {
-            // اللاعب المحلي بيتغير مع كل ماتش — بنمسكه هنا مش في Awake.
-            var p = Mirror.NetworkClient.localPlayer;
-            if (p != null && (_local == null || _local.gameObject != p.gameObject))
-            {
-                _local = p.GetComponent<PlayerHealth>();
-                if (_local != null) Debug.Log($"TOAST_HOOK local_player id={p.name} hp={_local.Health}/{_local.MaxHealth}");
-            }
-        }
+            if (after <= 0f) return;
+            float max = _watcher != null && Mirror.NetworkClient.localPlayer != null
+                ? Mirror.NetworkClient.localPlayer.GetComponent<PlayerHealth>()?.MaxHealth ?? 150
+                : 150;
+            float fraction = after / Mathf.Max(1f, max);
 
-        static bool IsLocal(string id)
-        {
-            var p = Mirror.NetworkClient.localPlayer;
-            return p != null && !string.IsNullOrEmpty(id) && p.name == id;
-        }
-
-        void OnDeath(string victimId, string killerId)
-        {
-            if (IsLocal(killerId))
-            {
-                NotificationToast.Show(NotificationToast.Kind.Achievement, "قتل");
-                Debug.Log("TOAST_HOOK event=death kind=achievement role=killer throttled=0");
-            }
-            else if (IsLocal(victimId))
-            {
-                NotificationToast.Show(NotificationToast.Kind.Error, "قتلك العدو");
-                Debug.Log("TOAST_HOOK event=death kind=error role=victim throttled=0");
-            }
-        }
-
-        void OnDamage(string victimId, string attackerId, float amount, bool isZone)
-        {
-            if (!IsLocal(victimId) || _local == null) return;
-            if (_local.Normalized > _lowHpFraction) return;
-
+            if (fraction > _lowHpFraction) return;
             if (Time.time - _lastLowHp < _lowHpCooldownSeconds)
             {
-                Debug.Log("TOAST_HOOK event=damage kind=warning throttled=1");
+                Debug.Log("TOAST_HOOK event=low_hp throttled=1");
                 return;
             }
             _lastLowHp = Time.time;
-            NotificationToast.Show(NotificationToast.Kind.Warning, $"دم قليل · {Mathf.CeilToInt(_local.Normalized * 100f)}%");
-            Debug.Log($"TOAST_HOOK event=damage kind=warning throttled=0 hp={_local.Health}/{_local.MaxHealth}");
+            _warnedThisLife = true;
+            NotificationToast.Show(NotificationToast.Kind.Warning, $"دم قليل · {Mathf.CeilToInt(fraction * 100f)}%");
+            Debug.Log($"TOAST_HOOK event=low_hp kind=warning hp={after:F0} throttled=0");
         }
 
-        /// <summary>يتبعت من مكان الالتقاط لما حدث الغنيمة يتبني.</summary>
+        void OnDied()
+        {
+            NotificationToast.Show(NotificationToast.Kind.Error, "قتلك العدو");
+            _warnedThisLife = false;
+            Debug.Log("TOAST_HOOK event=death kind=error");
+        }
+
+        /// <summary>بيتنادى من مكان بيعرف إن اللاعب المحلي قتل.</summary>
+        public static void NotifyKill()
+        {
+            NotificationToast.Show(NotificationToast.Kind.Achievement, "قتل");
+            Debug.Log("TOAST_HOOK event=kill kind=achievement");
+        }
+
         public static void NotifyPickup(string itemName)
         {
             NotificationToast.Show(NotificationToast.Kind.Success, "غنيمة: " + itemName);
-            Debug.Log($"TOAST_HOOK event=pickup kind=success item={itemName} throttled=0");
+            Debug.Log($"TOAST_HOOK event=pickup kind=success item={itemName}");
         }
     }
 }

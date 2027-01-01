@@ -1,14 +1,8 @@
-// MissionHooks.cs — بيغذّي المهام من أحداث اللعبة الموجودة. مابيلمسش أي ملف.
-// ملف جديد. بيتحط على نفس GameObject اللي عليه MissionService.
+// MissionHooks.cs — تغذية المهام من أحداث اللاعب المحلي. النسخة ٢.
+// التغيير: بيسمع LocalPlayerWatcher بدل أحداث PlayerHealth (سيرفر بس)،
+// والمسافة بقت من الواتشر بدل حساب محلي مكرر.
 //
-// بيسمع:
-//   PlayerHealth.OnAnyDeath → قتل (+1 للقاتل) وماتش (+1 للاعب المحلي)
-//   PlayerHealth.OnAnyDamage → ضرر (+الرقم)
-// وبيحسب المسافة من حركة اللاعب المحلي.
-//
-// الغنيمة والراس: مالهمش أحداث في الريبو — بيتنادوا من برّه:
-//   MissionHooks.ReportLoot() · MissionHooks.ReportHeadshot() · MissionHooks.ReportWin()
-//
+// ضرر · ماتش · مسافة تلقائي. والقتل/الغنيمة/الراس/الفوز بيتنادوا من برّه.
 // سطور التحقق: MISSION_HOOK *
 
 using UnityEngine;
@@ -18,74 +12,47 @@ namespace Awlamy.Feel
 {
     public sealed class MissionHooks : MonoBehaviour
     {
-        [Header("المسافة")]
-        [SerializeField] float _minDistanceStep = 1f;   // بيجمّع المسافة ويرسلها كل متر
+        LocalPlayerWatcher _watcher;
 
-        Vector3 _lastPos;
-        bool _hasLast;
-        float _accumulated;
-
-        void Awake()
+        void Start()
         {
-            PlayerHealth.OnAnyDeath += OnDeath;
-            PlayerHealth.OnAnyDamage += OnDamage;
+            _watcher = LocalPlayerWatcher.Instance;
+            if (_watcher == null) { Debug.LogWarning("MISSION_HOOK no_watcher"); return; }
+            _watcher.Damaged += OnDamaged;
+            _watcher.Died += OnDied;
+            _watcher.DistanceStep += OnDistance;
             Debug.Log("MISSION_HOOK ready");
         }
 
         void OnDestroy()
         {
-            PlayerHealth.OnAnyDeath -= OnDeath;
-            PlayerHealth.OnAnyDamage -= OnDamage;
+            if (_watcher == null) return;
+            _watcher.Damaged -= OnDamaged;
+            _watcher.Died -= OnDied;
+            _watcher.DistanceStep -= OnDistance;
         }
 
-        static bool IsLocal(string id)
+        void OnDamaged(float amount, float before, float after)
         {
-            var p = Mirror.NetworkClient.localPlayer;
-            return p != null && !string.IsNullOrEmpty(id) && p.name == id;
-        }
-
-        void OnDeath(string victimId, string killerId)
-        {
-            var svc = MissionService.Instance;
-            if (svc == null) return;
-            if (IsLocal(killerId))
-            {
-                svc.Report(MissionService.Metric.Kills, 1);
-                Debug.Log("MISSION_HOOK event=kill");
-            }
-            else if (IsLocal(victimId))
-            {
-                svc.Report(MissionService.Metric.Matches, 1);
-                Debug.Log("MISSION_HOOK event=match_end");
-            }
-        }
-
-        void OnDamage(string victimId, string attackerId, float amount, bool isZone)
-        {
-            var svc = MissionService.Instance;
-            if (svc == null || isZone) return;
-            if (!IsLocal(attackerId)) return;
-            svc.Report(MissionService.Metric.Damage, Mathf.RoundToInt(amount));
+            MissionService.Instance?.Report(MissionService.Metric.Damage, Mathf.RoundToInt(amount));
             Debug.Log($"MISSION_HOOK event=damage amount={Mathf.RoundToInt(amount)}");
         }
 
-        void Update()
+        void OnDied()
         {
-            var p = Mirror.NetworkClient.localPlayer;
-            if (p == null) { _hasLast = false; return; }
+            MissionService.Instance?.Report(MissionService.Metric.Matches, 1);
+            Debug.Log("MISSION_HOOK event=match_end");
+        }
 
-            var pos = p.transform.position;
-            if (!_hasLast) { _lastPos = pos; _hasLast = true; return; }
+        void OnDistance(int meters)
+        {
+            MissionService.Instance?.Report(MissionService.Metric.DistanceMeters, meters);
+        }
 
-            _accumulated += Vector3.Distance(_lastPos, pos);
-            _lastPos = pos;
-
-            if (_accumulated >= _minDistanceStep)
-            {
-                int meters = Mathf.FloorToInt(_accumulated);
-                _accumulated -= meters;
-                MissionService.Instance?.Report(MissionService.Metric.DistanceMeters, meters);
-            }
+        public static void ReportKill()
+        {
+            MissionService.Instance?.Report(MissionService.Metric.Kills, 1);
+            Debug.Log("MISSION_HOOK event=kill");
         }
 
         public static void ReportLoot()

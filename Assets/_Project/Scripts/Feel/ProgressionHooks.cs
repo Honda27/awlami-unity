@@ -1,10 +1,7 @@
-// ProgressionHooks.cs — بيوصّل أحداث اللعبة الموجودة بالتقدم. مابيلمسش أي ملف.
-// ملف جديد. بيتحط على نفس GameObject اللي عليه ProgressionService.
+// ProgressionHooks.cs — توصيل التقدم بأحداث اللاعب المحلي. النسخة ٢.
+// التغيير: بيسمع LocalPlayerWatcher بدل أحداث PlayerHealth (سيرفر بس).
 //
-// بيسمع لـ:
-//   PlayerHealth.OnAnyDeath(victim, killer) → القتل +25 XP · الموت +10 XP
-// وبيوفّر للنتيجة: AddMatchXp(placement, kills, survivedSeconds)
-//
+// موت +10 XP · قتل +25 XP (من KillXp) · نهاية الماتش AddMatchXp
 // سطور التحقق: PROGRESS_HOOK *
 
 using UnityEngine;
@@ -14,44 +11,40 @@ namespace Awlamy.Feel
 {
     public sealed class ProgressionHooks : MonoBehaviour
     {
-        [Header("XP لكل حدث")]
         [SerializeField] int _xpPerKill = 25;
         [SerializeField] int _xpPerDeath = 10;
         [SerializeField] int _xpWin = 300;
-        [SerializeField] int _xpPerPlacementStep = 15;   // كل مركز أحسن = ١٥
+        [SerializeField] int _xpPerPlacementStep = 15;
         [SerializeField] int _xpPerMinuteAlive = 8;
 
-        void Awake()
+        LocalPlayerWatcher _watcher;
+
+        void Start()
         {
-            PlayerHealth.OnAnyDeath += OnDeath;
+            _watcher = LocalPlayerWatcher.Instance;
+            if (_watcher == null) { Debug.LogWarning("PROGRESS_HOOK no_watcher"); return; }
+            _watcher.Died += OnDied;
             Debug.Log("PROGRESS_HOOK ready");
         }
 
         void OnDestroy()
         {
-            PlayerHealth.OnAnyDeath -= OnDeath;
+            if (_watcher != null) _watcher.Died -= OnDied;
         }
 
-        static bool IsLocal(string id)
+        void OnDied()
         {
-            var p = Mirror.NetworkClient.localPlayer;
-            return p != null && !string.IsNullOrEmpty(id) && p.name == id;
+            ProgressionService.Instance?.AddXp(_xpPerDeath, "death");
+            Debug.Log($"PROGRESS_HOOK event=death xp={_xpPerDeath}");
         }
 
-        void OnDeath(string victimId, string killerId)
+        /// <summary>بيتنادى من مكان بيعرف إن اللاعب المحلي قتل.</summary>
+        public static void KillXp()
         {
             var svc = ProgressionService.Instance;
             if (svc == null) return;
-            if (IsLocal(killerId))
-            {
-                svc.AddXp(_xpPerKill, "kill");
-                Debug.Log($"PROGRESS_HOOK event=kill xp={_xpPerKill}");
-            }
-            else if (IsLocal(victimId))
-            {
-                svc.AddXp(_xpPerDeath, "death");
-                Debug.Log($"PROGRESS_HOOK event=death xp={_xpPerDeath}");
-            }
+            svc.AddXp(25, "kill");
+            Debug.Log("PROGRESS_HOOK event=kill xp=25");
         }
 
         /// <summary>تتنادى مرة واحدة في نهاية الماتش من شاشة النتائج.</summary>
