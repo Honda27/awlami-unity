@@ -269,6 +269,7 @@ MonoBehaviour:
   MagSize: 12
   ReloadTime: 1.5
   Range: 100
+  catalogId: m416
   _firePoint: {fileID: 421492861178482466}
   _muzzleFlash: {fileID: 198792769130808804, guid: 4543ab5e3d405ec40a8d4e9aa5165030,
     type: 3}

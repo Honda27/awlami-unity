@@ -173,6 +173,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4572926416042262115}
+  - {fileID: 182719210457648617}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1749392093564878604
@@ -193,6 +194,7 @@ MonoBehaviour:
   JumpHeight: 1.5
   Gravity: -20
   MaxHP: 100
+  CurrentWeapon: {fileID: 791360055514048681}
 --- !u!114 &8712423173110964161
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -430,3 +432,77 @@ MonoBehaviour:
   _netDowned: 0
   _netBleedOut: 0
   _netProgress01: 0
+--- !u!1 &502132061676556657
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 182719210457648617}
+  - component: {fileID: 791360055514048681}
+  - component: {fileID: 110003528870536147}
+  m_Layer: 0
+  m_Name: WeaponSlot_M416
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &182719210457648617
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 502132061676556657}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5701649103839538406}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &791360055514048681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 502132061676556657}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 695ffdbda02605449b22fd1701e44944, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Damage: 25
+  FireRate: 2
+  MagSize: 12
+  ReloadTime: 1.5
+  Range: 100
+  catalogId: m416
+  _firePoint: {fileID: 0}
+  _muzzleFlash: {fileID: 0}
+  _hitEffectPrefab: {fileID: 0}
+  _gunVFX: {fileID: 0}
+  _damage: 20
+  _fireRate: 8
+  _magSize: 30
+  _reloadTime: 2
+  _range: 150
+--- !u!114 &110003528870536147
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 502132061676556657}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 798fc23c02fac133ff0a5d30a36f5011, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _id: m416
+  _keepApplied: 0

@@ -13,6 +13,7 @@ public class PlayerStateMachine : NetworkBehaviour
 
     [Header("Weapon")]
     public WeaponBase CurrentWeapon;
+    private WeaponSwitcher _switcher;
 
     private bool _isDead;
 
@@ -208,7 +209,18 @@ public class PlayerStateMachine : NetworkBehaviour
     private System.Collections.IEnumerator ShootNextFrame()
     {
         yield return new WaitForSeconds(0.2f);
-        CurrentWeapon?.TryShoot();
+
+        // لو الحقل مش متوصّل في البريفاب، نلقط السلاح من اللاعب نفسه بدل ما الطلقة تروح فاضي
+        var w = _switcher != null ? _switcher.Active : CurrentWeapon;
+        if (w == null)
+        {
+            _switcher = GetComponent<WeaponSwitcher>();
+            w = _switcher != null ? _switcher.Active : GetComponentInChildren<WeaponBase>(true);
+            if (CurrentWeapon == null) CurrentWeapon = w;
+            Debug.Log($"PLAYER_WEAPON_AUTOWIRE netId={netId} weapon={(w == null ? "NONE" : w.GetType().Name)}" +
+                      $" catalogId={(w == null ? "-" : w.catalogId)}");
+        }
+        w?.TryShoot();
     }
 
     // ─── الإنعاش: الصحة صفر بتنزّل اللاعب بدل ما تموّته ───────────────────────

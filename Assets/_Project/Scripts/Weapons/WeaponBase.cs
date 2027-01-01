@@ -46,6 +46,19 @@ public abstract class WeaponBase : MonoBehaviour
 
     protected virtual void Start()
     {
+        // الكتالوج بيطبّق من الحقل الصريح catalogId — مش من الاسم.
+        // لازم قبل _currentAmmo عشان المخزن ياخد رقم الكتالوج.
+        if (!string.IsNullOrEmpty(catalogId))
+        {
+            var spec = WeaponCatalog.Get(catalogId);
+            if (spec != null)
+            {
+                WeaponCatalog.Apply(spec, this);
+                Debug.Log($"WEAPON_CATALOG_APPLY id={catalogId} dmg={Damage} rate={FireRate:F2}/s mag={MagSize} " +
+                          $"reload={ReloadTime:F2}s range={Range:F0}m source={spec.Source} object={name}");
+            }
+            else Debug.Log($"WEAPON_CATALOG_MISS id={catalogId} object={name}");
+        }
         _currentAmmo = MagSize;
     }
 

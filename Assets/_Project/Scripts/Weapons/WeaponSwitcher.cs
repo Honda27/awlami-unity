@@ -20,6 +20,10 @@ public class WeaponSwitcher : NetworkBehaviour
     public int Slot => _slot;
     public int Count => _weapons != null ? _weapons.Length : 0;
 
+    /// <summary>السلاح الشغال دلوقتي — اللي المفروض يضرب.</summary>
+    public WeaponBase Active =>
+        (_weapons != null && _slot >= 0 && _slot < _weapons.Length) ? _weapons[_slot] : null;
+
     public override void OnStartClient()
     {
         if (_weapons == null || _weapons.Length == 0)
