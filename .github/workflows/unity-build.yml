@@ -70,6 +70,22 @@ jobs:
           unityVersion: 2022.3.62f3
           buildMethod: BuildScript.CompileOnly
           buildsPath: build
+      # «Scripts have compiler errors» من غير أي سطر error CS في اللوج العام.
+      # الخطوة دي بتطلّع أخطاء الترجمة الحقيقية من لوج المحرر وBee قبل ما الشغل يضيع.
+      - name: unity compile errors (on failure)
+        if: failure()
+        run: |
+          set -uo pipefail
+          echo "::group::لوجات المحرر"
+          sudo find /github /root /home -maxdepth 8 \( -name 'Editor.log' -o -name 'Editor-prev.log' -o -name '*.log' -path '*Bee*' \) 2>/dev/null | head -20 | while read f; do
+            echo "== $f ($(stat -c %s "$f" 2>/dev/null) bytes)"
+            sudo grep -a -n -E 'error CS[0-9]+|\.cs\([0-9]+,[0-9]+\): error|Aborting batchmode|Build failed' "$f" 2>/dev/null | head -40 || true
+          done
+          echo "::endgroup::"
+          echo "::group::ملفات اللوج الموجودة"
+          sudo find /github /root /home -maxdepth 8 -name '*.log' 2>/dev/null | head -30 || true
+          echo "::endgroup::"
+
       - name: compile verdict
         run: |
           set -uo pipefail
