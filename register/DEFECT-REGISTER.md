@@ -311,3 +311,17 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
 - `Arena_Test` معطّل **مقصود** (مشهد اختبار) — البند مقفول.
 - `Results` فاضي **عيب يتصلح** — الشاشة تتبني في المشهد، مش بالكود. البند مفتوح بمسؤول: مدير اللعبة.
 - الخامس المكسور اتحدد: `OnShowScreen.asset` — والبند اتحدّث بـ٥.
+
+## ملاحظة على نسخ الأصول المتعطّلة (١ يناير ٢٠٢٧)
+
+في `Assets/Awlamy/BattleRoyale/Vendor/` فيه **نسختين مكرّرتين** من أصول موجودة في `Assets/Vendor/`:
+- `reshyl-inventory/Runtime/Reshyl.Inventory.asmdef`
+- `Arcade_Car_Physics/Scripts/VehicleBehaviour.asmdef`
+
+الاتنين اتعطّلوا بـ`defineConstraints: ["AWLAMI_DISABLE_VENDOR_COPY"]` لأن أسماءهم كانت بتتصادم مع الأصل
+(ويونتي بيرفض الأسيمبلي المكرر وبيعمل `Scripts have compiler errors` من غير سطر `error CS`).
+
+**النسخ دي كود ميت في الشجرة.** متتصرفش، ومش شغالة، ومحدش يستخدمها. لو حد شافها بعدين لازم يعرف إنها متعطّلة بقصد.
+
+ونفس الحال: `Assets/Vendor/GameShield/.../Modules/Web/SecuredRequest.cs` محاط بـ`#if AWLAMI_CRYPTO_PROVIDER_PRESENT`
+لأن `ICryptoProvider` مش موجود في المشروع ولا في أي حزمة ولا DLL. مسار الطلبات المشفّرة في GameShield **مقفول** لحد ما الجزء الناقص ييجي.

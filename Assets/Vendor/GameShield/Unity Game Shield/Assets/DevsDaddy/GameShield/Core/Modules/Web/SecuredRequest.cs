@@ -1,3 +1,4 @@
+#if AWLAMI_CRYPTO_PROVIDER_PRESENT   // ICryptoProvider مش موجود في المشروع ولا في أي حزمة — الملف متعطّل لحد ما ييجي
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -443,3 +444,4 @@ namespace DevsDaddy.GameShield.Core.Modules.Web
         }
     }
 }
+#endif
