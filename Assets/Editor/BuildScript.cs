@@ -22,6 +22,10 @@ public static class BuildScript
 
         // ١-١ (main): تجميع الماتش — NetworkIdentity + تسجيل البوتس + bootstrap + instance اللاعب.
         // إضافي بالكامل، وبيطبع GATE_ASM/GATE_ASSEMBLED في لوج البناء.
+        // شخصية فارِس: مقياس ١م + تكستشرات جنب الـFBX + البادج Cutout والباقي Opaque
+        try { Awlamy.EditorTools.FarisSetup.Apply(); }
+        catch (Exception e) { Debug.Log("GATE_FARIS threw=" + e.Message); }
+
         // خامات PBR: أي مادة على شيدر Standard (Built-in) بتتحول URP/Lit — تحت URP بتطلع ماجنتا
         try { Awlamy.EditorTools.MaterialUpgrade.UpgradeAll(); }
         catch (Exception e) { Debug.Log("GATE_MAT threw=" + e.Message); }

@@ -18,3 +18,7 @@
 "Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/tree_1.FBX" -filter -diff -merge -text
 "Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/tree_6.FBX" -filter -diff -merge -text
 "Assets/StarterAssets/TutorialInfo/Icons/ReadMeImg.PNG" -filter -diff -merge -text
+
+# شخصية فارِس: ملفات ثنائية كبيرة بتتخزن blob عادي مش LFS، عشان الـcheckout في CI
+# ما يقفش على أوبجكت LFS ناقص زي ما حصل قبل كده. الحجم ~٩.٦ ميجا.
+"Assets/_Project/Characters/FARIS/**" -filter -diff -merge -text
