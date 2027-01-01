@@ -192,6 +192,30 @@ public static class MatchAssembler
         }
 
         EditorSceneManager.MarkSceneDirty(scene);
+        // ── الزون والإضاءة: ZoneController بياخد مكان ZoneManager ──────────
+        int zmDisabled = 0, zoneAdded = 0;
+        foreach (var zm in UnityEngine.Object.FindObjectsOfType<ZoneManager>(true))
+        {
+            if (zm == null) continue;
+            if (zm.enabled) { zm.enabled = false; zmDisabled++; }
+        }
+        Debug.Log("GATE_ZONE zone_manager_disabled=" + zmDisabled);
+
+        if (UnityEngine.Object.FindObjectOfType<ZoneController>() == null)
+        {
+            var zc = new GameObject("ZoneController");
+            zc.AddComponent<NetworkIdentity>();
+            zc.AddComponent<ZoneController>();
+            zoneAdded++;
+        }
+        if (UnityEngine.Object.FindObjectOfType<EnvironmentRig>() == null)
+        {
+            var er = new GameObject("EnvironmentRig");
+            er.AddComponent<EnvironmentRig>();
+            zoneAdded++;
+        }
+        Debug.Log("GATE_ZONE objects_added=" + zoneAdded);
+
         EditorSceneManager.SaveScene(scene);
 
         Debug.Log("GATE_ASSEMBLED identity_added=" + addedIdentity +
