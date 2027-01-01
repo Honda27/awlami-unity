@@ -5,9 +5,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # ١-١ (main): الـcheckout بـlfs:true بيقع (exit 2) على ٨ أوبجكتس LFS مش موجودة على
+      # السيرفر (٧ موديلات فوتون ديمو + ReadMeImg.PNG) — وده كان بيمنع البناء قبل الرخصة.
+      # بنسحب الموجود best-effort ونكمّل.
       - uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
+      - name: LFS best-effort
+        run: |
+          set -uo pipefail
+          git lfs install --local
+          git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed_continue"
+          git lfs checkout || echo "GATE lfs_checkout=failed_continue"
+          echo "GATE lfs_objects=$(find .git/lfs/objects -type f 2>/dev/null | wc -l)"
+          echo "GATE lfs_missing=$(git lfs ls-files 2>/dev/null | grep -c '^-' || true)"
       - name: keystore
         run: |
           set -uo pipefail
