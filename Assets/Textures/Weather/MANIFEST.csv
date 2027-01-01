@@ -1,0 +1,16 @@
+﻿file,type,size_bytes,dims_or_duration,licence,licence_page,original_file,note
+out/audio/rain_light_loop.ogg,audio,1593741,88.6s,CC0 1.0,https://opengameart.org/content/amb-rain-loop-1,https://opengameart.org/sites/default/files/amb_rain_loop_1.ogg,مطر خفيف — لوب متصل (فرق البداية/النهاية 13.9%)
+out/audio/rain_heavy_loop.ogg,audio,6779977,733.0s,CC0 1.0,https://opengameart.org/content/amb-rain-loop-2,https://opengameart.org/sites/default/files/amb_rain2.ogg,مطر تقيل — لوب (فرق 1.0%) — أعيد ترميزه من q4 لـq1 عشان الحجم
+out/audio/rain_gutter_loop.ogg,audio,1136633,61.6s,CC0 1.0,https://opengameart.org/content/rain-gutter-loop,https://opengameart.org/sites/default/files/rain-gutter-loop_0.mp3,مطر في المزراب — لوب قصير (فرق 10.1%)
+out/audio/thunder_01.ogg,audio,875624,44.4s,CC0 1.0,https://opengameart.org/content/rain-long-thunder,https://opengameart.org/sites/default/files/rain-thunder.ogg,رعد — حدث مش لوب (فرق 61%، طبيعي لصوت رعد)
+out/audio/thunder_02_storm.ogg,audio,2235686,171.0s,CC0 1.0,https://opengameart.org/content/storm-arwen-2022,https://opengameart.org/sites/default/files/storm_arwen_2022.flac,عاصفة برعد ومطر — لوب طويل (فرق 0.1%) — حوّل من FLAC لـOGG
+out/audio/wind_loop.ogg,audio,1905010,170.6s,CC0 1.0,https://opengameart.org/content/windy-ambient-noise,https://opengameart.org/sites/default/files/windy_ambiance_0.ogg,رياح/غبار — لوب (فرق 5.1%)
+out/audio/wind_whoosh_short_loop.ogg,audio,251584,6.0s,CC0 1.0,https://opengameart.org/content/wind-whoosh-loop,https://opengameart.org/sites/default/files/wind%20woosh%20loop.ogg,هبّة رياح قصيرة — لوب 6 ث (فرق 0.1%)
+out/textures/rain_trace_01.png,texture,17369,512x512 RGBA,CC0 1.0,https://opengameart.org/content/particle-pack-80-sprites,https://opengameart.org/sites/default/files/kenney_particlePack.zip,خط مطر للبارتيكل — Kenney Particle Pack
+out/textures/rain_trace_03.png,texture,24429,512x512 RGBA,CC0 1.0,https://opengameart.org/content/particle-pack-80-sprites,https://opengameart.org/sites/default/files/kenney_particlePack.zip,خط مطر بديل — Kenney
+out/textures/dust_dirt_01.png,texture,111044,512x512 RGBA,CC0 1.0,https://opengameart.org/content/particle-pack-80-sprites,https://opengameart.org/sites/default/files/kenney_particlePack.zip,غبار/تراب للبارتيكل — Kenney
+out/textures/dust_dirt_02.png,texture,131128,512x512 RGBA,CC0 1.0,https://opengameart.org/content/particle-pack-80-sprites,https://opengameart.org/sites/default/files/kenney_particlePack.zip,غبار بديل — Kenney
+out/textures/dust_smoke_04.png,texture,77863,512x512 RGBA,CC0 1.0,https://opengameart.org/content/particle-pack-80-sprites,https://opengameart.org/sites/default/files/kenney_particlePack.zip,دخان/غبار ناعم — Kenney
+out/textures/raindrop_sprite_1.png,texture,68993,256x192 RGBA,CC0 1.0,https://opengameart.org/content/water-drop-particle,https://opengameart.org/sites/default/files/Water%20Ball_1.png,قطرة مطر — سبرايت 256×192
+out/textures/raindrop_sprite_2.png,texture,68993,256x192 RGBA,CC0 1.0,https://opengameart.org/content/water-drop-particle,https://opengameart.org/sites/default/files/Water%20Ball_2.png,قطرة مطر بديلة
+out/textures/sand_surface_1k.jpg,texture,960614,1024x1024 RGB,CC0 1.0,https://polyhaven.com/a/coast_sand_01,https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_diff_1k.jpg,رمل سطحي 1K — Poly Haven (الرخصة: «Our assets are all licensed as CC0»)
