@@ -16,12 +16,15 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 
 public static class MatchAssembler
 {
     const string ARENA  = "Assets/_Project/Scenes/Arena_01.unity";
     const string PLAYER = "Assets/Resources/PlayerArmature.prefab";
     const string BOT    = "Assets/Resources/BotArmature.prefab";
+    const string HUD    = "Assets/_Project/Prefabs/UI/HUD_Canvas.prefab";
 
     // BotManager بيدوّر على اللاعب بـFindGameObjectWithTag("Player")، والتاج ده مش موجود
     // في TagManager.asset — فبنضيفه قبل ما نحطه (إضافة صف، مفيش مسح).
@@ -125,6 +128,57 @@ public static class MatchAssembler
             Debug.Log("GATE_ASM player_instance=added pos=" + pos.ToString("F1"));
         }
         else Debug.Log("GATE_ASM player_instance=present count=" + existing.Length);
+
+        // ٧) EventSystem — مفيش واحد في أي مشهد، فمن غيره أزرار الموبايل والعصاية مش بتستقبل لمس
+        if (UnityEngine.Object.FindObjectOfType<EventSystem>() == null)
+        {
+            var es = new GameObject("EventSystem");
+            es.AddComponent<EventSystem>();
+            es.AddComponent<InputSystemUIInputModule>();
+            Debug.Log("GATE_ASM eventsystem=added");
+        }
+        else Debug.Log("GATE_ASM eventsystem=already_present");
+
+        // ٨) HUD_Canvas (فيه ShootButton + عصاية) — موجود في Arena_Test بس
+        bool hasShoot = false;
+        foreach (var b in UnityEngine.Object.FindObjectsOfType<UnityEngine.UI.Button>(true))
+            if (b.gameObject.name == "ShootButton") { hasShoot = true; break; }
+
+        if (!hasShoot)
+        {
+            var hud = AssetDatabase.LoadAssetAtPath<GameObject>(HUD);
+            if (hud != null)
+            {
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(hud);
+                Debug.Log("GATE_ASM hud=added name=" + inst.name);
+            }
+            else { Debug.Log("GATE_ASM hud=missing_asset " + HUD); failed++; }
+        }
+        else Debug.Log("GATE_ASM hud=already_present");
+
+        // ٩) وصل العصاية والسلاح
+        var joystick = UnityEngine.Object.FindObjectOfType<VirtualJoystick>(true);
+        foreach (var mih in UnityEngine.Object.FindObjectsOfType<MobileInputHandler>(true))
+        {
+            var so2 = new SerializedObject(mih);
+            var jp = so2.FindProperty("_moveJoystick");
+            if (jp != null && jp.objectReferenceValue == null && joystick != null)
+            {
+                jp.objectReferenceValue = joystick;
+                so2.ApplyModifiedPropertiesWithoutUndo();
+                Debug.Log("GATE_ASM joystick=wired");
+            }
+        }
+        foreach (var psm in UnityEngine.Object.FindObjectsOfType<PlayerStateMachine>(true))
+        {
+            if (psm.CurrentWeapon == null)
+            {
+                var w = psm.GetComponentInChildren<WeaponBase>(true);
+                if (w != null) { psm.CurrentWeapon = w; Debug.Log("GATE_ASM weapon=wired type=" + w.GetType().Name); }
+                else Debug.Log("GATE_ASM weapon=none_on_player");
+            }
+            else Debug.Log("GATE_ASM weapon=already_set");
+        }
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
