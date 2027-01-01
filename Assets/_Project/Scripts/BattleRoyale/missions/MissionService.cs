@@ -109,9 +109,11 @@ namespace Awlamy.BattleRoyale.Missions
 
         void CheckResets(bool force)
         {
-            var now = DateTime.Now;
-            string dailyKey = now.ToString("yyyy-MM-dd");
-            string weeklyKey = $"{now.Year}-W{ISOWeek(now)}";
+            // وقت السيرفر مش وقت الجهاز — اللاعب يقدر يغيّر ساعة تليفونه
+            if (!ServerClock.IsSynced) { Debug.Log("MISSION_CLOCK_WAIT"); return; }
+            var now = ServerClock.UtcNow;
+            string dailyKey = ServerClock.DailyKey(now);
+            string weeklyKey = ServerClock.WeeklyKey(now);
 
             bool changed = false;
             if (force || _save.dailyKey != dailyKey)

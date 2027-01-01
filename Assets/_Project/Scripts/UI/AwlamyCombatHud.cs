@@ -1,0 +1,123 @@
+// AwlamyCombatHud.cs — واجهة الدرع (٣ مربعات) وزر البينج.
+// المربعات مربوطة بـArmorSystem.OnArmorChanged، والزر بينادي PingSystem.Ping.
+//
+// سطور التحقق: COMBATHUD_OK squares=3 · ARMOR_UI plates=… · PING_BTN kind=…
+
+using Awlamy.BattleRoyale.Hud;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Awlamy.UI
+{
+    public sealed class AwlamyCombatHud : MonoBehaviour
+    {
+        Image[] _squares;
+        PingSystem _ping;
+        ArmorSystem _armor;
+        bool _bound;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Install()
+        {
+            if (FindObjectOfType<AwlamyCombatHud>() != null) return;
+            var go = new GameObject("AwlamyCombatHud");
+            go.AddComponent<AwlamyCombatHud>();
+            DontDestroyOnLoad(go);
+        }
+
+        void Awake() { Build(); }
+
+        void Build()
+        {
+            var canvasGo = new GameObject("CombatCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvasGo.transform.SetParent(transform, false);
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 94;
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1080f, 1920f);
+
+            // ٣ مربعات درع تحت الشاشة
+            _squares = new Image[ArmorSystem.MaxPlates];
+            for (int i = 0; i < _squares.Length; i++)
+            {
+                var sq = new GameObject("Plate" + i, typeof(RectTransform), typeof(Image));
+                sq.transform.SetParent(canvasGo.transform, false);
+                var rt = (RectTransform)sq.transform;
+                rt.anchorMin = new Vector2(0.5f, 0.06f);
+                rt.anchorMax = new Vector2(0.5f, 0.06f);
+                rt.sizeDelta = new Vector2(64f, 64f);
+                rt.anchoredPosition = new Vector2((i - 1) * 78f, 0f);
+
+                _squares[i] = sq.GetComponent<Image>();
+                _squares[i].color = new Color(0.35f, 0.35f, 0.35f, 0.85f);
+            }
+
+            // زر البينج
+            var btnGo = new GameObject("PingButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            btnGo.transform.SetParent(canvasGo.transform, false);
+            var brt = (RectTransform)btnGo.transform;
+            brt.anchorMin = new Vector2(0.86f, 0.62f);
+            brt.anchorMax = new Vector2(0.86f, 0.62f);
+            brt.sizeDelta = new Vector2(120f, 120f);
+            btnGo.GetComponent<Image>().color = new Color(0.15f, 0.45f, 0.95f, 0.9f);
+            var btn = btnGo.GetComponent<Button>();
+            btn.onClick.AddListener(OnPingPressed);
+
+            Debug.Log("COMBATHUD_OK squares=" + _squares.Length + " ping=1");
+        }
+
+        void OnPingPressed()
+        {
+            if (_ping == null) { Debug.Log("PING_BTN noping"); return; }
+
+            var cam = Camera.main;
+            Vector3 point = cam != null ? cam.transform.position + cam.transform.forward * 25f : _ping.transform.position;
+            _ping.Ping(point, PingSystem.PingKind.Enemy);
+            Debug.Log("PING_BTN kind=Enemy pos=" + point.x.ToString("F1") + "," + point.z.ToString("F1"));
+        }
+
+        void Update()
+        {
+            if (_bound) return;
+
+            if (_armor == null)
+            {
+                foreach (var a in FindObjectsOfType<ArmorSystem>())
+                {
+                    if (a != null && a.isLocalPlayer) { _armor = a; break; }
+                }
+                if (_armor != null)
+                {
+                    _armor.OnArmorUpdated += OnArmor;
+                    OnArmor(_armor.Armor, _armor.MaxArmor);
+                    Debug.Log("ARMOR_UI bound netId=" + _armor.netId);
+                }
+            }
+
+            if (_ping == null)
+            {
+                foreach (var p in FindObjectsOfType<PingSystem>())
+                {
+                    if (p != null && p.isLocalPlayer) { _ping = p; break; }
+                }
+            }
+
+            if (_armor != null && _ping != null) _bound = true;
+        }
+
+        void OnArmor(int current, int max)
+        {
+            int plates = Mathf.Clamp(Mathf.CeilToInt(current / 34f), 0, ArmorSystem.MaxPlates);
+            for (int i = 0; i < _squares.Length; i++)
+            {
+                if (_squares[i] == null) continue;
+                bool on = i < plates;
+                _squares[i].color = on ? new Color(0.25f, 0.85f, 0.45f, 0.95f)
+                                       : new Color(0.35f, 0.35f, 0.35f, 0.85f);
+            }
+            Debug.Log("ARMOR_UI plates=" + plates + " cur=" + current + " max=" + max);
+        }
+    }
+}

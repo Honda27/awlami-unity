@@ -65,6 +65,13 @@ namespace Awlamy.Loot
             var spawner = FindObjectOfType<Awlamy.BattleRoyale.Loot.LootSpawner>();
             if (spawner != null) spawner.NotifyPickedUp(gameObject);
 
+            // عنصر درع؟ بلاطة على السيرفر
+            if (!string.IsNullOrEmpty(id) && id.ToLowerInvariant().Contains("armor"))
+            {
+                var armor = sender.identity.GetComponent<ArmorSystem>();
+                if (armor != null) { armor.AddPlate(); Debug.Log("PICKUP_ARMOR_PLATE id=" + id); }
+            }
+
             TargetGranted(sender, id);
             Debug.Log("PICKUP_OK netId=" + netId + " item=" + id + " player=" + sender.identity.netId);
 

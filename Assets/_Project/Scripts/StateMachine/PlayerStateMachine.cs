@@ -145,6 +145,23 @@ public class PlayerStateMachine : NetworkBehaviour
         // وهو نازل: الضرر بينقص مدة النزيف بدل ما يقتله
         if (IsDowned) { _downed.TakeDamage(damage); OnAnyDamage?.Invoke(netId.ToString(), attackerId ?? "", damage, isZone); return; }
 
+        // الدرع بيمتص قبل الصحة، والحساب على السيرفر بس
+        if (isServer)
+        {
+            var armor = GetComponent<ArmorSystem>();
+            if (armor != null)
+            {
+                float left = armor.AbsorbServer(damage);
+                damage = Mathf.Max(0, Mathf.RoundToInt(left));
+                if (damage == 0)
+                {
+                    OnAnyDamage?.Invoke(netId.ToString(), attackerId ?? "", 0, isZone);
+                    EventBus.PlayerHealthChanged(CurrentHP, MaxHP);
+                    return;
+                }
+            }
+        }
+
         CurrentHP -= damage;
         CurrentHP = Mathf.Max(0, CurrentHP);
         EventBus.PlayerHealthChanged(CurrentHP, MaxHP);

@@ -87,6 +87,64 @@ public sealed class ArmorSystem : NetworkBehaviour
         _armor = Mathf.Clamp(_armor + amount, 0, _maxArmor);
     }
 
+
+    // ── بلاطات الدرع: إضافة على النظام الموجود، مش بديل ────────────────
+    // (الملف الجاي من مدير اللعبة كان بيعرّف ArmorSystem تاني — ده كان هيكسر
+    //  الترجمة بـCS0101، فالدوال والثوابت اندمجت هنا بدل ملف منفصل.)
+    public const int MaxPlates = 3;
+    public const float PlateValue = 50f;
+
+    [SyncVar(hook = nameof(OnPlatesChanged))]
+    [SerializeField] private int _plates;
+
+    public static event System.Action<int, int> OnArmorChanged;
+
+    public int Plates => _plates;
+    public float ArmorPoints => _plates * PlateValue;
+    public float MaxArmorPoints => MaxPlates * PlateValue;
+
+    /// <summary>بيرجّع الضرر الفاضل بعد ما البلاطات تمتص.</summary>
+    [Server]
+    public float AbsorbServer(float incoming)
+    {
+        if (incoming <= 0f || _plates <= 0) return incoming;
+
+        float armorLeft = _plates * PlateValue;
+        float absorbed = Mathf.Min(armorLeft, incoming);
+        float remaining = incoming - absorbed;
+        float newArmor = armorLeft - absorbed;
+
+        int newPlates = Mathf.CeilToInt(newArmor / PlateValue);
+        if (newPlates != _plates)
+        {
+            Debug.Log($"ARMOR_BREAK netId={netId} from={_plates} to={newPlates}");
+            _plates = newPlates;
+        }
+
+        Debug.Log($"ARMOR_ABSORB netId={netId} incoming={incoming:F1} absorbed={absorbed:F1} remaining={remaining:F1} plates={_plates}");
+        return remaining;
+    }
+
+    [Server]
+    public void AddPlate()
+    {
+        if (_plates >= MaxPlates) return;
+        _plates++;
+        Debug.Log($"ARMOR_PLATE_ADD netId={netId} plates={_plates}");
+    }
+
+    [Command]
+    public void CmdAddPlate()
+    {
+        AddPlate();
+    }
+
+    private void OnPlatesChanged(int oldValue, int newValue)
+    {
+        OnArmorChanged?.Invoke(newValue, MaxPlates);
+        Debug.Log($"ARMOR_SYNC netId={netId} plates={newValue}");
+    }
+
     public string Summary() =>
         $"armor={_armor}/{_maxArmor} lvl={_armorLevel} helmet={_helmetLevel}";
 }
