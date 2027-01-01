@@ -10,6 +10,15 @@ public class ThirdPersonCamera : MonoBehaviour
         get => _target;
         set => _target = value;
     }
+
+    /// <summary>بيغيّر هدف الكاميرا (المراقب بعد الموت) — نفس المسافة والارتفاع عشان نفس إحساس اللعب.</summary>
+    public void SetTarget(Transform t, float distance = 5f, float height = 2f)
+    {
+        _target = t;
+        _distance = distance;
+        _height = height;
+        Debug.Log($"[ThirdPersonCamera] target={(t != null ? t.name : "null")} dist={distance} height={height}");
+    }
     [SerializeField] private float _distance = 5f;
     [SerializeField] private float _height = 2f;
 
