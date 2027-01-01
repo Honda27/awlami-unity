@@ -49,16 +49,16 @@ jobs:
         uses: actions/cache@v6
         with:
           path: Library
-          key: Library-Android-v2-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          key: Library-Android-v3-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
-            Library-Android-v2-${{ runner.os }}-
+            Library-Android-v3-${{ runner.os }}-
       - name: Cache bee
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/_github_home/.cache/unity3d/bee
-          key: bee-Android-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          key: bee-Android-v2-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
-            bee-Android-${{ runner.os }}-
+            bee-Android-v2-${{ runner.os }}-
       # بوابة التوصيل: رمز ملوش مستدعي خارج ملفه = ميزة مش موجودة.
       # REPORT افتراضيًا في الأداة، وهنا بنشددها لـ--fail-on-dead بعد ما الـ١٣ اتوصلوا.
       - name: wiring gate
@@ -82,6 +82,34 @@ jobs:
           # يونتي بيشتغل في كونتينر، فلوجه مش بيوصل للمضيف. الملف ده جوه
           # الـworkspace عشان خطوة الفشل تقراه وتطلّع سطر error CS بالحرف.
           customParameters: -logFile /github/workspace/build/unity-editor.log
+      # لوج يونتي بيتكتب جوه الكونتينر وبيروح معاه. الخطوة دي بتجمع اللي بيفضل
+      # على المضيف (build + Library/Bee) وترفعه artifact، وبتطبع سطور الخطأ منه.
+      - name: اجمع لوجات يونتي
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p ci-logs
+          for d in "$GITHUB_WORKSPACE/build" "$GITHUB_WORKSPACE/Library/Bee" "$GITHUB_WORKSPACE/Library"; do
+            [ -d "$d" ] || continue
+            find "$d" -maxdepth 4 -name '*.log' -size -100M 2>/dev/null | head -40 | while read -r f; do
+              cp "$f" "ci-logs/$(echo "$f" | tr '/' '_')" 2>/dev/null || true
+            done
+          done
+          echo "GATE logs_collected=$(ls -1 ci-logs 2>/dev/null | wc -l)"
+          ls -la ci-logs 2>/dev/null || true
+          for f in ci-logs/*; do
+            [ -f "$f" ] || continue
+            echo "== $f"
+            grep -a -E 'error CS[0-9]+|Shader error|error:|Exception|\.cs\([0-9]+,[0-9]+\): error' "$f" 2>/dev/null | head -40 || true
+          done
+      - name: ارفع لوجات يونتي
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-logs
+          path: ci-logs
+          if-no-files-found: warn
+          retention-days: 7
       # «Scripts have compiler errors» من غير أي سطر error CS في اللوج العام.
       # الخطوة دي بتطلّع أخطاء الترجمة الحقيقية من لوج المحرر وBee قبل ما الشغل يضيع.
       - name: unity compile errors (on failure)
@@ -107,6 +135,12 @@ jobs:
             fi
           done
 
+          echo "GATE editor_log_missing — بندور في Library/Bee"
+          find "$GITHUB_WORKSPACE/Library" -maxdepth 4 -name '*.log' 2>/dev/null | head -20 || true
+          for f in $(find "$GITHUB_WORKSPACE/Library" -maxdepth 4 -name '*.log' 2>/dev/null | head -20); do
+            echo "== $f"
+            grep -a -E 'error CS[0-9]+|\.cs\([0-9]+,[0-9]+\): error' "$f" 2>/dev/null | head -30 || true
+          done
           echo "GATE editor_log_missing — بنلف على اللوجات التانية"
           sudo find /github /root /home "$GITHUB_WORKSPACE" -maxdepth 8 -name '*.log' 2>/dev/null > /tmp/logs.txt || true
           while read -r f; do
