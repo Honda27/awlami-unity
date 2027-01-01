@@ -86,24 +86,32 @@ jobs:
         if: failure()
         run: |
           set -u
-          L=/github/workspace/unity-editor.log
-          echo "GATE editor_log_exists=$([ -f "$L" ] && echo 1 || echo 0) bytes=$([ -f "$L" ] && stat -c %s "$L" || echo 0)"
-          if [ -f "$L" ]; then
-            echo "::group::أخطاء الترجمة"
-            grep -a -n -E 'error CS[0-9]+|\.cs\([0-9]+,[0-9]+\): error|Aborting batchmode|Scripts have compiler' "$L" | head -60 || true
-            echo "::endgroup::"
-            echo "::group::آخر ٤٠ سطر"
-            tail -40 "$L" || true
-            echo "::endgroup::"
-          else
-            echo "GATE editor_log_missing — بنلف على اللوجات التانية"
-            sudo find /github /root /home -maxdepth 8 -name '*.log' 2>/dev/null > /tmp/logs.txt || true
-            while read -r f; do
-              [ -z "$f" ] && continue
-              echo "== $f"
-              sudo grep -a -E 'error CS[0-9]+|\.cs\([0-9]+,[0-9]+\): error' "$f" 2>/dev/null | head -20 || true
-            done < /tmp/logs.txt
-          fi
+          echo "GATE ws=$GITHUB_WORKSPACE"
+          echo "::group::أي لوج في الـworkspace"
+          ls -la "$GITHUB_WORKSPACE"/*.log 2>/dev/null || echo "GATE no_log_in_workspace"
+          find "$GITHUB_WORKSPACE" -maxdepth 3 -name '*.log' 2>/dev/null | head -20 || true
+          echo "::endgroup::"
+
+          for L in "$GITHUB_WORKSPACE/unity-editor.log" "$GITHUB_WORKSPACE/build/unity-editor.log" ./unity-editor.log; do
+            if [ -f "$L" ]; then
+              echo "GATE editor_log_found=$L bytes=$(stat -c %s "$L")"
+              echo "::group::أخطاء الترجمة"
+              grep -a -n -E 'error CS[0-9]+|\.cs\([0-9]+,[0-9]+\): error|Aborting batchmode|Scripts have compiler' "$L" | head -60 || true
+              echo "::endgroup::"
+              echo "::group::آخر ٤٠ سطر"
+              tail -40 "$L" || true
+              echo "::endgroup::"
+              exit 0
+            fi
+          done
+
+          echo "GATE editor_log_missing — بنلف على اللوجات التانية"
+          sudo find /github /root /home "$GITHUB_WORKSPACE" -maxdepth 8 -name '*.log' 2>/dev/null > /tmp/logs.txt || true
+          while read -r f; do
+            [ -z "$f" ] && continue
+            echo "== $f"
+            sudo grep -a -E 'error CS[0-9]+|\.cs\([0-9]+,[0-9]+\): error' "$f" 2>/dev/null | head -20 || true
+          done < /tmp/logs.txt
 
       - name: compile verdict
         run: |
