@@ -345,3 +345,25 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
 ## 2027-01-01 — تكرار websocket-sharp.dll و Google.VersionHandler.dll (تحذير، مش سبب الفشل)
 - الرن #51 كان فيه نفس التحذيرين بالحرف وطلع ٢١٢ خطأ CS عادي، والرن #52 طلع بنفس التحذيرين.
 - يعني يونتي بيختار نسخة ويكمّل (`using 'Packages/…' and ignoring 'Assets/…'`). مش سبب إيقاف الترجمة، ومفيش داعي نلمسه.
+
+## سجل الرنز — قياس حي
+
+### رن #52 · `53196658477` · كوميت 77fa754 · **فشل**
+- جوب `compile` · ٨ دقايق ١١ ثانية · `error CS` = **صفر** · زمن الترجمة ٠.١٧ ثانية.
+- السبب: اسمين asmdef مكررين (`VehicleBehaviour`، `Reshyl.Inventory`) — ٤ سطور `Assembly with name … already exists`.
+  يونتي بيسقط الترجمة قبل الـC# compiler، عشان كده مفيش CS خالص. **اتصلح في 3efd897.**
+- كمان: `Unity.Tasks/Compat.dll.meta` كان YAML بايخ من f5473fd (٦ asserts + فشل قراءة GUID). **اتصلح في 3efd897.**
+- تكرار `websocket-sharp.dll` و`Google.VersionHandler.dll`: تحذير موجود برضه في #51 اللي طلع ٢١٢ خطأ — مش سبب. مالوش لازمة يتلمس.
+
+### رن #53 · `53199356491` · كوميت 3efd897 · **فشل**
+- جوب `compile` · ٢١:٠٣:٥٠Z → ٢١:١٢:٠١Z = **٨ دقايق ١١ ثانية** · ترجمة ١١١.٢ ثانية.
+- `Assembly with name … already exists` = **صفر** (الإصلاح نجح). asserts = **صفر**. المترجم اشتغل لأول مرة على ١٢٦ موقع خطأ فريد.
+- `error CS` = ٥٦٦ سطر = **١٢٦ موقع فريد** (تكرار ٤-٧× للسطر في اللوج).
+- التصنيف:
+  - **٨٨ موقع** `Assets/Vendor/GameShield` — CS0234 `DevsDaddy.Shared` مش موجود (المكتبة مش في الريبو ولا DLL) + CS0246 `IPayload` و`ICryptoProvider`.
+    أول سطر: `Core/GameShield.cs(12,17): error CS0234 … 'Shared' does not exist in the namespace 'DevsDaddy'`
+  - **٣٣ موقع** `Assets/_Project/Tests/EditMode/ZoneExposureTests.cs` — CS0103 `ZoneDamageMath`.
+    أول سطر: `(18,46): error CS0103: The name 'ZoneDamageMath' does not exist in the current context`
+  - **٥ مواقع** `Assets/Vendor/inventory/Runtime/Item.cs` — CS0234 `Reshyl.Stats` + CS0246 `StatsContainer`/`StatField`.
+    أول سطر: `(1,14): error CS0234 … 'Stats' does not exist in the namespace 'Reshyl'`
+- ملاحظة مقيسة: `namespace Reshyl.Stats` صفر ملف في كل التاريخ (`git log --all -S` فاضي)، والـGUID `c5b84db04cd0edd4c8757b8a39e3f0f2` مالوش `.meta` — المرجع كان معلّق من الأصل، مش من إعادة التسمية.
