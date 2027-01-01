@@ -325,3 +325,23 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
 
 ونفس الحال: `Assets/Vendor/GameShield/.../Modules/Web/SecuredRequest.cs` محاط بـ`#if AWLAMI_CRYPTO_PROVIDER_PRESENT`
 لأن `ICryptoProvider` مش موجود في المشروع ولا في أي حزمة ولا DLL. مسار الطلبات المشفّرة في GameShield **مقفول** لحد ما الجزء الناقص ييجي.
+
+## 2027-01-01 — أسماء asmdef مكررة (سبب توقف الكومبايل من غير أي error CS)
+- العَرَض: `Scripts have compiler errors` بعد ٠.١٧ ثانية ترجمة وبدون سطر `error CS` واحد (رن #52).
+- السبب: `VehicleBehaviour` و`Reshyl.Inventory` كل واحد منهم معرّف في asmdefين. يونتي بيطبع
+  `Assembly with name 'X' already exists` وبيسقط الترجمة قبل ما يشغّل الـC# compiler، عشان كده مفيش CS.
+- الإصلاح: النسخة المعطّلة (اللي عليها `defineConstraints: AWLAMI_DISABLE_VENDOR_COPY`) اتسمّت
+  `VehicleBehaviour_DisabledVendorCopy` و`Reshyl.Inventory_DisabledVendorCopy`. مفيش ملف اتمسح ومفيش سطر كود اتشال؛
+  النسخة دي كود ميت مقصود ومش بتترجم (الـdefineConstraint لسه موجود) — مش لايف.
+- ملاحظة: `defineConstraints` لوحدها **مش** بتمنع تصادم الاسم. لازم اسم فريد + constraint.
+
+## 2027-01-01 — YAML بايظ في Unity.Tasks.dll.meta و Unity.Compat.dll.meta
+- العَرَض: `Unable to parse file …: [Parser Failure at line 18]` + `Assertion failed on expression: 'IsMapping()'` ٦ مرات
+  + `The GUID … cannot be extracted by the YAML Parser`.
+- السبب: تعديل f5473fd كتب سطر تالف (`01` مكان مفتاح المنصة) فبقى الملف YAML غير صالح.
+- الإصلاح: الملفين رجعوا YAML صالح بنفس البنية، والمكوّن مطفّي على كل المنصات (`Any: enabled: 0`، `Editor: enabled: 0`)
+  — نفس اللي f5473fd كان قاصده. مفيش DLL اتمسح.
+
+## 2027-01-01 — تكرار websocket-sharp.dll و Google.VersionHandler.dll (تحذير، مش سبب الفشل)
+- الرن #51 كان فيه نفس التحذيرين بالحرف وطلع ٢١٢ خطأ CS عادي، والرن #52 طلع بنفس التحذيرين.
+- يعني يونتي بيختار نسخة ويكمّل (`using 'Packages/…' and ignoring 'Assets/…'`). مش سبب إيقاف الترجمة، ومفيش داعي نلمسه.

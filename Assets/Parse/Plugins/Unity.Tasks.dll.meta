@@ -14,7 +14,9 @@ PluginImporter:
   platformData:
     data:
       first:
-  01
+        Any: 
+      second:
+        enabled: 0
         settings: {}
     data:
       first:
