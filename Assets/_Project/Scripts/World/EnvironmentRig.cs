@@ -196,22 +196,19 @@ public class EnvironmentRig : MonoBehaviour
         if (!DeviceTier.Applied) Application.targetFrameRate = 45;
     }
 
-    /// <summary>قرار الأداء: SSAO · SSIL · Glow مقفولين. بيتم بالانعكاس عشان ما نعتمدش على URP في الكومبايل.</summary>
+    /// <summary>
+    /// قرار الأداء: SSAO · SSIL · Glow مقفولين من الـURP Asset نفسه، مش من هنا.
+    /// السطر ده بيعدّ الفوليومات وبس — مابيلمسش أي وزن، عشان Tonemapping يفضل شغال بالتعريض 0.92.
+    /// </summary>
     private void ApplyPostFx()
     {
-        if (!_disableMobilePostFx) { Debug.Log("ENV_POSTFX enabled=1"); return; }
-
-        int volumes = 0, disabled = 0;
+        int volumes = 0;
         foreach (var mb in FindObjectsOfType<MonoBehaviour>())
         {
             if (mb == null) continue;
-            var t = mb.GetType();
-            if (t.Name != "Volume") continue;
-            volumes++;
-            var weight = t.GetProperty("weight");
-            if (weight != null && weight.CanWrite) { weight.SetValue(mb, 0f); disabled++; }
+            if (mb.GetType().Name == "Volume") volumes++;
         }
-        Debug.Log($"ENV_POSTFX enabled=0 volumes={volumes} disabled={disabled} note=SSAO_is_renderer_feature_disable_in_URP_asset");
+        Debug.Log($"ENV_POSTFX enabled={(_disableMobilePostFx ? 0 : 1)} volumes={volumes} touched_weights=0 note=Glow_off_in_URP_asset");
     }
 
     /// <summary>للقياس: نسبة التعريض الخطية من 0.92.</summary>
