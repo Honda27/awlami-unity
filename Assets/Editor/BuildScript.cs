@@ -12,6 +12,18 @@ public static class BuildScript
 {
     static string Env(string k) => Environment.GetEnvironmentVariable(k) ?? "";
 
+    // ── بوابة التصريف الحقيقية ────────────────────────────────
+    // أي -executeMethod في يونتي بيتنادى بعد تصريف ناجح بس. لو فيه error CS،
+    // يونتي بيخرج بـ1 والطريقة دي ماتتنفذش أصلاً. يعني مجرد وجود السطر
+    // GATE compile=ok في اللوج دليل إن كل السكربتات اتصرفت.
+    public static void CompileOnly()
+    {
+        Directory.CreateDirectory("build");
+        File.WriteAllText("build/compile-ok.txt",
+            "compiled=" + Application.unityVersion + "\nutc=" + DateTime.UtcNow.ToString("o") + "\n");
+        Debug.Log("GATE compile=ok unity=" + Application.unityVersion);
+    }
+
     // ── iOS ───────────────────────────────────────────────────
     // نفس تجهيز الأندرويد، وبعدين مشروع Xcode. الـbundle id هو نفسه اللي في ProjectSettings.
     // مفيش أي حاجة توقيع هنا: الماك بيعمل أرشيف غير موقّع، والناقص بيتطبع بالحرف.

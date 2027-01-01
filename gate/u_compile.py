@@ -169,8 +169,12 @@ def main():
         by_kind[f[2]] = by_kind.get(f[2], 0) + 1
     ours = sum(1 for p in photon if p[0].startswith(("Assets/_Project", "Assets/Awlamy")))
     ok = not findings
-    print("U_COMPILE_GATE files=%d findings=%d kinds=%s status=%s declared_types=%d photon_legacy=%d (منها في كودنا %d)"
-          % (len(files), len(findings), json.dumps(by_kind, ensure_ascii=False), "PASS" if ok else "FAIL",
+    # البوابة دي فحص نصي — مش تصريف. مش بتشهد على نوع مش موجود (زي CS0246 اللي
+    # فات في البناء ٢٢). التصريف الحقيقي هو وظيفة compile في unity-build.yml
+    # (BuildScript.CompileOnly) — أي -executeMethod في يونتي بيتنادى بعد تصريف ناجح بس.
+    status = "STATIC_CLEAN" if ok else "FAIL"
+    print("U_COMPILE_GATE files=%d findings=%d kinds=%s status=%s declared_types=%d photon_legacy=%d (منها في كودنا %d) static_only=1"
+          % (len(files), len(findings), json.dumps(by_kind, ensure_ascii=False), status,
              len(declared), len(photon), ours))
     if not files:
         print("  note: read=0 — مفيش ملفات .cs تحت Assets (البوابة مش بتشهد)"); return 2
@@ -180,7 +184,9 @@ def main():
         print("  note: photon_legacy مش بيوقف البوابة (المشروع بيترجم ومكتبة Photon موجودة) — أول ٣:")
         for p in photon[:3]:
             print("    %s:%d · %s" % p)
-    return 0 if ok else 1
+    # 0 = نضيف نصياً بس مش تصريف · 1 = فيه مخالفة نصية · 2 = البوابة مش بتشهد على التصريف
+    if not ok: return 1
+    return 2
 
 if __name__ == "__main__":
     sys.exit(main())

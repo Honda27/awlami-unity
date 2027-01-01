@@ -16,7 +16,67 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # بوابة التصريف الحقيقية: يونتي بيفتح المشروع ويصرّف. أي -executeMethod بيتنادى
+  # بعد تصريف ناجح بس، فوجود GATE compile=ok معناه إن كل السكربتات اتصرفت.
+  # البناء مش بيبدأ غير لو دي عدّت — بدل ما نضيع ١٤ دقيقة على error CS.
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: LFS best-effort
+        run: |
+          set -uo pipefail
+          git lfs install --local
+          git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed_continue"
+          git lfs checkout || echo "GATE lfs_checkout=failed_continue"
+      - name: free disk
+        run: |
+          set -uo pipefail
+          echo "GATE disk_before_mb=$(df -Pm / | awk 'NR==2{print $4}')"
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
+            /usr/local/share/swift /usr/share/swift /usr/local/share/boost \
+            /usr/lib/google-cloud-sdk /opt/microsoft /usr/local/aws-cli /opt/az \
+            /usr/local/share/chromium /usr/share/miniconda /usr/local/go /usr/lib/mono \
+            /usr/local/share/.cache /usr/local/lib/node_modules /opt/pipx 2>/dev/null || true
+          sudo apt-get -y clean 2>/dev/null || true
+          echo "GATE disk_after_mb=$(df -Pm / | awk 'NR==2{print $4}')"
+      - name: Cache Library
+        uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-Android-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-${{ runner.os }}-
+      - name: Cache bee
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/_github_home/.cache/unity3d/bee
+          key: bee-Android-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            bee-Android-${{ runner.os }}-
+      - uses: game-ci/unity-builder@v4
+        timeout-minutes: 75
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          unityVersion: 2022.3.62f3
+          buildMethod: BuildScript.CompileOnly
+          buildsPath: build
+      - name: compile verdict
+        run: |
+          set -uo pipefail
+          echo "GATE compile_ok=$([ -f build/compile-ok.txt ] && echo 1 || echo 0)"
+
   build:
+    needs: compile
     runs-on: ubuntu-latest
     # سقف على الجوب كله. الخطوة لوحدها ١٨٠، فالجوب لازم يبقى أوسع منها.
     timeout-minutes: 200
