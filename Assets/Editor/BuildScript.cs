@@ -20,6 +20,10 @@ public static class BuildScript
         // التركيب الأول — المشهد بيتجهّز قبل أي بناء، والعدد بيتطبع في GATE mounted
         try { SceneBuilder.Mount(); } catch (Exception e) { Debug.Log("GATE_MOUNT threw=" + e.Message); }
 
+        // ١-١ (main): تجميع الماتش — NetworkIdentity + تسجيل البوتس + bootstrap + instance اللاعب.
+        // إضافي بالكامل، وبيطبع GATE_ASM/GATE_ASSEMBLED في لوج البناء.
+        try { MatchAssembler.Assemble(); } catch (Exception e) { Debug.Log("GATE_ASM threw=" + e.Message); }
+
         string outDir = Environment.GetEnvironmentVariable("BUILD_OUT_DIR") ?? "build";
         Directory.CreateDirectory(outDir);
         string apk = Path.Combine(outDir, "awlamy-zone.apk");
