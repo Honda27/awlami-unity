@@ -31,6 +31,36 @@ jobs:
           name: unity-manual-activation-file
           path: alf
           if-no-files-found: error
+      - name: activate ULF (محاولة تلقائية بالحساب)
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          set -uo pipefail
+          IMG=unityci/editor:ubuntu-2022.3.62f3-base-3
+          mkdir -p ulf
+          docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD/ulf":/ulf -w /ulf "$IMG" bash -lc '
+            set -uo pipefail
+            LC=$(find / -name "Unity.Licensing.Client" -type f 2>/dev/null | head -1)
+            echo "LC=$LC"
+            "$LC" --help > /ulf/lc-help.txt 2>&1 || true
+            echo "== help bytes = $(stat -c %s /ulf/lc-help.txt) =="
+            "$LC" --activate-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" > /ulf/lc-activate.log 2>&1
+            echo "activate_rc=$?"
+            echo "== آخر ٤٠ سطر من محاولة التفعيل =="
+            tail -40 /ulf/lc-activate.log
+            echo "== أي ملف رخصة على الجهاز =="
+            find / -name "*.ulf" 2>/dev/null | head -5
+            ls -la /root/.local/share/unity3d/Unity/ 2>/dev/null
+            mkdir -p /ulf/ulf && find / -name "*.ulf" -exec cp {} /ulf/ulf/ \; 2>/dev/null || true
+            ls -la /ulf/ulf 2>/dev/null
+          ' 2>&1 | tail -70
+          echo "GATE ulf_files=$(find ulf -name '*.ulf' 2>/dev/null | wc -l)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unity-ulf
+          path: ulf
+          if-no-files-found: warn
       - name: license probes
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -40,17 +70,6 @@ jobs:
           IMG=unityci/editor:ubuntu-2022.3.62f3-base-3
           mkdir -p out
           docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD/out":/out -w /out "$IMG" bash -lc '
-            echo "== ١) وين عميل الترخيص =="
-            find / -name "Unity.Licensing.Client*" -type f 2>/dev/null | head -5
-            LC=$(find / -name "Unity.Licensing.Client" -type f 2>/dev/null | head -1)
-            echo "LC=$LC"
-            if [ -n "$LC" ]; then
-              echo "== ٢) مساعدة العميل =="
-              "$LC" --help 2>&1 | head -40
-              echo "== ٣) تفعيل بالعميل =="
-              "$LC" --activate-license --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" 2>&1 | tail -40
-              echo "activate_rc=$?"
-            fi
             echo "== ٤) دخول المحرر بلوج كامل =="
             /opt/unity/Editor/Unity -batchmode -nographics -logFile /out/editor.log \
               -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -quit ; echo "login_rc=$?"
@@ -59,7 +78,7 @@ jobs:
             echo "== ٦) أي رخصة على الجهاز =="
             ls -la /root/.local/share/unity3d/Unity/ 2>/dev/null
             find / -name "*.ulf" 2>/dev/null | head -5
-          ' 2>&1 | tail -140
+          ' 2>&1 | tail -60
           echo "GATE ulf_files=$(ls out/*.ulf 2>/dev/null | wc -l) log_bytes=$(stat -c %s out/editor.log 2>/dev/null || echo 0)"
       - uses: actions/upload-artifact@v4
         with:
