@@ -238,14 +238,19 @@ def rule_dead_code(files, root):
             if m:
                 gmap[p] = m.group(1)
     scenes = {q: txt for q, txt in texts.items() if q.endswith((".unity", ".prefab", ".asset"))}
+    # أداء: البحث كان بيعمل regex جديد لكل نوع × كل ملف (ملايين العمليات).
+    # بنعمل الفهرس مرة واحدة: كلمات كل ملف .cs في set، وكل نصوص المشاهد في blob واحد.
+    # النتيجة نفسها: كلمة مطابقة = \bName\b لنوع معرّف كمعرّف صحيح.
+    scenes_blob = "\n".join(scenes.values())
+    code_tokens = {q: set(re.findall(r"[A-Za-z_]\w*", txt)) for q, txt in texts.items() if q.endswith(".cs")}
     dead, unjudged = [], set()
     for t, p in types.items():
         g = gmap.get(p)
         if g is None:
             unjudged.add(os.path.relpath(p, root))
             continue
-        in_scene = any(g and g in txt for txt in scenes.values())
-        in_code = any(q != p and re.search(r'\b%s\b' % re.escape(t), txt) for q, txt in texts.items() if q != p)
+        in_scene = bool(g) and (g in scenes_blob)
+        in_code = any(q != p and t in toks for q, toks in code_tokens.items())
         if not in_scene and not in_code:
             dead.append("%s (%s)" % (t, os.path.relpath(p, root)))
     if unjudged:

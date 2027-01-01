@@ -575,3 +575,11 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
 - **بعد:** المفتاح بقى **INFO** (مفتاح عميل بيتحط في كل APK بالتصميم؛ الحماية تقييده في GCP مش إخفاؤه). `private_key` وservice-account لسه **FAIL**.
 - **القياس بعد التطبيق:** `SEC_GATE files_read=8347 fails=0 uncertain=1 status=PASS` · ٥ سطور INFO للمفتاح.
 - `google-services.json` فيه ٥ عملاء: `com.awlami.app` · `com.awlami.honda` · `com.awlami.network` · `com.awlami.t.cash` · **`com.awlamy.zone`** — والأخير هو `applicationIdentifier.Android` في `ProjectSettings.asset`. يعني إعداد فايربيس للباكدج الصح موجود.
+
+### جوب `gates` كان بيعلّق (٧ رنز واقفين على نفس الخطوة)
+- العَرَض: #70–#76 كلهم واقفين على جوب «سجل العيوب بالأرقام» خطوة `register` (من ٢٢:١٠Z لحد ٢٢:٤٨Z = ٣٧+ دقيقة).
+- **مش concurrency:** `gates.yml` مفيهاش بلوك `concurrency` أصلاً، وكل رن `created_at == run_started_at` (صفر انتظار في الطابور).
+- السبب المقيس: `tools/sweep.py` → `rule_dead_code` كان بيعمل **regex جديد لكل نوع × كل ملف** (~٣٠٠٠ نوع × ١٠١٢٢ ملف). اتعمل عليه faulthandler dump ووقّف جوه `re.search` سطر ٢٤٨.
+- الإصلاح: فهرس واحد بدل الملايين — كلمات كل ملف `.cs` في `set`، وكل نصوص المشاهد في blob واحد. نفس النتيجة (`\bName\b` = مطابقة كلمة).
+- **القياس:** قبل >١١٥ ثانية (وقطعته) · بعد **٧٠.٦ ثانية** على نفس الشجرة.
+- ملاحظة: `tools/register_scan.py` نفسه ~١٠٠ ثانية (فحص GUID مكرر على ١٠ آلاف ملف) — مش معلّق، بس بطيء. يتسجّل.
