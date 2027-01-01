@@ -9,6 +9,8 @@
 --   awlamy_wallet_ad_reward  → {ok, granted, balance, err}
 --   awlamy_wallet_spend      → {ok, balance, err}
 
+local nk = require("nakama")
+
 local COLLECTION = "wallet"
 local KEY_BALANCE = "balance"
 
@@ -100,11 +102,28 @@ local function wallet_ad_reward(context, payload)
 end
 
 -- ── صرف ──────────────────────────────────────────────────────────────
+-- قائمة الأسعار على السيرفر. العميل بيبعت اسم الحاجة بس، والسعر من هنا.
+-- أي عميل معدّل يبعت مبلغ من عنده بيتم تجاهله تماماً.
+local PRICES = {
+    ["plate"]       = 25,
+    ["ammo_small"]  = 10,
+    ["medkit"]      = 40,
+    ["skin_common"] = 100,
+}
+
 local function wallet_spend(context, payload)
     local data = nk.json_decode(payload or "{}")
-    local amount = tonumber(data.amount) or 0
+    local item = tostring(data.item or "")
+    local qty = math.max(1, math.floor(tonumber(data.qty) or 1))
+
+    local unit = PRICES[item]
+    if unit == nil then
+        return nk.json_encode({ ok = false, err = "حاجة مش معروفة: " .. item, balance = read_balance(context.user_id) })
+    end
+
+    local amount = unit * qty
     if amount <= 0 then
-        return nk.json_encode({ ok = false, err = "مبلغ غير صالح", balance = read_balance(context.user_id) })
+        return nk.json_encode({ ok = false, err = "سعر غير صالح", balance = read_balance(context.user_id) })
     end
 
     local next_balance, err = apply_delta(context.user_id, -amount, { last_spend_at = os.time() })
@@ -112,8 +131,8 @@ local function wallet_spend(context, payload)
         return nk.json_encode({ ok = false, err = err or "مرفوض", balance = read_balance(context.user_id) })
     end
 
-    nk.logger_info(string.format("wallet spend user=%s amount=%d balance=%d reason=%s",
-        context.user_id, amount, next_balance, tostring(data.reason)))
+    nk.logger_info(string.format("wallet spend user=%s item=%s qty=%d amount=%d balance=%d",
+        context.user_id, item, qty, amount, next_balance))
     return nk.json_encode({ ok = true, balance = next_balance })
 end
 
