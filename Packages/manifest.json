@@ -3,6 +3,7 @@
     "com.benoitfreslon.vibration": "https://github.com/BenoitFreslon/Vibration.git#7d2258fb8e8621286c2ad1b77aace40028df10e9",
     "com.crashkonijn.goap": "3.1.2",
     "com.cysharp.unitask": "2.5.12",
+    "com.google.ads.mobile": "file:Packages/com.google.ads.mobile-11.8.0.tgz",
     "com.heroiclabs.nakama-unity": "3.23.0",
     "com.playeveryware.eos": "6.3.2",
     "com.svermeulen.extenject": "9.2.0-stcf3",

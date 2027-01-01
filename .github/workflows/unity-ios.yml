@@ -1,0 +1,92 @@
+name: unity-ios
+# iOS: يونتي بيصدّر مشروع Xcode على ماك، وبعدين xcodebuild بيعمل أرشيف.
+# التوقيع مش موجود في الريبو، فالأرشيف بيتعمل غير موقّع والتقرير بيسمّي الناقص بالحرف.
+on:
+  workflow_dispatch:
+    inputs:
+      iosBuildNumber:
+        description: 'رقم البيلد (سيبه فاضي = رقم الرن)'
+        type: string
+        default: ''
+concurrency:
+  group: unity-ios
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: LFS best-effort
+        run: |
+          set -uo pipefail
+          git lfs install --local
+          git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed_continue"
+          git lfs checkout || echo "GATE lfs_checkout=failed_continue"
+      - name: Cache Library
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-iOS-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-iOS-${{ runner.os }}-
+      - name: Unity -> Xcode project
+        timeout-minutes: 180
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: iOS
+          unityVersion: 2022.3.62f3
+          buildMethod: BuildScript.BuildIOS
+          buildsPath: build
+      - name: locate xcodeproj
+        id: loc
+        run: |
+          set -uo pipefail
+          P=$(find build -maxdepth 3 -name 'Unity-iPhone.xcodeproj' -printf '%h\n' 2>/dev/null | head -1)
+          [ -n "$P" ] || P=$(find build -maxdepth 3 -name '*.xcodeproj' -print | head -1 | xargs -r dirname)
+          echo "GATE ios_dir=${P:-none}"
+          [ -n "$P" ] || { echo "::error::يونتي ماصّدرش مشروع Xcode"; exit 1; }
+          echo "path=$P" >> "$GITHUB_OUTPUT"
+      - name: xcodebuild archive (unsigned)
+        timeout-minutes: 60
+        run: |
+          set -uo pipefail
+          D="${{ steps.loc.outputs.path }}"
+          PROJ=$(ls -d "$D"/*.xcodeproj | head -1)
+          echo "GATE xcodeproj=$PROJ"
+          xcodebuild -project "$PROJ" -scheme Unity-iPhone -configuration Release \
+            -sdk iphoneos -archivePath "$PWD/build/AwlamyZone.xcarchive" archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" 2>&1 | tail -40
+          if [ -d build/AwlamyZone.xcarchive ]; then
+            echo "GATE xcarchive=1 bytes=$(du -sk build/AwlamyZone.xcarchive | cut -f1)"
+          else
+            echo "GATE xcarchive=0"
+          fi
+      - name: signing report
+        if: always()
+        run: |
+          set -uo pipefail
+          echo "GATE signing_cert=$([ -n "${{ secrets.IOS_CERT_P12_B64 }}" ] && echo present || echo missing)"
+          echo "GATE signing_profile=$([ -n "${{ secrets.IOS_PROVISION_B64 }}" ] && echo present || echo missing)"
+          echo "GATE signing_team=$([ -n "${{ secrets.IOS_TEAM_ID }}" ] && echo present || echo missing)"
+          echo "NEXT: محتاج شهادة Apple Distribution (.p12 + كلمة سر) وProvisioning Profile وTeam ID"
+          echo "NEXT: وبعدها Upload to App Store Connect بمفتاح API (issuer id + key id + .p8)"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-archive
+          path: |
+            build/AwlamyZone.xcarchive
+            build/**/*.xcodeproj
+          if-no-files-found: warn

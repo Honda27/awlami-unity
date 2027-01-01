@@ -12,6 +12,60 @@ public static class BuildScript
 {
     static string Env(string k) => Environment.GetEnvironmentVariable(k) ?? "";
 
+    // ── iOS ───────────────────────────────────────────────────
+    // نفس تجهيز الأندرويد، وبعدين مشروع Xcode. الـbundle id هو نفسه اللي في ProjectSettings.
+    // مفيش أي حاجة توقيع هنا: الماك بيعمل أرشيف غير موقّع، والناقص بيتطبع بالحرف.
+    public static void BuildIOS()
+    {
+        try { GraphicsSetup.Apply(); } catch (Exception e) { Debug.Log("GATE_GFX threw=" + e.Message); }
+        try { SceneBuilder.Mount(); } catch (Exception e) { Debug.Log("GATE_MOUNT threw=" + e.Message); }
+        try { Awlamy.EditorTools.FarisSetup.Apply(); } catch (Exception e) { Debug.Log("GATE_FARIS threw=" + e.Message); }
+        try { Awlamy.EditorTools.MaterialUpgrade.UpgradeAll(); } catch (Exception e) { Debug.Log("GATE_MAT threw=" + e.Message); }
+        try { MatchAssembler.Assemble(); } catch (Exception e) { Debug.Log("GATE_ASM threw=" + e.Message); }
+        try { Awlamy.BattleRoyale.Lobby.EditorTools.LobbySceneBuilder.Build(); } catch (Exception e) { Debug.Log("GATE_LOBBY threw=" + e.Message); }
+        try { PackageWiring.Run(); } catch (Exception e) { Debug.Log("WIRE_FAIL fatal=" + e.GetType().Name); }
+        try { AutoMount.Run(); } catch (Exception e) { Debug.Log("MOUNT_FAIL fatal=" + e.GetType().Name); }
+        try { CinemachineSetup.Run(); } catch (Exception e) { Debug.Log("CAM_FAIL build :: " + e.GetType().Name); }
+        try { AudioSetup.Run(); } catch (Exception e) { Debug.Log("AUDIO_FAIL build :: " + e.GetType().Name); }
+        try { InputSetup.Run(); } catch (Exception e) { Debug.Log("INPUT_FAIL build :: " + e.GetType().Name); }
+        try { PackageAudit.Run(); } catch (Exception e) { Debug.Log("PKG_SKIP audit :: " + e.GetType().Name); }
+
+        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.iOS, "com.awlamy.zone");
+        PlayerSettings.iOS.targetOSVersionString = "12.0";
+        PlayerSettings.SetScriptingBackend(BuildTargetGroup.iOS, ScriptingImplementation.IL2CPP);
+        PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
+        PlayerSettings.iOS.appleEnableAutomaticSigning = false;
+
+        string commit = Env("GITHUB_SHA"); if (commit.Length > 8) commit = commit.Substring(0, 8);
+        if (commit == "") commit = "local";
+        string buildNo = Env("GITHUB_RUN_NUMBER"); if (buildNo == "") buildNo = "0";
+        if (string.IsNullOrEmpty(PlayerSettings.bundleVersion)) PlayerSettings.bundleVersion = "1.6.0";
+        PlayerSettings.iOS.buildNumber = buildNo;
+
+        string outDir = Env("BUILD_OUT_DIR"); if (string.IsNullOrEmpty(outDir)) outDir = "build";
+        Directory.CreateDirectory(outDir);
+        string proj = Path.Combine(outDir, "iOS");
+
+        var scenes = EditorBuildSettings.scenes.Where(x => x.enabled).Select(x => x.path).ToArray();
+        Debug.Log("GATE scenes=" + scenes.Length + " " + string.Join(",", scenes));
+
+        var opts = new BuildPlayerOptions
+        {
+            scenes = scenes,
+            locationPathName = proj,
+            target = BuildTarget.iOS,
+            options = BuildOptions.None
+        };
+        BuildReport rep = BuildPipeline.BuildPlayer(opts);
+        var sum = rep.summary;
+        Debug.Log("GATE ios_project=" + proj + " result=" + sum.result +
+                  " errors=" + sum.totalErrors + " warnings=" + sum.totalWarnings +
+                  " version=" + PlayerSettings.bundleVersion + " build=" + PlayerSettings.iOS.buildNumber +
+                  " bundle=" + PlayerSettings.GetApplicationIdentifier(BuildTargetGroup.iOS) +
+                  " commit=" + commit);
+        if (sum.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+    }
+
     public static void BuildAndroid()
     {
         // الصورة أول: ACES + Bloom + ضباب + FootIK، وبيطبع GATE_GFX
