@@ -49,6 +49,12 @@ namespace Awlamy.BattleRoyale.Housing
         [SerializeField] LayerMask _surfaceMask = ~0;
         [SerializeField] LayerMask _blockingMask = ~0;
 
+        [Header("حدود المكان (من OpenRA: IsCloseEnoughToBase)")]
+        [Tooltip("حدود المنطقة المسموح فيها بالوضع. فاضية = أي مكان.")]
+        [SerializeField] Collider _bounds;
+        [Tooltip("أقصى ميل للسطح بالدرجات — يمنع الوضع على حيطة مايلة")]
+        [SerializeField] float _maxSlopeDegrees = 12f;
+
         [Header("الشبح")]
         [SerializeField] Material _ghostMaterial;
 
@@ -61,6 +67,7 @@ namespace Awlamy.BattleRoyale.Housing
         float _rotY;
         Vector3 _ghostPos;
         bool _valid;
+        string _invalidReason = "";
 
         void Awake()
         {
@@ -124,11 +131,18 @@ namespace Awlamy.BattleRoyale.Housing
                 _ghostPos = Snap(hit.point);
                 _ghost.transform.position = _ghostPos;
                 _ghost.transform.rotation = Quaternion.Euler(0f, _rotY, 0f);
-                _valid = !Blocked(_ghostPos, _current);
+
+                float slope = Vector3.Angle(hit.normal, Vector3.up);
+                bool inside = _bounds == null || _bounds.bounds.Contains(_ghostPos);
+                bool flat = slope <= _maxSlopeDegrees;
+
+                _valid = inside && flat && !Blocked(_ghostPos, _current);
+                _invalidReason = !inside ? "outside_bounds" : (!flat ? "too_steep" : (Blocked(_ghostPos, _current) ? "blocked" : ""));
             }
             else
             {
                 _valid = false;
+                _invalidReason = "no_surface";
             }
         }
 
@@ -157,7 +171,7 @@ namespace Awlamy.BattleRoyale.Housing
             }
             if (!_valid)
             {
-                Debug.Log("FURN_REJECT reason=invalid_spot");
+                Debug.Log($"FURN_REJECT reason={(_invalidReason.Length == 0 ? "invalid_spot" : _invalidReason)}");
                 return false;
             }
 
