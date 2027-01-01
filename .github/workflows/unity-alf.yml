@@ -10,6 +10,27 @@ jobs:
           lfs: true
       - name: free disk
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc 2>/dev/null || true; df -h / | tail -1
+      - name: manual activation file (.alf)
+        run: |
+          set -uo pipefail
+          IMG=unityci/editor:ubuntu-2022.3.62f3-base-3
+          docker pull "$IMG"
+          mkdir -p alf
+          docker run --rm -v "$PWD/alf":/out -w /out "$IMG" bash -lc '
+            set -uo pipefail
+            /opt/unity/Editor/Unity -batchmode -nographics -createManualActivationFile \
+              -logFile /out/create.log -quit || true
+            echo "== ملفات /out =="
+            ls -la /out
+            grep -aiE "activation|alf|licens" /out/create.log 2>/dev/null | tail -20
+          ' 2>&1 | tail -40
+          echo "GATE alf_files=$(ls alf/*.alf 2>/dev/null | wc -l)"
+          ls -l alf/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unity-manual-activation-file
+          path: alf
+          if-no-files-found: error
       - name: license probes
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -17,7 +38,6 @@ jobs:
         run: |
           set -uo pipefail
           IMG=unityci/editor:ubuntu-2022.3.62f3-base-3
-          docker pull "$IMG"
           mkdir -p out
           docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD/out":/out -w /out "$IMG" bash -lc '
             echo "== ١) وين عميل الترخيص =="
