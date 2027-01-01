@@ -133,6 +133,7 @@ public static class BuildScript
         try { AudioSetup.Run(); } catch (System.Exception e) { Debug.Log("AUDIO_FAIL build :: " + e.GetType().Name); }
         try { InputSetup.Run(); } catch (System.Exception e) { Debug.Log("INPUT_FAIL build :: " + e.GetType().Name); }
         try { PackageAudit.Run(); } catch (System.Exception e) { Debug.Log("PKG_SKIP audit :: " + e.GetType().Name); }
+        try { NakamaSelfTest.Run(); } catch (System.Exception e) { Debug.Log("GATE_NAKAMA_CI ok=0 reason=threw_" + e.GetType().Name); }
 
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);

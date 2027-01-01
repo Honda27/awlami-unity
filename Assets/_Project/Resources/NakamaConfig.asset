@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: NakamaConfig
   m_EditorClassIdentifier: 
   scheme: https
-  host: nl-ams04.altare.global
-  port: 30957
-  serverKey: 
+  host: awlamy-game.go.altare.global
+  port: 443
+  serverKey: defaultkey
   maxPlayers: 100
   runSelfTestOnStart: 0
