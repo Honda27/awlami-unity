@@ -1,5 +1,5 @@
 // DamageNumbers.cs — أرقام الضرر الطايرة فوق اللي اتضرب (جزء من HUD جودت ٨٦–١٤٦).
-// بيسمع PlayerHealth.OnAnyDamage، وبيحوّل مكان اللي اتضرب من العالم للشاشة.
+// بيسمع PlayerStateMachine.OnAnyDamage، وبيحوّل مكان اللي اتضرب من العالم للشاشة.
 // تركيب ذاتي وقت التشغيل — مفيش حاجة في المشهد ومفيش مكوّن بيتنسى.
 // سطور التحقق: DAMAGENUM_READY · DAMAGENUM n=…
 
@@ -19,7 +19,7 @@ public sealed class DamageNumbers : MonoBehaviour
     private sealed class Item { public Text text; }
 
     private readonly List<Item> _items = new List<Item>();
-    private readonly Dictionary<string, PlayerHealth> _victims = new Dictionary<string, PlayerHealth>();
+    private readonly Dictionary<string, PlayerStateMachine> _victims = new Dictionary<string, PlayerStateMachine>();
     private Canvas _canvas;
     private int _spawned;
 
@@ -45,16 +45,16 @@ public sealed class DamageNumbers : MonoBehaviour
         sc.referenceResolution = new Vector2(1080f, 1920f);
     }
 
-    void OnEnable() { PlayerHealth.OnAnyDamage += Handle; }
-    void OnDisable() { PlayerHealth.OnAnyDamage -= Handle; }
+    void OnEnable() { PlayerStateMachine.OnAnyDamage += Handle; }
+    void OnDisable() { PlayerStateMachine.OnAnyDamage -= Handle; }
 
-    // مكان الإصابة: بنلاقي PlayerHealth بتاع اللي اتضرب بالـnetId
+    // مكان الإصابة: بنلاقي PlayerStateMachine بتاع اللي اتضرب بالـnetId
     Vector2 VictimScreenPoint(string victimId)
     {
-        PlayerHealth ph;
+        PlayerStateMachine ph;
         if (_victims.TryGetValue(victimId, out ph) && ph != null) return Project(ph.transform);
 
-        foreach (var p in FindObjectsOfType<PlayerHealth>())
+        foreach (var p in FindObjectsOfType<PlayerStateMachine>())
         {
             if (p == null) continue;
             string id = p.netId.ToString();

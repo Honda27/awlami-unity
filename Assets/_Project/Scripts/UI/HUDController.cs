@@ -83,7 +83,7 @@ public class HUDController : MonoBehaviour
     // الدرع: بيتربط بلاعب اللعبة المحلي
     void BindArmor()
     {
-        var ph = FindObjectOfType<PlayerHealth>();
+        var ph = FindObjectOfType<PlayerStateMachine>();
         if (ph == null) { Debug.Log("HUD_ARMOR nobind"); return; }
         _armor = ph.GetComponent<ArmorSystem>();
         if (_armor == null) { Debug.Log("HUD_ARMOR nosystem"); return; }

@@ -14,6 +14,7 @@ using System.Linq;
 using Mirror;
 using UnityEditor;
 using Awlamy.Visual;
+using Awlamy.BattleRoyale.Downed;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -47,7 +48,7 @@ public static class MatchAssembler
     [MenuItem("Awlamy/Assemble Match")]
     public static void Assemble()
     {
-        int addedIdentity = 0, registered = 0, failed = 0, idleAdded = 0;
+        int addedIdentity = 0, registered = 0, failed = 0, idleAdded = 0, reviveAdded = 0;
 
         // ١) NetworkIdentity على الأصلين
         foreach (var path in new[] { PLAYER, BOT })
@@ -60,6 +61,11 @@ public static class MatchAssembler
                 root.AddComponent<NetworkIdentity>();
                 addedIdentity++;
             }
+
+            // الإنعاش: لازم المكونين على الأصل قبل أي Spawn — Mirror بيسجّل الـNetworkBehaviour
+            // وقت الـSpawn، فإضافتهم بعده على كائن شغال مش بتتزامن.
+            if (root.GetComponent<DownedReviveController>() == null) root.AddComponent<DownedReviveController>();
+            if (root.GetComponent<MirrorDownedAdapter>() == null) { root.AddComponent<MirrorDownedAdapter>(); reviveAdded++; }
 
             // حركة idle حقيقية: مفيش كليب أنيميشن في المشروع، فالتنفّس والميل بيتحركوا بالكود
             // على الموديل نفسه. بتتضاف مرة واحدة وبتربط _model على أول SkinnedMeshRenderer.
@@ -76,7 +82,7 @@ public static class MatchAssembler
             PrefabUtility.SaveAsPrefabAsset(root, path);
             PrefabUtility.UnloadPrefabContents(root);
         }
-        Debug.Log("GATE_ASM identity_added=" + addedIdentity + " idle_added=" + idleAdded);
+        Debug.Log("GATE_ASM identity_added=" + addedIdentity + " idle_added=" + idleAdded + " revive_added=" + reviveAdded);
 
         // ٢-٦) المشهد
         if (!System.IO.File.Exists(ARENA)) { Debug.Log("GATE_ASM FAIL arena_missing=" + ARENA); EditorApplication.Exit(1); return; }

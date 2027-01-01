@@ -3,6 +3,7 @@ using Mirror;
 using Awlamy.Net;
 using StarterAssets;
 using UnityEngine.Animations.Rigging;
+using Awlamy.BattleRoyale.Downed;
 
 public class PlayerStateMachine : NetworkBehaviour
 {
@@ -14,6 +15,23 @@ public class PlayerStateMachine : NetworkBehaviour
     public WeaponBase CurrentWeapon;
 
     private bool _isDead;
+
+    // ─── الإنعاش ────────────────────────────────────────────────────────────────
+    [Header("الإنعاش")]
+    [Tooltip("لو مقفول: الصحة صفر = موت مباشر زي الأول.")]
+    public bool AllowDowned = true;
+    public float BleedOutSeconds = 60f;
+    public float ReviveSeconds = 6f;
+    public float ReviveHealthFraction = 0.3f;
+
+    // أحداث عامة للـHUD وأرقام الضرر — بديل ما كان PlayerHealth بيطلّعه
+    public static event System.Action<string, string, float, bool> OnAnyDamage; // (victimId, attackerId, amount, isZone)
+    public static event System.Action<string, string> OnAnyDeath;               // (victimId, killerId)
+
+    private DownedState _downed;
+    public bool IsDowned => _downed != null && _downed.IsDowned;
+    public float DownedProgress01 => _downed == null ? 0f : _downed.Progress01;
+    public float BleedOutRemaining => _downed == null ? 0f : _downed.BleedOutRemaining;
 
     // aim
     private Animator _animator;
@@ -60,6 +78,9 @@ public class PlayerStateMachine : NetworkBehaviour
     {
         if (!isOwned) return;
         if (_isDead) return;
+
+        TickDowned();
+        if (IsDowned) return;
 
         // reset aim after shooting stops
         if (_aimTimer > 0)
@@ -112,19 +133,25 @@ public class PlayerStateMachine : NetworkBehaviour
     // zone tick passes only int damage — wrapper keeps that signature intact
     private void TakeDamageFromZone(int damage)
     {
-        TakeDamage(damage, null);
+        TakeDamage(damage, null, true);
     }
 
-    public void TakeDamage(int damage, string attackerId = null)
+    public void TakeDamage(int damage, string attackerId = null, bool isZone = false)
     {
         if (!isOwned) return;
         if (_isDead) return;
+
+        // وهو نازل: الضرر بينقص مدة النزيف بدل ما يقتله
+        if (IsDowned) { _downed.TakeDamage(damage); OnAnyDamage?.Invoke(netId.ToString(), attackerId ?? "", damage, isZone); return; }
 
         CurrentHP -= damage;
         CurrentHP = Mathf.Max(0, CurrentHP);
         EventBus.PlayerHealthChanged(CurrentHP, MaxHP);
 
-        if (CurrentHP <= 0) Die(attackerId);
+        OnAnyDamage?.Invoke(netId.ToString(), attackerId ?? "", damage, isZone);
+
+        // الصحة صفر: ينزل الأول (لو الإنعاش مفتوح)، والموت بس لو النزيف خلص
+        if (CurrentHP <= 0 && !TryGoDowned(attackerId)) Die(attackerId);
     }
 
     public void TryShoot()
@@ -166,10 +193,57 @@ public class PlayerStateMachine : NetworkBehaviour
         CurrentWeapon?.TryShoot();
     }
 
+    // ─── الإنعاش: الصحة صفر بتنزّل اللاعب بدل ما تموّته ───────────────────────
+    bool TryGoDowned(string killerId)
+    {
+        if (!AllowDowned || !isOwned) return false;
+
+        if (_downed == null)
+        {
+            _downed = new DownedState(MaxHP);
+            _downed.BleedOutSeconds = BleedOutSeconds;
+            _downed.ReviveSeconds = ReviveSeconds;
+            _downed.ReviveHealthFraction = ReviveHealthFraction;
+            _downed.OnRevived += HandleRevived;
+            _downed.OnDied += () => Die(killerId);
+        }
+        if (_downed.IsDowned || _downed.IsDead) return false;
+
+        _downed.ForceDown();
+        if (_tpc != null) _tpc.enabled = false;
+        Debug.Log("REVIVE_DOWNED netId=" + netId + " bleed=" + _downed.BleedOutRemaining);
+        return true;
+    }
+
+    void HandleRevived()
+    {
+        CurrentHP = Mathf.Max(1, Mathf.RoundToInt(MaxHP * ReviveHealthFraction));
+        if (_tpc != null) _tpc.enabled = true;
+        EventBus.PlayerHealthChanged(CurrentHP, MaxHP);
+        Debug.Log("REVIVE_UP netId=" + netId + " hp=" + CurrentHP);
+    }
+
+    void TickDowned()
+    {
+        if (_downed == null || !_downed.IsDowned) return;
+
+        // الإنعاش الذاتي: زرار R من الـInput System الجديد (القديم مقفول في المشروع)
+        int revivers = 0;
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        if (kb != null && kb.rKey.isPressed) revivers = 1;
+        float before = _downed.Progress01;
+        _downed.Tick(Time.deltaTime, revivers);
+
+        if (Mathf.Abs(_downed.Progress01 - before) > 0.05f)
+            Debug.Log("REVIVE_PROGRESS netId=" + netId + " p=" + _downed.Progress01.ToString("0.00")
+                      + " bleed=" + _downed.BleedOutRemaining.ToString("0.0"));
+    }
+
     private void Die(string killerId = null)
     {
         if (_isDead) return;
         _isDead = true;
+        OnAnyDeath?.Invoke(netId.ToString(), killerId ?? "");
 
         // disable movement
         if (_tpc != null) _tpc.enabled = false;
