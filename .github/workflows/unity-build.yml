@@ -24,6 +24,12 @@ jobs:
           set -uo pipefail
           echo "${{ secrets.AWLAMI_KEYSTORE_B64 }}" | base64 -d > awlami.keystore
           echo "GATE keystore_bytes=$(stat -c %s awlami.keystore)"
+      # ١-١: الرن فشل بـ«No space left on device» وهو بينزّل صورة يونتي (~٥ جيجا).
+      # نفس خطوة التفريغ اللي في unity-alf.yml بتنجح.
+      - name: free disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL 2>/dev/null || true
+          df -h / | tail -1
       - uses: actions/cache@v4
         with:
           path: Library
