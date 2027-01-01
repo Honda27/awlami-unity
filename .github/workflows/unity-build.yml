@@ -367,3 +367,121 @@ jobs:
           echo "APK           : ${APK:-none}  bytes=$B"
           echo "SHA256        : $([ -n "$APK" ] && sha256sum "$APK" | cut -d' ' -f1 || echo none)"
           echo "=================================================="
+
+  # بوابة الجهاز: نفس الكوميت على محاكي أندرويد. مفيش "شغال" من غير فريم من هنا.
+  # القيد: يونتي بيطلّع arm64-v8a بس، فالمحاكي arm64 (محاكاة كاملة، بطيء).
+  device:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      - name: نزّل الـAPK من جوب البناء
+        uses: actions/download-artifact@v4
+        with:
+          name: build-Android
+          path: apk
+      - name: حدد الـAPK وطبع بصمته
+        id: apk
+        run: |
+          set -euo pipefail
+          APK=$(find apk -name '*.apk' | head -1)
+          [ -n "$APK" ] || { echo "::error::مفيش APK في artifact build-Android"; exit 1; }
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          echo "GATE device_apk=$APK bytes=$(stat -c %s "$APK") sha256=$(sha256sum "$APK" | cut -d' ' -f1)"
+          mkdir -p device
+
+      - name: enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: الجهاز — تركيب + فتح + فريمات + كراش
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: arm64-v8a
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          emulator-boot-timeout: 1800
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -x
+            APK="${{ steps.apk.outputs.path }}"
+            echo "GATE device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')"
+            echo "GATE device_api=$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+
+            # ١) التركيب — الفشل هنا عيب في الـAPK نفسه
+            if adb install -r -t -g "$APK" > device/install.txt 2>&1; then
+              echo "GATE install=ok"
+            else
+              echo "GATE install=FAIL"; cat device/install.txt; echo "VERDICT BLOCKED install_failed"; exit 1
+            fi
+            echo "GATE versionName=$(adb shell dumpsys package com.awlamy.zone | grep -m1 versionName | tr -d '\r')"
+            echo "GATE versionCode=$(adb shell dumpsys package com.awlamy.zone | grep -m1 versionCode | tr -d '\r')"
+
+            # ٢) الفتح — واللحظة بتتسجل
+            adb logcat -c || true
+            adb shell am force-stop com.awlamy.zone || true
+            echo "GATE launch_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            adb shell monkey -p com.awlamy.zone -c android.intent.category.LAUNCHER 1 > device/launch.txt 2>&1 || true
+            sleep 120
+
+            # ٣) عايش ولا مات
+            PID=$(adb shell pidof com.awlamy.zone | tr -d '\r')
+            if [ -z "$PID" ]; then
+              echo "GATE process=dead"
+              adb logcat -d -b crash > device/crash.txt 2>&1 || true
+              adb logcat -d > device/logcat.txt 2>&1 || true
+              adb shell dumpsys dropbox --print > device/dropbox.txt 2>&1 || true
+              echo "VERDICT BLOCKED app_not_running"
+              exit 1
+            fi
+            echo "GATE process=alive pid=$PID"
+
+            # ٤) فريمات حقيقية — ٣ لحظات
+            for i in 1 2 3; do
+              adb exec-out screencap -p > "device/frame$i.png"
+              MEAN=$(convert "device/frame$i.png" -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null || echo 1)
+              echo "GATE frame$i bytes=$(stat -c %s "device/frame$i.png") gray_mean=$MEAN"
+              sleep 20
+            done
+
+            adb logcat -d > device/logcat.txt 2>&1 || true
+            echo "GATE errors=$(grep -acE 'FATAL EXCEPTION|AndroidRuntime|Unity.*Exception|CRASH' device/logcat.txt || true)"
+            grep -aE 'FATAL EXCEPTION|AndroidRuntime' device/logcat.txt | head -20 || true
+            echo "GATE unity_version=$(grep -m1 -a 'Version:' device/logcat.txt || echo none)"
+
+      - name: الحكم
+        if: always()
+        run: |
+          set -uo pipefail
+          F=$(ls device/frame*.png 2>/dev/null | wc -l)
+          BLACK=0
+          for f in device/frame*.png; do
+            [ -f "$f" ] || continue
+            M=$(convert "$f" -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null || echo 1)
+            awk -v m="$M" 'BEGIN{exit !(m<0.02)}' && BLACK=$((BLACK+1))
+          done
+          echo "=================================================="
+          echo "RESULT   : ${{ job.status }}"
+          echo "COMMIT   : ${{ github.sha }}"
+          echo "FRAMES   : $F   BLACK: $BLACK"
+          echo "=================================================="
+          if [ "$F" -eq 0 ]; then echo "VERDICT BLOCKED no_frame"; exit 1; fi
+          if [ "$BLACK" -ge "$F" ]; then echo "VERDICT FAIL all_frames_black"; exit 1; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: device-frames
+          path: device/
+          if-no-files-found: warn
+          retention-days: 14
