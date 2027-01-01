@@ -33,6 +33,19 @@ jobs:
       # ١-١ (main): الرن #9 قعد ٥٧:٥٨ والسبب في اللوج «Library folder does not exist» — يعني كل
       # بناء بيعيد استيراد المشروع من الصفر. المفتاح هنا من محتوى ProjectSettings + Packages +
       # Assets/**/*.meta، فبيتغير لما المشروع نفسه يتغير بس، وrestore-keys بترجع لأقرب نسخة قبله.
+      # الرن 53112255708 مات بعد 56:58 في IL2CPP ILPP بلا كود خروج وبلا خطأ — علامة OOM.
+      # swap 8 جيجا مجاني (مفيش runner مدفوع ومفيش تغيير في السقف).
+      - name: swap 8G
+        run: |
+          set -uo pipefail
+          sudo fallocate -l 8G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=8192
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          sudo sysctl -w vm.swappiness=60
+          echo "GATE swap_mb=$(free -m | awk '/Swap:/{print $2}')"
+          free -h
+
       - name: Cache Library
         id: cache
         uses: actions/cache@v6
@@ -69,6 +82,14 @@ jobs:
           BT=/usr/local/lib/android/sdk/build-tools/34.0.0
           "$BT/apksigner" verify --print-certs "$APK" | head -6 || echo "GATE signature=FAIL"
           echo "GATE signature_ok=$("$BT/apksigner" verify "$APK" >/dev/null 2>&1 && echo true || echo false)"
+      # لو البناء مات تاني: دليل الـOOM من dmesg نفسه، مش استنتاج.
+      - name: memory report
+        if: always()
+        run: |
+          free -h || true
+          sudo dmesg 2>/dev/null | grep -iE 'killed process|out of memory' | tail -20 || true
+          echo "GATE oom_lines=$(sudo dmesg 2>/dev/null | grep -ciE 'killed process|out of memory' || true)"
+
       - uses: actions/upload-artifact@v7
         with:
           name: build-Android
