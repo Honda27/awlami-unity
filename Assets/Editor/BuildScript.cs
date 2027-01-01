@@ -24,6 +24,11 @@ public static class BuildScript
         // إضافي بالكامل، وبيطبع GATE_ASM/GATE_ASSEMBLED في لوج البناء.
         try { MatchAssembler.Assemble(); } catch (Exception e) { Debug.Log("GATE_ASM threw=" + e.Message); }
 
+        // ١-١: موديول اللوبي — بيبني Lobby_BR.unity (844×390 · Match=1) ويحطه أول Build Settings،
+        // فالتطبيق بيفتح على شاشة AWLAMY ZONE فيها HOST وJOIN.
+        try { Awlamy.BattleRoyale.Lobby.EditorTools.LobbySceneBuilder.Build(); }
+        catch (Exception e) { Debug.Log("GATE_LOBBY threw=" + e.Message); }
+
         string outDir = Environment.GetEnvironmentVariable("BUILD_OUT_DIR") ?? "build";
         Directory.CreateDirectory(outDir);
         string apk = Path.Combine(outDir, "awlamy-zone.apk");
