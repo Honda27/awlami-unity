@@ -1,0 +1,124 @@
+// AwlamyDownedHud.cs — بينصّب شريط الإنعاش على الشاشة ويربطه باللاعب المحلي.
+// المصدر PlayerStateMachine (هو اللي بيدير النزول فعلاً)، والرسم في DownedHud/DownedHudModel.
+//
+// سطور التحقق: DOWNEDHUD_OK canvas=1 bar=1 · DOWNEDHUD_BIND player=… · DOWNEDHUD_FAIL :: …
+
+using Awlamy.BattleRoyale.Hud;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Awlamy.UI
+{
+    public sealed class AwlamyDownedHud : MonoBehaviour
+    {
+        DownedHud _hud;
+        GameObject _root;
+        Image _bar;
+        TMP_Text _countdown;
+        TMP_Text _prompt;
+        bool _bound;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Install()
+        {
+            if (FindObjectOfType<AwlamyDownedHud>() != null) return;
+            var go = new GameObject("AwlamyDownedHud");
+            go.AddComponent<AwlamyDownedHud>();
+            DontDestroyOnLoad(go);
+        }
+
+        void Awake()
+        {
+            try { Build(); }
+            catch (System.Exception e) { Debug.Log("DOWNEDHUD_FAIL :: " + e.GetType().Name + " " + e.Message); }
+        }
+
+        void Build()
+        {
+            var canvasGo = new GameObject("DownedCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvasGo.transform.SetParent(transform, false);
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 95;
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1080f, 1920f);
+
+            _root = new GameObject("DownedRoot", typeof(RectTransform));
+            _root.transform.SetParent(canvasGo.transform, false);
+            var rt = (RectTransform)_root.transform;
+            rt.anchorMin = new Vector2(0.12f, 0.14f);
+            rt.anchorMax = new Vector2(0.88f, 0.19f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            var bgGo = new GameObject("BG", typeof(RectTransform), typeof(Image));
+            bgGo.transform.SetParent(_root.transform, false);
+            Stretch((RectTransform)bgGo.transform);
+            bgGo.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
+
+            var fillGo = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            fillGo.transform.SetParent(_root.transform, false);
+            var fillRt = (RectTransform)fillGo.transform;
+            Stretch(fillRt);
+            _bar = fillGo.GetComponent<Image>();
+            _bar.color = new Color(0.95f, 0.35f, 0.25f, 0.95f);
+            _bar.type = Image.Type.Filled;
+            _bar.fillMethod = Image.FillMethod.Horizontal;
+            _bar.fillOrigin = (int)Image.OriginHorizontal.Left;
+            _bar.fillAmount = 0f;
+
+            _countdown = MakeText(_root.transform, "Countdown", new Vector2(0f, 0f), TextAlignmentOptions.Left);
+            _prompt = MakeText(_root.transform, "Prompt", new Vector2(0f, 0f), TextAlignmentOptions.Center);
+
+            // المكوّن على الكانفس مش على _root — لو حطيته على _root اللي بيتقفل،
+            // الـUpdate بتاعه بيقف ومش بيرسم تاني أبداً.
+            _hud = canvasGo.AddComponent<DownedHud>();
+            _hud.Bind(null, _root, _bar, _countdown, _prompt);
+            _root.SetActive(false);
+
+            Debug.Log("DOWNEDHUD_OK canvas=1 bar=1");
+        }
+
+        static TMP_Text MakeText(Transform parent, string name, Vector2 anchor, TextAlignmentOptions align)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            Stretch(rt);
+            var tmp = go.GetComponent<TextMeshProUGUI>();
+            tmp.alignment = align;
+            tmp.fontSize = 44f;
+            tmp.color = Color.white;
+            tmp.text = string.Empty;
+            return tmp;
+        }
+
+        static void Stretch(RectTransform rt)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+
+        void Update()
+        {
+            if (_bound || _hud == null) return;
+
+            PlayerStateMachine local = null;
+            foreach (var p in FindObjectsOfType<PlayerStateMachine>())
+            {
+                if (p == null || !p.isOwned) continue;
+                local = p;
+                break;
+            }
+            if (local == null) return;
+
+            _hud.SetPlayer(local);
+            _bound = true;
+            Debug.Log("DOWNEDHUD_BIND player=local");
+        }
+    }
+}

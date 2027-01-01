@@ -11,6 +11,7 @@ namespace Awlamy.BattleRoyale.Hud
     public sealed class DownedHud : MonoBehaviour
     {
         [SerializeField] Downed.DownedReviveController _controller;
+        [SerializeField] PlayerStateMachine _player;
         [SerializeField] GameObject _root;
         [SerializeField] Image _reviveBar;
         [SerializeField] TMP_Text _countdown;
@@ -26,6 +27,33 @@ namespace Awlamy.BattleRoyale.Hud
         void OnDisable()
         {
             if (_controller != null) _controller.OnStateChanged -= HandleState;
+        }
+
+        /// <summary>ربط بالكود: اللاعب اللي الشريط بيقرأ منه + عناصر الواجهة.</summary>
+        public void Bind(PlayerStateMachine player, GameObject root, Image bar, TMP_Text countdown, TMP_Text prompt)
+        {
+            _player = player; _root = root; _reviveBar = bar; _countdown = countdown; _prompt = prompt;
+        }
+
+        public void SetPlayer(PlayerStateMachine player) { _player = player; }
+
+        // المصدر الأساسي: PlayerStateMachine — هو اللي بيدير النزول فعلاً في اللعب.
+        void Update()
+        {
+            if (_player == null) return;
+
+            var snapshot = new HudSnapshot
+            {
+                IsDowned = _player.IsDowned,
+                IsDead = _player.IsDead,
+                Progress01 = _player.DownedProgress01,
+                BleedOutRemaining = _player.BleedOutRemaining,
+                Health = _player.CurrentHP,
+                MaxHealth = _player.MaxHP,
+                TeammateInRange = TeammateInRange,
+            };
+
+            Render(DownedHudModel.Build(snapshot));
         }
 
         void HandleState(Downed.DownedState state)

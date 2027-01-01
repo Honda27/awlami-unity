@@ -29,6 +29,7 @@ public class PlayerStateMachine : NetworkBehaviour
     public static event System.Action<string, string> OnAnyDeath;               // (victimId, killerId)
 
     private DownedState _downed;
+    public bool IsDead => _isDead;
     public bool IsDowned => _downed != null && _downed.IsDowned;
     public float DownedProgress01 => _downed == null ? 0f : _downed.Progress01;
     public float BleedOutRemaining => _downed == null ? 0f : _downed.BleedOutRemaining;
