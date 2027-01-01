@@ -1,4 +1,4 @@
-// PATH: Assets/_Project/Scripts/Zone/ZoneDamageMath.cs
+// PATH: Assets/_Project/Scripts/Zone/Math/ZoneDamageMath.cs
 // بيتحقق منه: الرقم الأساسي لسه 1+2×مرحلة بالحرف — معامل الوقت بيضرب فيه ومش بيلمسه.
 // الوقت بيتصفّر لحظة الدخول جوه الدايرة. دالة واحدة بيستعملها الكود والتست، فالتست بيثبت السلوك مش بيعيد كتابته.
 using UnityEngine;

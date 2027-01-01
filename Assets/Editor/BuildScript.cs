@@ -136,7 +136,9 @@ public static class BuildScript
         try { ItemDefinitions.Run(); } catch (System.Exception e) { Debug.Log("ITEMS_FAIL build :: " + e.GetType().Name); }
 
         // إعداد GameShield: لازم الأصل يكون موجود قبل البناء، وإلا الحماية بتشتغل بلا وحدات.
+#if AWLAMI_GAMESHIELD_PRESENT
         try { GameShieldSetup.Run(); } catch (System.Exception e) { Debug.Log("SHIELD_CFG_FAIL build :: " + e.GetType().Name + " " + e.Message); }
+#endif // AWLAMI_GAMESHIELD_PRESENT
         try { NakamaSelfTest.Run(); } catch (System.Exception e) { Debug.Log("GATE_NAKAMA_CI ok=0 reason=threw_" + e.GetType().Name); }
 
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;

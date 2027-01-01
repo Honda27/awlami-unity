@@ -1,3 +1,5 @@
+// متوقف — محتاج DevsDaddy.Shared، مش في الريبو ومش هنجيبه مدفوع
+#if AWLAMI_GAMESHIELD_PRESENT
 // AwlamyShield.cs — بينصّب عامل GameShield لوحده بعد تحميل أول مشهد.
 // من غير الجسر ده مفيش GameShield في المشهد، فالحماية مش شغالة أصلاً.
 //
@@ -29,3 +31,4 @@ namespace Awlamy.Security
         }
     }
 }
+#endif // AWLAMI_GAMESHIELD_PRESENT

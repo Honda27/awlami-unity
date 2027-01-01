@@ -367,3 +367,18 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
   - **٥ مواقع** `Assets/Vendor/inventory/Runtime/Item.cs` — CS0234 `Reshyl.Stats` + CS0246 `StatsContainer`/`StatField`.
     أول سطر: `(1,14): error CS0234 … 'Stats' does not exist in the namespace 'Reshyl'`
 - ملاحظة مقيسة: `namespace Reshyl.Stats` صفر ملف في كل التاريخ (`git log --all -S` فاضي)، والـGUID `c5b84db04cd0edd4c8757b8a39e3f0f2` مالوش `.meta` — المرجع كان معلّق من الأصل، مش من إعادة التسمية.
+
+### إصلاح 3efd897+ (بعد رن #53) — التلاتة في كوميت واحد، كل واحدة بسبب مسمّى
+1. **GameShield (٨٨ موقع · CS0234 `DevsDaddy.Shared` + CS0246 `IPayload`/`ICryptoProvider`)**
+   — **متوقف**: محتاج `DevsDaddy.Shared`، مش في الريبو ومش هنجيبه مدفوع.
+   - `GameShield.asmdef` خد `defineConstraints: ["AWLAMI_GAMESHIELD_PRESENT"]` — guard واحد للمجمّع كله (٩٣ ملف .cs فضلوا مكانهم).
+   - اللي بينادي عليه من بره اتعطّل بنفس الـguard: `_Project/Scripts/Security/AwlamyShield.cs` (الملف كله)، `Editor/GameShieldSetup.cs` (الملف كله)، وسطر `GameShieldSetup.Run()` في `Editor/BuildScript.cs`.
+   - يعني الحماية (AntiCheat + الحفظ المشفّر) مش شغالة في النسخة دي. مش شرط لنسخة أولى تتلعب.
+2. **ZoneExposureTests (٣٣ موقع · CS0103 `ZoneDamageMath`)** — مش تعطيل، توصيل:
+   - `ZoneDamageMath.cs` مكانه كان في `Assembly-CSharp` والـasmdef بتاع التست **مش قادر** يشوف Assembly-CSharp (يونتي مابيسمحش بده أصلاً).
+   - الحل: مجلد `_Project/Scripts/Zone/Math/` بasmdef جديد `Awlamy.Zone.Math` (autoReferenced)، والملف اتنقل بيه (بالـ.meta، نفس الـGUID)، والـtest asmdef بقى فيه reference ليه.
+   - `ZoneController.cs` فضل في مكانه وبيقدر يستعمل الدالة عادي.
+3. **inventory/Item.cs (٥ مواقع · CS0234 `Reshyl.Stats` + CS0246 `StatsContainer`/`StatField`)**
+   — المرجع لـ`Reshyl.Stats` معلّق من الأصل (الـGUID `c5b84db04cd0edd4c8757b8a39e3f0f2` مالوش `.meta`، والـnamespace مش موجود في أي ملف ولا في أي كوميت في التاريخ).
+   - المواضع الخمسة + السطرين اللي بيستعملوهم (`Price`/`Weight`) اتعطّلوا بـ`#if AWLAMI_RESHYL_STATS_PRESENT`. مفيش ملف اتمسح ومفيش سطر اتشال.
+   - صفر مستخدم لـ`Item.Price`/`Item.Weight`/`Item.Stats` بره الملف (اتقاس بـgrep).

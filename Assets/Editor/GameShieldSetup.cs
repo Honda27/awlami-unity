@@ -1,3 +1,5 @@
+// متوقف — محتاج DevsDaddy.Shared، مش في الريبو ومش هنجيبه مدفوع
+#if AWLAMI_GAMESHIELD_PRESENT
 // GameShieldSetup.cs — بيولّد Resources/Config/GameShieldConfig.asset بالوحدات المختارة.
 // GameShield بيقرأ المسار ده في Start()؛ من غير الأصل ده بيشتغل بلا أي وحدة (حماية صفر).
 //
@@ -47,3 +49,4 @@ public static class GameShieldSetup
         Debug.Log("SHIELD_CFG_OK modules=" + cfg.AvailableModules.Count + " created=" + made + " path=" + Path);
     }
 }
+#endif // AWLAMI_GAMESHIELD_PRESENT
