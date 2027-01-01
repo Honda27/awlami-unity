@@ -12,7 +12,7 @@ public class MatchBootstrap : MonoBehaviour
     [Header("Solo / Host")]
     [SerializeField] private bool _autoHost = true;
     [SerializeField] private int _seed = 12345;          // نفس البذرة الثابتة بتاعة أي قياس
-    [SerializeField] private int _totalSlots = 30;       // مطابق لـBotManager._totalSlots
+    [SerializeField] private int _totalSlots = 100;      // مطابق لـBotManager._totalSlots
     [SerializeField] private float _startDelay = 1.0f;
 
     private bool _started;

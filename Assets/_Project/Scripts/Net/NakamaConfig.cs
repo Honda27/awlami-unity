@@ -17,7 +17,7 @@ namespace Awlamy.Net
 
         [Header("اللعب")]
         [Tooltip("أقصى عدد لاعبين في الماتش")]
-        public int maxPlayers = 30;
+        public int maxPlayers = 100;   // ١-١: رقم واحد للمشروع كله
 
         [Tooltip("يشغّل اختبار الاتصال والغرفة أول ما اللعبة تقوم — يتقفل قبل النشر")]
         public bool runSelfTestOnStart = true;

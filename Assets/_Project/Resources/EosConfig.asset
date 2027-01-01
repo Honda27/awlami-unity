@@ -17,4 +17,4 @@ MonoBehaviour:
   deploymentId: e4929bf72f2146a6bd1c82c1107ed5b9
   clientId: xyza7891z0D8QnZKtrBusgTn9SP7ZxfR
   p2pSocketName: awlamy
-  maxPlayers: 30
+  maxPlayers: 100

@@ -212,6 +212,15 @@ public class UsernameScreenManager : MonoBehaviour
         
         BootManager.SaveUsername(username);
         GameManager.Instance.TransitionTo(GameManager.GameState.MainMenu);
+        // ١-١: من غير السطرين دول ScoreManager بيعدّي اللاعب وشاشة النتايج بتطلع فاضية
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.LocalPlayerName = username;
+            if (string.IsNullOrEmpty(GameManager.Instance.LocalPlayerId))
+                GameManager.Instance.LocalPlayerId = username;   // مفتاح ثابت لحد ما ناكاما تدّي معرّف
+            Debug.Log("GATE_ID local=" + GameManager.Instance.LocalPlayerId + " name=" + GameManager.Instance.LocalPlayerName);
+        }
+
         SceneManager.LoadScene(MAINMENU_SCENE);
     }
 

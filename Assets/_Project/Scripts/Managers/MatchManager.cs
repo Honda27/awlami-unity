@@ -106,6 +106,9 @@ public class MatchManager : SceneSingleton<MatchManager>
         var winner = ScoreManager.Instance?.GetWinner();
         if (winner != null)
             EventBus.PlayerWon(winner.PlayerId);
+
+        // ١-١: الحدث كان بيروح في الفاضي واللاعب واقف في الأرينا
+        ResultsManager.Instance?.Show(winner != null ? winner.PlayerId : null);
     }
  
 

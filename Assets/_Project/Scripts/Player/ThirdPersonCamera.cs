@@ -3,6 +3,13 @@ using UnityEngine;
 public class ThirdPersonCamera : MonoBehaviour
 {
     [SerializeField] private Transform _target;
+
+    // ١-١: الكاميرا كانت مربوطة بالجسم ومفيش طريقة تغيّر الهدف — الشبح محتاجها
+    public Transform Target
+    {
+        get => _target;
+        set => _target = value;
+    }
     [SerializeField] private float _distance = 5f;
     [SerializeField] private float _height = 2f;
 

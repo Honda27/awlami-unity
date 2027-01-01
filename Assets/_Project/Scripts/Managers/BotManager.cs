@@ -7,7 +7,7 @@ public class BotManager : SceneSingleton<BotManager>
 {
     [Header("Bot Settings")]
     [SerializeField] private GameObject _botPrefab;
-    [SerializeField] private int _totalSlots = 30;
+    [SerializeField] private int _totalSlots = 100;   // ١-١: رقم واحد للمشروع كله
     public int TotalBots { get; private set; }
     public int BotsRemaining { get; private set; }
     private List<GameObject> _bots = new List<GameObject>();

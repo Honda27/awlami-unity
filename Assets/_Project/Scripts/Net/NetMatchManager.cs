@@ -33,7 +33,7 @@ namespace Awlamy.Net
             }
         }
 
-        public int MaxPlayers => Config != null ? Config.maxPlayers : 30;
+        public int MaxPlayers => Config != null ? Config.maxPlayers : 100;
 
         // الغرفة الخاصة: بتظهر في القايمة؟ لأ
         public bool IsPrivateRoom { get; private set; }

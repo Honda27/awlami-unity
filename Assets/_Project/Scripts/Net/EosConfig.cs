@@ -25,7 +25,7 @@ namespace Awlamy.Net
         [Tooltip("اسم سوكيت EOS P2P — نص عادي مش سر، بيتكتب مرة وبيفضل")]
         public string p2pSocketName = "awlamy";
         [Tooltip("أقصى عدد لاعبين في الغرفة")]
-        public int maxPlayers = 30;
+        public int maxPlayers = 100;   // ١-١: رقم واحد للمشروع كله
 
         public bool IsComplete =>
             !string.IsNullOrEmpty(productId) && !string.IsNullOrEmpty(sandboxId) &&

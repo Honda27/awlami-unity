@@ -5,7 +5,7 @@ using Awlamy.Net;
 public class BootManager : MonoBehaviour
 {
 
-    private const string USERNAME_SCENE = "UsernameScreen";
+    private const string USERNAME_SCENE = "UserNameScreen";   // ١-١: كان "UsernameScreen" والملف UserNameScreen.unity — مشهد مش بيتلاقى
     private const string MAINMENU_SCENE = "MainMenu";
 
     private const string USERNAME_KEY = "PlayerUsername";

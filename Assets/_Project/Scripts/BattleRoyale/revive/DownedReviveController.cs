@@ -10,7 +10,7 @@ namespace Awlamy.BattleRoyale.Downed
     public sealed class DownedReviveController : MonoBehaviour
     {
         [Header("Tuning")]
-        [SerializeField] float _maxHealth = 100f;
+        [SerializeField] float _maxHealth = 150f;   // ١-١: رقم واحد مع PlayerHealth._maxHealth
         [SerializeField] float _bleedOutSeconds = 60f;
         [SerializeField] float _reviveSeconds = 6f;
         [SerializeField] float _reviveRangeMeters = 4f;

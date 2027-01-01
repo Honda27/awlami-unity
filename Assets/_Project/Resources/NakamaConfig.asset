@@ -16,5 +16,5 @@ MonoBehaviour:
   host: nl-ams04.altare.global
   port: 30957
   serverKey: defaultkey
-  maxPlayers: 30
-  runSelfTestOnStart: 1
+  maxPlayers: 100
+  runSelfTestOnStart: 0
