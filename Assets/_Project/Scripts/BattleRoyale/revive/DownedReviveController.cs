@@ -97,8 +97,14 @@ namespace Awlamy.BattleRoyale.Downed
         {
             Awlamy.Ads.AdsController.ShowRewarded("ZoneCoins", () =>
             {
-                State.ForceRevive();
-                OnStateChanged?.Invoke(State);
+                // كولباك الإعلان مش دليل — السيرفر هو اللي بيقول آه ولا لأ
+                Awlamy.Economy.ServerWallet.ClaimAdRevive(null, (ok, err) =>
+                {
+                    if (!ok) { Debug.Log("REVIVE_AD_DENIED :: " + err); return; }
+                    State.ForceRevive();
+                    OnStateChanged?.Invoke(State);
+                    Debug.Log("REVIVE_AD_OK");
+                });
             });
         }
 

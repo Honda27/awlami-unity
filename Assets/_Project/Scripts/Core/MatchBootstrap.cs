@@ -10,8 +10,10 @@ using UnityEngine;
 public class MatchBootstrap : MonoBehaviour
 {
     [Header("Solo / Host")]
-    [SerializeField] private bool _autoHost = true;
-    [SerializeField] private int _seed = 12345;          // نفس البذرة الثابتة بتاعة أي قياس
+    // القيم دي بقت احتياطية بس: الأصل في Resources/MatchBuildSettings.asset هو اللي بيحكم،
+    // والافتراضي في البناء مفيش هوست تلقائي وبذرة عشوائية.
+    [SerializeField] private bool _autoHost = false;
+    [SerializeField] private int _seed = 0;
     [SerializeField] private int _totalSlots = 100;      // مطابق لـBotManager._totalSlots
     [SerializeField] private float _startDelay = 1.0f;
 
@@ -19,9 +21,31 @@ public class MatchBootstrap : MonoBehaviour
 
     private void Start()
     {
+        ApplyBuildSettings();
         if (!_autoHost || _started) return;
         _started = true;
         StartCoroutine(BootRoutine());
+    }
+
+    // إعدادات البناء بتغلب القيم المدفونة في المشهد
+    private void ApplyBuildSettings()
+    {
+        var cfg = Awlamy.Core.MatchBuildSettings.Load();
+        if (cfg != null)
+        {
+            _autoHost = cfg.autoHost;
+            _seed = cfg.seed;
+            _totalSlots = cfg.totalSlots > 0 ? cfg.totalSlots : _totalSlots;
+            Debug.Log("GATE_MATCH settings=asset autoHost=" + _autoHost + " seed=" + _seed);
+        }
+        else
+        {
+            Debug.Log("GATE_MATCH settings=default autoHost=" + _autoHost + " seed=" + _seed);
+        }
+
+        // 0 = بذرة عشوائية كل ماتش، عشان البوتات واللوت ميتكرروش
+        if (_seed == 0) _seed = Random.Range(1, int.MaxValue);
+        Debug.Log("GATE_MATCH seed_final=" + _seed);
     }
 
     private IEnumerator BootRoutine()
