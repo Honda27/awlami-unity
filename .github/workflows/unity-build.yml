@@ -1,6 +1,11 @@
 name: unity-build-android
 on:
   workflow_dispatch:
+    inputs:
+      cleanup_only:
+        description: 'تنظيف وقياس المساحة بس (من غير بناء)'
+        type: boolean
+        default: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,28 +29,29 @@ jobs:
           set -uo pipefail
           echo "${{ secrets.AWLAMI_KEYSTORE_B64 }}" | base64 -d > awlami.keystore
           echo "GATE keystore_bytes=$(stat -c %s awlami.keystore)"
-      # ١-١: الرن فشل بـ«No space left on device» وهو بينزّل صورة يونتي (~٥ جيجا).
-      # نفس خطوة التفريغ اللي في unity-alf.yml بتنجح.
+      # ١-١ (main): سبب الموت الحقيقي «System.IO.IOException: No space left on device»
+      # مش الذاكرة. الـdf قبل التنظيف كان 31G متاح، والبناء أكلهم كلهم ووقف في IL2CPP.
+      # خطوة الـswap اتشالت بالكامل — كانت بتاخد ٨ جيجا من نفس القرص اللي خلص.
       - name: free disk
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL 2>/dev/null || true
-          df -h / | tail -1
-      # ١-١ (main): الرن #9 قعد ٥٧:٥٨ والسبب في اللوج «Library folder does not exist» — يعني كل
-      # بناء بيعيد استيراد المشروع من الصفر. المفتاح هنا من محتوى ProjectSettings + Packages +
-      # Assets/**/*.meta، فبيتغير لما المشروع نفسه يتغير بس، وrestore-keys بترجع لأقرب نسخة قبله.
-      # الرن 53112255708 مات بعد 56:58 في IL2CPP ILPP بلا كود خروج وبلا خطأ — علامة OOM.
-      # swap 8 جيجا مجاني (مفيش runner مدفوع ومفيش تغيير في السقف).
-      - name: swap 8G
-        run: |
           set -uo pipefail
-          sudo fallocate -l 8G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=8192
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
-          sudo sysctl -w vm.swappiness=60
-          echo "GATE swap_mb=$(free -m | awk '/Swap:/{print $2}')"
-          free -h
-
+          echo "GATE disk_before_mb=$(df -Pm / | awk 'NR==2{print $4}')"
+          df -h /
+          echo "== أكبر ١٠ مجلدات قبل =="
+          sudo du -h -d1 / 2>/dev/null | sort -rh | head -10 || true
+          sudo rm -rf \
+            /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
+            /usr/local/share/swift /usr/share/swift /usr/local/share/boost \
+            /usr/lib/google-cloud-sdk /opt/microsoft /usr/local/aws-cli \
+            /opt/az /usr/local/share/chromium /usr/share/miniconda \
+            /usr/local/go /usr/lib/mono /usr/local/share/.cache \
+            /usr/local/lib/node_modules /opt/pipx 2>/dev/null || true
+          sudo apt-get -y clean 2>/dev/null || true
+          docker system prune -af --volumes 2>/dev/null || true
+          echo "GATE disk_after_mb=$(df -Pm / | awk 'NR==2{print $4}')"
+          df -h /
+          echo "== أكبر ١٠ مجلدات بعد =="
+          sudo du -h -d1 / 2>/dev/null | sort -rh | head -10 || true
       - name: Cache Library
         id: cache
         uses: actions/cache@v6
@@ -57,6 +63,7 @@ jobs:
       # ١-١: الرن 53095927497 قعد ٤٥ دقيقة في الخطوة دي وآخر خرج كان 06:13:58Z وبعدها
       # صمت ١٣ دقيقة = معلّق. سقف واضح بدل انتظار مفتوح.
       - uses: game-ci/unity-builder@v4
+        if: inputs.cleanup_only != true
         timeout-minutes: 75
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -73,15 +80,25 @@ jobs:
           androidExportType: androidPackage
           buildsPath: build
       - name: gates
+        if: inputs.cleanup_only != true
         run: |
           set -uo pipefail
           APK=$(find build -name '*.apk' | head -1)
           echo "GATE cache_hit=${{ steps.cache.outputs.cache-hit }}"
           echo "GATE apk=$APK apk_bytes=$(stat -c %s "$APK")"
           echo "GATE unity=$(grep -m1 m_EditorVersion ProjectSettings/ProjectVersion.txt)"
-          BT=/usr/local/lib/android/sdk/build-tools/34.0.0
-          "$BT/apksigner" verify --print-certs "$APK" | head -6 || echo "GATE signature=FAIL"
-          echo "GATE signature_ok=$("$BT/apksigner" verify "$APK" >/dev/null 2>&1 && echo true || echo false)"
+          # الـSDK على الـhost متمسوح في خطوة free disk، فالتوقيع بيتقرأ من صورة يونتي نفسها.
+          IMG=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -m1 'unityci/editor' || true)
+          echo "GATE sig_image=${IMG:-none}"
+          if [ -z "$IMG" ]; then echo "GATE signature_ok=unverified"; else
+          docker run --rm -v "$PWD/build:/b" "$IMG" bash -lc '
+            BT=$(ls -d /opt/android/sdk/build-tools/* 2>/dev/null | tail -1)
+            APK=$(find /b -name "*.apk" | head -1)
+            echo "BT=$BT APK=$APK"
+            "$BT/apksigner" verify --print-certs "$APK" 2>&1 | head -6
+            "$BT/apksigner" verify "$APK" >/dev/null 2>&1 && echo "GATE signature_ok=true" || echo "GATE signature_ok=false"
+          ' 2>&1 | tail -10 || echo "GATE signature_ok=unverified"
+          fi
       # لو البناء مات تاني: دليل الـOOM من dmesg نفسه، مش استنتاج.
       - name: memory report
         if: always()
@@ -91,6 +108,7 @@ jobs:
           echo "GATE oom_lines=$(sudo dmesg 2>/dev/null | grep -ciE 'killed process|out of memory' || true)"
 
       - uses: actions/upload-artifact@v7
+        if: inputs.cleanup_only != true
         with:
           name: build-Android
           path: build
