@@ -5,7 +5,7 @@
 """
 import sys, os, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
-GATES = ["u_input.py", "u_quality.py", "u_compile.py", "u_size.py", "u_perf.py"]
+GATES = ["u_input.py", "u_quality.py", "u_compile.py", "u_scene.py", "u_assets.py", "u_size.py", "u_perf.py"]
 
 def main():
     a = sys.argv[1:]
@@ -21,13 +21,23 @@ def main():
                 res.append((g, "SKIP")); print("GATE %-14s SKIP (محتاج --perf من ProfilerRecorder)" % g); continue
         p = subprocess.run(cmd, capture_output=True, text=True)
         out = (p.stdout or "").strip().splitlines()
-        st = "PASS" if p.returncode == 0 else ("FAIL" if p.returncode == 1 else "NO-READ")
+        first = out[0] if out else ""
+        st = None
+        for s in ("SKIP", "INCOMPLETE", "UNCERTAIN", "REPORT", "FAIL", "PASS"):
+            if "status=%s" % s in first:
+                st = s
+                break
+        if st is None:
+            st = "PASS" if p.returncode == 0 else ("FAIL" if p.returncode == 1 else "NO-READ")
         res.append((g, st))
         print("GATE %-14s %-8s %s" % (g, st, out[0] if out else "(no output)"))
         for e in out[1:]: print("     %s" % e)
-    bad = [r for r in res if r[1] == "FAIL"]; nr = [r for r in res if r[1] == "NO-READ"]
-    print("SUMMARY gates=%d pass=%d fail=%d no_read=%d" % (len(res), sum(1 for r in res if r[1]=="PASS"), len(bad), len(nr)))
-    return 1 if bad else (2 if nr else 0)
+    bad = [r for r in res if r[1] == "FAIL"]
+    soft = [r for r in res if r[1] in ("NO-READ", "INCOMPLETE", "UNCERTAIN")]
+    print("SUMMARY gates=%d pass=%d fail=%d soft=%d report=%d skip=%d"
+          % (len(res), sum(1 for r in res if r[1] == "PASS"), len(bad), len(soft),
+             sum(1 for r in res if r[1] == "REPORT"), sum(1 for r in res if r[1] == "SKIP")))
+    return 1 if bad else (2 if soft else 0)
 
 if __name__ == "__main__":
     sys.exit(main())

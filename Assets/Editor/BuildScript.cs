@@ -71,7 +71,11 @@ public static class BuildScript
         // ١-١: رقم النسخة = ٣٠٠ + رقم الرن. السبب: GITHUB_RUN_NUMBER بيبدأ من ١ لكل ريبو،
         // والنسخة المنشورة على تليفونه versionCode=306 — فرقم زي ١٨ أندرويد بيرفض يحدّث فوقه.
         // ٣٠٠+١٨ = ٣١٨ > ٣٠٦، وبيزيد مع كل رن.
-        if (code > 0) PlayerSettings.Android.bundleVersionCode = 300 + code;
+        // رقم النسخة: مدخل صريح من الوركفلو، وإلا ٣٠٠ + رقم الرن
+        int explicitCode = 0;
+        int.TryParse(Env("AWLAMI_VERSION_CODE"), out explicitCode);
+        if (explicitCode > 0) PlayerSettings.Android.bundleVersionCode = explicitCode;
+        else if (code > 0) PlayerSettings.Android.bundleVersionCode = 300 + code;
         if (PlayerSettings.bundleVersion == "" || PlayerSettings.bundleVersion == null)
             PlayerSettings.bundleVersion = "1.0." + code;
         System.IO.Directory.CreateDirectory("Assets/Resources");

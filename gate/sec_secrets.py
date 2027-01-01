@@ -30,6 +30,7 @@ SKIP_DIRS = {".git", "node_modules", "Library", "Temp", "obj", "build", "dist", 
 SKIP_EXT = {".png", ".jpg", ".jpeg", ".webp", ".exr", ".hdr", ".fbx", ".glb", ".gltf", ".bin", ".apk", ".pck",
             ".dll", ".so", ".a", ".jar", ".zip", ".7z", ".mp4", ".wav", ".ogg", ".ttf", ".otf", ".asset", ".unity"}
 MAX_BYTES = 2 * 1024 * 1024
+SELF = os.path.abspath(__file__)   # البوابة ما تفحصش نفسها: أنماطها نفسها بتشبه السر
 
 def mask(s):
     s = s.strip()
@@ -51,6 +52,8 @@ def main():
 
     for rel in files:
         p = os.path.join(root, rel)
+        if os.path.abspath(p) == SELF or os.path.basename(p) == "sec_secrets.py":
+            continue
         try:
             if os.path.getsize(p) > MAX_BYTES:
                 continue

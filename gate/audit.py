@@ -12,13 +12,17 @@ import sys, os, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-GODOT = ["g_tex.py", "g_tex_import.py", "g_size.py", "g_perf.py"]
-UNITY = ["u_input.py", "u_quality.py", "u_compile.py", "u_scene.py", "u_size.py", "u_gradle.py", "u_eos.py", "u_perf.py"]
+GODOT = ["g_input.py", "g_shadow.py", "g_tex.py", "g_tex_import.py", "g_size.py", "g_perf.py", "g_texdup.py", "g_imports.py", "a_apk.py"]
+UNITY = ["u_input.py", "u_quality.py", "u_compile.py", "u_scene.py", "u_assets.py", "u_size.py", "u_gradle.py", "u_eos.py", "u_perf.py"]
 
 def run(g, root, extra):
     cmd = [sys.executable, os.path.join(HERE, g), "--root", root] + extra.get(g, [])
     p = subprocess.run(cmd, capture_output=True, text=True)
     out = (p.stdout or "").strip().splitlines()
+    first = out[0] if out else ""
+    for s in ("SKIP", "INCOMPLETE", "UNCERTAIN", "REPORT", "FAIL", "PASS"):
+        if "status=%s" % s in first:
+            return g, s, out
     status = "PASS" if p.returncode == 0 else ("FAIL" if p.returncode == 1 else
               ("INCOMPLETE" if p.returncode == 3 else "UNCERTAIN"))
     return g, status, out
@@ -29,7 +33,9 @@ def main():
         return a[a.index(n) + 1] if n in a else d
     root = opt("--root", ".")
     extra = {}
-    if opt("--apk"): extra["u_size.py"] = ["--apk", opt("--apk")]; extra["g_size.py"] = ["--apk", opt("--apk")]
+    if opt("--apk"):
+        for g in ("u_size.py", "g_size.py", "g_texdup.py", "g_imports.py", "a_apk.py"):
+            extra[g] = ["--apk", opt("--apk")]
     if opt("--pck"): extra["g_size.py"] = extra.get("g_size.py", []) + ["--pck", opt("--pck")]
     if opt("--perf"):
         extra["u_perf.py"] = ["--file", opt("--perf")]
@@ -40,13 +46,14 @@ def main():
     gates = []
     if is_godot: gates += GODOT
     if is_unity: gates += UNITY
-    gates += ["sec_secrets.py"]
+    gates += ["g_texdup.py", "g_imports.py", "a_apk.py", "sec_secrets.py"] if not is_godot and not is_unity else ["sec_secrets.py"]
 
     print("AUDIT root=%s kind=%s gates=%d" % (root, "godot" if is_godot else ("unity" if is_unity else "generic"), len(gates)))
     res = []
     for g in gates:
-        if g in ("u_perf.py", "g_perf.py") and g not in extra:
-            res.append((g, "SKIP")); print("GATE %-16s SKIP (محتاج --perf)" % g); continue
+        if g in ("u_perf.py", "g_perf.py", "a_apk.py", "g_texdup.py", "g_imports.py") and g not in extra:
+            why = "--perf" if g in ("u_perf.py", "g_perf.py") else "--apk"
+            res.append((g, "SKIP")); print("GATE %-16s SKIP (محتاج %s)" % (g, why)); continue
         name, status, out = run(g, root, extra)
         res.append((name, status))
         print("GATE %-16s %-10s %s" % (name, status, out[0] if out else "(no output)"))
@@ -54,9 +61,9 @@ def main():
             print("     %s" % line)
     bad = [r for r in res if r[1] == "FAIL"]
     soft = [r for r in res if r[1] in ("UNCERTAIN", "INCOMPLETE", "NO-READ")]
-    print("AUDIT_SUMMARY gates=%d pass=%d fail=%d soft=%d skip=%d"
+    print("AUDIT_SUMMARY gates=%d pass=%d fail=%d soft=%d skip=%d report=%d"
           % (len(res), sum(1 for r in res if r[1] == "PASS"), len(bad), len(soft),
-             sum(1 for r in res if r[1] == "SKIP")))
+             sum(1 for r in res if r[1] == "SKIP"), sum(1 for r in res if r[1] == "REPORT")))
     return 1 if bad else (2 if soft else 0)
 
 if __name__ == "__main__":

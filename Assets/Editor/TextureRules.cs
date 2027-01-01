@@ -8,6 +8,9 @@ using UnityEngine;
 
 public class TextureRules : AssetPostprocessor
 {
+    // عدّاد بدل سطر لكل ملف — السطر لكل تكستشر كان بيضخّم اللوج ويبطّأ الاستيراد
+    static readonly System.Collections.Generic.Dictionary<string,int> _counts = new System.Collections.Generic.Dictionary<string,int>();
+
     public const int CHAR_PLAYER = 1024;   // شخصية اللاعب — ٥١٢ هتبان وحشة على موبايل
     public const int PACK        = 512;    // مدنيين وأثاث وخامات
     public const int DUPLICATE   = 256;    // النسخ المكرّرة " 1.png"
@@ -30,6 +33,22 @@ public class TextureRules : AssetPostprocessor
         ti.textureCompression = TextureImporterCompression.Compressed;
         ti.npotScale = TextureImporterNPOTScale.ToNearest;
         ti.mipmapEnabled = true;
-        Debug.Log("GATE_TEX rule=" + rule + " size=" + size + " path=" + p);
+        int c; _counts.TryGetValue(rule, out c); _counts[rule] = c + 1;
+    }
+
+    // سطر واحد في آخر كل دفعة استيراد
+    static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
+    {
+        if (_counts.Count == 0) return;
+        int total = 0, cp = 0, cd = 0, pk = 0;
+        foreach (var kv in _counts)
+        {
+            total += kv.Value;
+            if (kv.Key == "char_player") cp = kv.Value;
+            else if (kv.Key == "char_duplicate") cd = kv.Value;
+            else if (kv.Key == "pack") pk = kv.Value;
+        }
+        Debug.Log("GATE_TEX total=" + total + " char_player=" + cp + " char_duplicate=" + cd + " pack=" + pk);
+        _counts.Clear();
     }
 }

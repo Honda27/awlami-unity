@@ -6,9 +6,22 @@ on:
         description: 'تنظيف وقياس المساحة بس (من غير بناء)'
         type: boolean
         default: false
+      androidVersionCode:
+        description: 'رقم النسخة (سيبه فاضي = 300 + رقم الرن)'
+        type: string
+        default: ''
+# بناءين ما يتزاحموش — ومفيش إلغاء تلقائي لأي بناء شغال
+concurrency:
+  group: unity-build
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    # سقف على الجوب كله. الخطوة لوحدها ١٨٠، فالجوب لازم يبقى أوسع منها.
+    timeout-minutes: 200
+    permissions:
+      contents: read
     steps:
       # ١-١ (main): الـcheckout بـlfs:true بيقع (exit 2) على ٨ أوبجكتس LFS مش موجودة على
       # السيرفر (٧ موديلات فوتون ديمو + ReadMeImg.PNG) — وده كان بيمنع البناء قبل الرخصة.
@@ -18,22 +31,27 @@ jobs:
           lfs: false
       - name: LFS best-effort
         run: |
+          echo "::group::LFS"
           set -uo pipefail
           git lfs install --local
           git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed_continue"
           git lfs checkout || echo "GATE lfs_checkout=failed_continue"
           echo "GATE lfs_objects=$(find .git/lfs/objects -type f 2>/dev/null | wc -l)"
           echo "GATE lfs_missing=$(git lfs ls-files 2>/dev/null | grep -c '^-' || true)"
+          echo "::endgroup::"
       - name: keystore
         run: |
+          echo "::group::keystore + بصمة"
           set -uo pipefail
           echo "${{ secrets.AWLAMI_KEYSTORE_B64 }}" | base64 -d > awlami.keystore
           echo "GATE keystore_bytes=$(stat -c %s awlami.keystore)"
+          echo "::endgroup::"
       # ١-١ (main): سبب الموت الحقيقي «System.IO.IOException: No space left on device»
       # مش الذاكرة. الـdf قبل التنظيف كان 31G متاح، والبناء أكلهم كلهم ووقف في IL2CPP.
       # خطوة الـswap اتشالت بالكامل — كانت بتاخد ٨ جيجا من نفس القرص اللي خلص.
       - name: free disk
         run: |
+          echo "::group::تفريغ المساحة"
           set -uo pipefail
           echo "GATE disk_before_mb=$(df -Pm / | awk 'NR==2{print $4}')"
           df -h /
@@ -52,23 +70,26 @@ jobs:
           df -h /
           echo "== أكبر ١٠ مجلدات بعد =="
           sudo du -x -h -d1 /usr /opt /var /home /github 2>/dev/null | sort -rh | head -12 || true
+          echo "::endgroup::"
       - name: Cache Library
         id: cache
         uses: actions/cache@v6
         with:
           path: Library
-          key: Library-Android-${{ runner.os }}-${{ hashFiles('ProjectSettings/**', 'Packages/**', 'Assets/**/*.meta') }}
+          # المفتاح بيعتمد على الإعدادات والحزم بس. كل .meta كان بيغيّره فيعمل استيراد كامل.
+          key: Library-Android-${{ runner.os }}-${{ hashFiles('ProjectSettings/**', 'Packages/manifest.json', 'Packages/packages-lock.json') }}
           restore-keys: |
             Library-Android-${{ runner.os }}-
       # ١-١: الرن 53095927497 قعد ٤٥ دقيقة في الخطوة دي وآخر خرج كان 06:13:58Z وبعدها
       # صمت ١٣ دقيقة = معلّق. سقف واضح بدل انتظار مفتوح.
       - uses: game-ci/unity-builder@v4
         if: inputs.cleanup_only != true
-        timeout-minutes: 75
+        timeout-minutes: 180
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          AWLAMI_VERSION_CODE: ${{ inputs.androidVersionCode }}
           AWLAMI_KEYSTORE_PATH: /github/workspace/awlami.keystore
           AWLAMI_KEYSTORE_PASSWORD: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
           ZONE_KEYSTORE_ALIAS: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
@@ -84,10 +105,17 @@ jobs:
       - name: gates
         if: inputs.cleanup_only != true
         run: |
+          echo "::group::بوابات البناء"
           set -uo pipefail
           APK=$(find build -name '*.apk' | head -1)
           echo "GATE cache_hit=${{ steps.cache.outputs.cache-hit }}"
-          echo "GATE apk=$APK apk_bytes=$(stat -c %s "$APK")"
+          APKB=$(stat -c %s "$APK")
+          echo "GATE apk=$APK apk_bytes=$APKB"
+          echo "GATE apk_sha256=$(sha256sum "$APK" | cut -d' ' -f1)"
+          # بوابة الحجم: أصغر من ٢٠ ميجا = بناء ناقص، وأكبر من ١٫٦ جيجا = مش هيتثبت
+          if [ "$APKB" -lt 20000000 ] || [ "$APKB" -gt 1600000000 ]; then
+            echo "::endgroup::"; echo "::error::APK size out of bounds: $APKB bytes"; echo "GATE apk_size_ok=0"; exit 1
+          else echo "GATE apk_size_ok=1"; fi
           echo "GATE unity=$(grep -m1 m_EditorVersion ProjectSettings/ProjectVersion.txt)"
           # الـSDK على الـhost متمسوح في خطوة free disk، فالتوقيع بيتقرأ من صورة يونتي نفسها.
           IMG=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -m1 'unityci/editor' || true)
@@ -108,16 +136,33 @@ jobs:
             "$BT/aapt2" dump badging "$APK" 2>/dev/null | grep -E "package:|sdkVersion|targetSdkVersion" | head -4
           ' 2>&1 | tail -14 || echo "GATE signature_ok=unverified"
           fi
+          echo "::endgroup::"
       # لو البناء مات تاني: دليل الـOOM من dmesg نفسه، مش استنتاج.
       - name: memory report
         if: always()
         run: |
+          echo "::group::الذاكرة وdmesg"
           free -h || true
           sudo dmesg 2>/dev/null | grep -iE 'killed process|out of memory' | tail -20 || true
           echo "GATE oom_lines=$(sudo dmesg 2>/dev/null | grep -ciE 'killed process|out of memory' || true)"
-
+          echo "::endgroup::"
       - uses: actions/upload-artifact@v7
         if: inputs.cleanup_only != true
         with:
           name: build-Android
           path: build
+
+      # حكم واحد واضح في آخر اللوج
+      - name: verdict
+        if: always()
+        run: |
+          set -uo pipefail
+          APK=$(find build -name '*.apk' 2>/dev/null | head -1)
+          B=$([ -n "$APK" ] && stat -c %s "$APK" || echo 0)
+          echo "=================================================="
+          echo "RESULT        : ${{ job.status }}"
+          echo "COMMIT        : ${{ github.sha }}"
+          echo "RUN           : ${{ github.run_number }}  (${{ github.run_id }})"
+          echo "APK           : ${APK:-none}  bytes=$B"
+          echo "SHA256        : $([ -n "$APK" ] && sha256sum "$APK" | cut -d' ' -f1 || echo none)"
+          echo "=================================================="

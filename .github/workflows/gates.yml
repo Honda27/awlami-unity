@@ -1,0 +1,46 @@
+# بوابات أولامي — بتشتغل تلقائيًا على كل push وPR
+# التركيب: انسخ الملف لـ .github/workflows/gates.yml في الريبو
+name: gates
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  selftest:
+    name: اختبار ذاتي للبوابات (لازم 53/53)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: selftest
+        run: python3 gate/selftest.py
+
+  audit:
+    name: فحص المشروع
+    runs-on: ubuntu-latest
+    needs: selftest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: audit
+        run: |
+          set +e
+          python3 gate/audit.py --root . | tee audit.txt
+          code=${PIPESTATUS[0]}
+          echo "audit_exit=$code"
+          # 0 = كله سليم · 2 = تحذيرات (SKIP/UNCERTAIN) مقبولة · 1 = فشل حقيقي يوقف الدمج
+          if [ "$code" = "1" ]; then exit 1; fi
+          exit 0
+      - name: رفع التقرير
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-report
+          path: audit.txt

@@ -37,6 +37,11 @@ def main():
             if f.lower().endswith(SRC_EXT):
                 src.append(os.path.relpath(os.path.join(dirpath, f), root))
 
+    measured = (apk_mb >= 0) or (pck_mb >= 0)
+    if not measured and not src:
+        print("SIZE_GATE apk=n/a pck=n/a source_files=0 max_apk=%.0fMB max_pck=%.0fMB status=SKIP (مفيش APK/PCK على المسار — البوابة مش بتشهد)"
+              % (max_apk, max_pck))
+        return 2
     bad_apk = apk_mb > max_apk
     bad_pck = pck_mb > max_pck
     ok = (not bad_apk) and (not bad_pck) and not src
