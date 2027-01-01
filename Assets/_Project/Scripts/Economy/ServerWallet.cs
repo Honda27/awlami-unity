@@ -4,7 +4,7 @@
 // سطور التحقق:
 //   WALLET_GET ok=1 balance=…
 //   WALLET_AD_CLAIM ok=1 granted=… balance=…
-//   WALLET_SPEND ok=1 amount=… balance=…
+//   WALLET_SPEND ok=1 item=… qty=… balance=…
 //   WALLET_FAIL rpc=… :: …
 //
 // قاعدة: مفيش أي كتابة محلية للرصيد. مفيش PlayerPrefs. مفيش تشفير على الجهاز.
@@ -129,31 +129,33 @@ namespace Awlamy.Economy
             done?.Invoke(true, null);
         }
 
-        // ── الصرف: السيرفر بيتحقق من الرصيد ────────────────────────────
-        public static void Spend(int amount, string reason, Action<bool, int> done = null)
+        // ── الصرف: العميل بيبعت اسم الحاجة، والسيرفر هو اللي بيحدد السعر ──
+        // أي مبلغ جاي من العميل بيتم تجاهله على السيرفر، فمفيش شراء بسعر من عندنا.
+        public static void Spend(string item, int qty = 1, Action<bool, int, string> done = null)
         {
-            if (amount <= 0) { Debug.Log("WALLET_FAIL rpc=spend :: مبلغ غير صالح " + amount); done?.Invoke(false, 0); return; }
+            if (string.IsNullOrEmpty(item)) { Debug.Log("WALLET_FAIL rpc=spend :: اسم الحاجة فاضي"); done?.Invoke(false, 0, "اسم الحاجة فاضي"); return; }
             var p = Provider;
-            if (p == null || p.Client == null || p.Session == null) { Debug.Log("WALLET_FAIL rpc=spend :: مفيش اتصال"); done?.Invoke(false, 0); return; }
-            p.StartCoroutine(SpendRoutine(p, amount, reason, done));
+            if (p == null || p.Client == null || p.Session == null) { Debug.Log("WALLET_FAIL rpc=spend :: مفيش اتصال"); done?.Invoke(false, 0, "مفيش اتصال"); return; }
+            p.StartCoroutine(SpendRoutine(p, item, qty, done));
         }
 
-        static IEnumerator SpendRoutine(NakamaLobbyProvider p, int amount, string reason, Action<bool, int> done)
+        static IEnumerator SpendRoutine(NakamaLobbyProvider p, string item, int qty, Action<bool, int, string> done)
         {
-            string payload = "{\"amount\":" + amount + ",\"reason\":\"" + (reason ?? "purchase") + "\"}";
+            string payload = "{\"item\":\"" + item + "\",\"qty\":" + Mathf.Max(1, qty) + "}";
             var task = p.Client.RpcAsync(p.Session, RpcSpend, payload);
             yield return Wait(task);
-            if (task.IsFaulted) { Debug.Log("WALLET_FAIL rpc=spend :: " + task.Exception?.GetBaseException().Message); done?.Invoke(false, 0); yield break; }
+            if (task.IsFaulted) { Debug.Log("WALLET_FAIL rpc=spend :: " + task.Exception?.GetBaseException().Message); done?.Invoke(false, 0, "الشبكة قطعت"); yield break; }
 
             SpendReply r = null;
             try { r = JsonUtility.FromJson<SpendReply>(task.Result.Payload); } catch { }
-            if (r == null) { Debug.Log("WALLET_FAIL rpc=spend :: رد مش مقروء"); done?.Invoke(false, 0); yield break; }
+            if (r == null) { Debug.Log("WALLET_FAIL rpc=spend :: رد مش مقروء"); done?.Invoke(false, 0, "رد غير مفهوم"); yield break; }
 
-            if (!r.ok) { Debug.Log("WALLET_FAIL rpc=spend :: " + (r.err ?? "مرفوض")); done?.Invoke(false, 0); yield break; }
+            // مرفوض؟ النص بيرجع للاعب زي ما هو
+            if (!r.ok) { Debug.Log("WALLET_SPEND_DENIED item=" + item + " err=" + (r.err ?? "")); done?.Invoke(false, r.balance, r.err ?? "مرفوض"); yield break; }
 
             Set(r.balance);
-            Debug.Log("WALLET_SPEND ok=1 amount=" + amount + " balance=" + r.balance);
-            done?.Invoke(true, r.balance);
+            Debug.Log("WALLET_SPEND ok=1 item=" + item + " qty=" + qty + " balance=" + r.balance);
+            done?.Invoke(true, r.balance, null);
         }
     }
 }
