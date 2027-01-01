@@ -76,6 +76,8 @@ namespace Awlamy.Ads
                 _rewarded.Show((Reward reward) =>
                 {
                     Debug.Log("ADS_SHOW rewarded " + placement + " amount=" + reward.Amount + " type=" + reward.Type);
+                    // المكافأة على السيرفر — الكولباك ده مجرد إشارة إن الإعلان خلص
+                    Awlamy.Economy.ServerWallet.ClaimAdReward(placement);
                     onReward?.Invoke();
                 });
                 _rewarded = null;

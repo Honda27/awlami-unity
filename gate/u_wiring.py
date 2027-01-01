@@ -151,6 +151,15 @@ def check_symbol(symbol, declared_in, corpus):
     return ("OK" if external_files else "DEAD"), len(external_files), hits
 
 
+def overall_status(rows, read_failures):
+    """مفيش حالة تالتة تعدّي: أي رمز مش OK = الحكم REPORT/FAIL مش PASS."""
+    if read_failures:
+        return "INCOMPLETE"
+    if any(r[0] != "OK" for r in rows):
+        return "REPORT"
+    return "PASS"
+
+
 def run(root, config_path, fail_on_dead, verbose):
     corpus, failed = load_corpus(root)
     total = len(corpus) + len(failed)
@@ -169,6 +178,7 @@ def run(root, config_path, fail_on_dead, verbose):
 
     dead = ok = 0
     rows = []
+    read_failures = failed
     for entry in required:
         symbol = entry["symbol"]
         declared_in = entry.get("declared_in")
@@ -183,23 +193,19 @@ def run(root, config_path, fail_on_dead, verbose):
                 print("    hit %s x%d" % (os.path.relpath(path, root), count))
         if status == "OK":
             ok += 1
-        elif status == "DEAD":
+        else:
             dead += 1
 
-    if failed:
-        overall = "INCOMPLETE"
-    elif dead:
-        overall = "REPORT"
-    else:
-        overall = "PASS"
+    overall = overall_status(rows, failed)
+    unverified = len([r for r in rows if r[0] in ("DECLARATION_NOT_FOUND", "NOT_FOUND")])
 
-    print("SUMMARY symbols=%d ok=%d dead=%d files_read=%d/%d status=%s"
-          % (len(required), ok, dead, len(corpus), total, overall))
+    print("SUMMARY symbols=%d ok=%d failed=%d unverified=%d files_read=%d/%d status=%s"
+          % (len(required), ok, dead, unverified, len(corpus), total, overall))
 
     if fail_on_dead and dead and not failed:
-        print("VERDICT FAIL :: %d رمز ملوش مستدعي خارج ملفه" % dead)
+        print("VERDICT FAIL :: %d رمز مش متحقق (ميت أو ملفه مش موجود)" % dead)
         return 1
-    print("VERDICT %s" % ("REPORT" if dead else overall))
+    print("VERDICT %s" % overall)
     return 0
 
 
@@ -253,6 +259,12 @@ def selftest():
         cases.append(("string-only", check_symbol("StringOnly", "InString.cs", corpus)[0], "DEAD"))
         cases.append(("new-inventory", check_symbol("new InventoryCore", "InventoryCore.cs", corpus)[0], "OK"))
         cases.append(("no-declaration", check_symbol("BeginMatch", "Missing.cs", corpus)[0], "DECLARATION_NOT_FOUND"))
+
+        # ٣ حالات على الحكم نفسه: الحالة التالتة ممنوعة تعدّي
+        missing = check_symbol("BeginMatch", "Missing.cs", corpus)[0]
+        cases.append(("missing-decl-not-pass", overall_status([(missing,)], []), "REPORT"))
+        cases.append(("read-fail-incomplete", overall_status([("OK",)], [("x.cs", "boom")]), "INCOMPLETE"))
+        cases.append(("all-ok-pass", overall_status([("OK",), ("OK",)], []), "PASS"))
 
         passed = 0
         for name, got, want in cases:

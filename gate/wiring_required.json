@@ -1,5 +1,5 @@
 {
-  "_note": "الرموز اللي لازم يكون لها مستدعي خارج ملفها. كل وكيل يضيف الميزة بتاعته هنا أول ما يكتبها — القايمة دي هي اللي بتمنع إن ميزة تتدفع ومحدش بينادي عليها. قواعد: (١) اسم مميز مش عام زي Init أو Update. (٢) declared_in = اسم الملف اللي بيعرّف الرمز. (٣) why = ليه الرمز ده مهم، بلغة صاحب الشغل.",
+  "_note": "الرموز اللي لازم يكون لها مستدعي خارج ملفها. كل وكيل يضيف الميزة بتاعته هنا أول ما يكتبها — القايمة دي هي اللي بتمنع إن ميزة تتدفع ومحدش بينادي عليها. قواعد: (١) اسم مميز مش عام زي Init أو Update. (٢) declared_in = اسم الملف اللي بيعرّف الرمز. (٣) why = ليه الرمز ده مهم، بلغة صاحب الشغل. (٤) declared_in لازم يكون الملف الموجود في الريبو دلوقتي — الملف اللي اتنقل مش موجود، والرمز بيطلع DECLARATION_NOT_FOUND وبيتحسب فشل، مش PASS.",
   "required": [
     {"symbol": "TryStartMatch", "declared_in": "MirrorMatchManager.cs", "why": "بداية الماتش على السيرفر — من غيرها MatchStarted بيفضل false"},
     {"symbol": "AssignTeam", "declared_in": "MirrorMatchManager.cs", "why": "توزيع الفرق عند دخول اللاعب — من غيرها مفيش زمايل للإنعاش"},
@@ -12,7 +12,9 @@
     {"symbol": "RequestAdRevive", "declared_in": "DownedReviveController.cs", "why": "زرار الإنعاش بالإعلان لازم يكون موصول بالواجهة"},
     {"symbol": "ApplyRemoteReviveProgress", "declared_in": "DownedReviveController.cs", "why": "مزامنة تقدم الإنعاش على الكلاينتات"},
     {"symbol": "ApplyRemoteDowned", "declared_in": "DownedReviveController.cs", "why": "لازم يتنادى من المحوّل الشبكي عند السقوط"},
-    {"symbol": "EarnFromRewardedAd", "declared_in": "Wallet.cs", "why": "لو محدش بيناديها، مفيش عملة بتتكسب"},
-    {"symbol": "Spend", "declared_in": "Wallet.cs", "why": "لو محدش بيصرف، الاقتصاد اتجاه واحد"}
+    {"symbol": "Spend", "declared_in": "ServerWallet.cs", "why": "الصرف لازم يعدي على السيرفر — من غير نداء، الاقتصاد اتجاه واحد"},
+    {"symbol": "ClaimAdReward", "declared_in": "ServerWallet.cs", "why": "مكافأة الإعلان لازم السيرفر يمنحها، مش الكلاينت"},
+    {"symbol": "ClaimAdRevive", "declared_in": "ServerWallet.cs", "why": "الإحياء بالإعلان لازم قراره من السيرفر — لو محدش بيناديها، الإنعاش بيمشي بالطريق المحلي"},
+    {"symbol": "Refresh", "declared_in": "ServerWallet.cs", "why": "الرصيد بيتقري من السيرفر — من غيرها الشاشة بتعرض صفر"}
   ]
 }

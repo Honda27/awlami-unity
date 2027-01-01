@@ -65,6 +65,16 @@ namespace Awlamy.UI
             var btn = btnGo.GetComponent<Button>();
             btn.onClick.AddListener(OnPingPressed);
 
+            // شراء بلاطة درع بالعملات — الصرف على السيرفر
+            var buyGo = new GameObject("BuyPlateButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            buyGo.transform.SetParent(canvasGo.transform, false);
+            var brt2 = (RectTransform)buyGo.transform;
+            brt2.anchorMin = new Vector2(0.86f, 0.52f);
+            brt2.anchorMax = new Vector2(0.86f, 0.52f);
+            brt2.sizeDelta = new Vector2(120f, 120f);
+            buyGo.GetComponent<Image>().color = new Color(0.85f, 0.75f, 0.15f, 0.9f);
+            buyGo.GetComponent<Button>().onClick.AddListener(OnBuyPlatePressed);
+
             Debug.Log("COMBATHUD_OK squares=" + _squares.Length + " ping=1");
         }
 
@@ -76,6 +86,18 @@ namespace Awlamy.UI
             Vector3 point = cam != null ? cam.transform.position + cam.transform.forward * 25f : _ping.transform.position;
             _ping.Ping(point, PingSystem.PingKind.Enemy);
             Debug.Log("PING_BTN kind=Enemy pos=" + point.x.ToString("F1") + "," + point.z.ToString("F1"));
+        }
+
+        // شراء بلاطة: السيرفر بيخصم السعر من القايمة، وبعد الموافقة بس بتتضاف
+        void OnBuyPlatePressed()
+        {
+            Debug.Log("BUY_PLATE pressed");
+            Awlamy.Economy.ServerWallet.Spend("plate", 1, (ok, balance, err) =>
+            {
+                if (!ok) { Debug.Log("BUY_PLATE_DENIED err=" + err + " balance=" + balance); return; }
+                Debug.Log("BUY_PLATE_OK balance=" + balance);
+                if (_armor != null) _armor.CmdAddPlate();
+            });
         }
 
         void Update()
@@ -104,7 +126,13 @@ namespace Awlamy.UI
                 }
             }
 
-            if (_armor != null && _ping != null) _bound = true;
+            if (_armor != null && _ping != null)
+            {
+                _bound = true;
+                // الرصيد من السيرفر أول ما اللاعب يتربط
+                Awlamy.Economy.ServerWallet.Refresh();
+                Debug.Log("WALLET_REFRESH_ON_BIND");
+            }
         }
 
         void OnArmor(int current, int max)
