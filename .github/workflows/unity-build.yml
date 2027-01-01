@@ -38,7 +38,7 @@ jobs:
           echo "GATE disk_before_mb=$(df -Pm / | awk 'NR==2{print $4}')"
           df -h /
           echo "== أكبر ١٠ مجلدات قبل =="
-          sudo du -h -d1 / 2>/dev/null | sort -rh | head -10 || true
+          sudo du -x -h -d1 /usr /opt /var /home /github 2>/dev/null | sort -rh | head -12 || true
           sudo rm -rf \
             /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
             /usr/local/share/swift /usr/share/swift /usr/local/share/boost \
@@ -51,7 +51,7 @@ jobs:
           echo "GATE disk_after_mb=$(df -Pm / | awk 'NR==2{print $4}')"
           df -h /
           echo "== أكبر ١٠ مجلدات بعد =="
-          sudo du -h -d1 / 2>/dev/null | sort -rh | head -10 || true
+          sudo du -x -h -d1 /usr /opt /var /home /github 2>/dev/null | sort -rh | head -12 || true
       - name: Cache Library
         id: cache
         uses: actions/cache@v6
