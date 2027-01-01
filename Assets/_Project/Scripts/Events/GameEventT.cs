@@ -18,14 +18,5 @@ public abstract class GameEventT<T> : ScriptableObject
 
 // ── Concrete types (create assets from these) ────────────────────────────────
 
-[CreateAssetMenu(menuName = "Events/Int Event")]
-public class IntEvent : GameEventT<int> { }
-
-[CreateAssetMenu(menuName = "Events/Float Event")]
-public class FloatEvent : GameEventT<float> { }
-
-[CreateAssetMenu(menuName = "Events/String Event")]
-public class StringEvent : GameEventT<string> { }
-
-[CreateAssetMenu(menuName = "Events/Bool Event")]
-public class BoolEvent : GameEventT<bool> { }
+// الأنواع الملموسة اتنقلت لملفاتها: IntEvent.cs · FloatEvent.cs · StringEvent.cs · BoolEvent.cs
+// (كلاس واحد في الملف = fileID ثابت، والأوبجكتات تقدر تتحمل)

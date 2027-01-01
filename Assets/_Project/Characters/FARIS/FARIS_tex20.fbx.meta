@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 1bced72f6a07385ca9f5c94f4bf88871
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 2
+  animations:
+    importAnimation: 1
+  meshes:
+    globalScale: 1
+    meshCompression: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

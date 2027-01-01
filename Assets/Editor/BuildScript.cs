@@ -68,7 +68,10 @@ public static class BuildScript
         if (commit == "") commit = Env("AWLAMI_COMMIT"); if (commit == "") commit = "local";
         string buildNo = Env("GITHUB_RUN_NUMBER"); if (buildNo == "") buildNo = "0";
         int code = 0; int.TryParse(buildNo, out code);
-        if (code > 0) PlayerSettings.Android.bundleVersionCode = code;
+        // ١-١: رقم النسخة = ٣٠٠ + رقم الرن. السبب: GITHUB_RUN_NUMBER بيبدأ من ١ لكل ريبو،
+        // والنسخة المنشورة على تليفونه versionCode=306 — فرقم زي ١٨ أندرويد بيرفض يحدّث فوقه.
+        // ٣٠٠+١٨ = ٣١٨ > ٣٠٦، وبيزيد مع كل رن.
+        if (code > 0) PlayerSettings.Android.bundleVersionCode = 300 + code;
         if (PlayerSettings.bundleVersion == "" || PlayerSettings.bundleVersion == null)
             PlayerSettings.bundleVersion = "1.0." + code;
         System.IO.Directory.CreateDirectory("Assets/Resources");
