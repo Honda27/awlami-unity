@@ -1,0 +1,88 @@
+// HitMarker.cs — علامة الإصابة على الشاشة + رقم الضرر.
+// بتسمع ضرر اللاعب المحلي على غيره، وبتومض علامة في نص الشاشة.
+// سطور التحقق: HITMARKER_READY · HITMARKER hit=…
+
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Awlamy.Feel
+{
+    public sealed class HitMarker : MonoBehaviour
+    {
+        public static HitMarker Instance { get; private set; }
+
+        [SerializeField] float _flashSeconds = 0.18f;
+        [SerializeField] float _size = 34f;
+
+        Image _img;
+        float _t = 1f;
+        string _myId = "";
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Bootstrap()
+        {
+            if (Instance != null) return;
+            var go = new GameObject("HitMarker");
+            Instance = go.AddComponent<HitMarker>();
+            Debug.Log("HITMARKER_READY");
+        }
+
+        void Awake()
+        {
+            var canvasGo = new GameObject("HitMarkerCanvas", typeof(Canvas), typeof(CanvasScaler));
+            canvasGo.transform.SetParent(transform, false);
+            var c = canvasGo.GetComponent<Canvas>();
+            c.renderMode = RenderMode.ScreenSpaceOverlay;
+            var sc = canvasGo.GetComponent<CanvasScaler>();
+            sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            sc.referenceResolution = new Vector2(1080f, 1920f);
+
+            var xGo = new GameObject("X", typeof(Image));
+            xGo.transform.SetParent(canvasGo.transform, false);
+            _img = xGo.GetComponent<Image>();
+            _img.color = new Color(1f, 1f, 1f, 0f);
+            var rt = _img.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(_size, _size);
+        }
+
+        void OnEnable() => PlayerHealth.OnAnyDamage += Handle;
+        void OnDisable() => PlayerHealth.OnAnyDamage -= Handle;
+
+        void ResolveMe()
+        {
+            if (!string.IsNullOrEmpty(_myId)) return;
+            foreach (var ph in FindObjectsOfType<PlayerHealth>())
+            {
+                if (ph == null || !ph.isLocalPlayer) continue;
+                _myId = ph.netId.ToString();
+                return;
+            }
+        }
+
+        void Handle(string victimId, string attackerId, float amount, bool isZone)
+        {
+            if (isZone) return;
+            ResolveMe();
+            if (string.IsNullOrEmpty(_myId)) return;
+            if (attackerId != _myId) return;          // أنا اللي ضربت
+            Flash();
+            Debug.Log($"HITMARKER hit=1 amount={amount:F0}");
+        }
+
+        public void SetLocalId(string id) => _myId = id ?? "";
+
+        void Flash()
+        {
+            if (_img == null) return;
+            _img.DOKill();
+            var col = _img.color; col.a = 1f; _img.color = col;
+            _img.rectTransform.localScale = Vector3.one * 1.35f;
+            _img.rectTransform.DOScale(1f, _flashSeconds).SetEase(Ease.OutQuad);
+            _img.DOFade(0f, _flashSeconds).SetEase(Ease.InQuad);
+        }
+
+        // الحركة كلها على DOTween — مفيش Update يدوي
+    }
+}

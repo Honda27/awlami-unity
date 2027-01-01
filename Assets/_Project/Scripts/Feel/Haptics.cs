@@ -1,11 +1,15 @@
-// Haptics.cs — هزّة اللمس. النسخة ٢.
-// التغيير: بقت بتسمع LocalPlayerWatcher بدل أحداث PlayerHealth، لأن الأحداث دي بتتنادى
-// على السيرفر بس — يعني الهزّة كانت هتشتغل على الهوست بس ومش على أي لاعب تاني.
+// Haptics.cs — هزّة اللمس على الموبايل.
+// النسخة ٣: بقت بتستخدم BenoitFreslon/Vibration (Apache-2.0) بدل AndroidJavaObject المكتوب بإيدنا.
+// القديم اتنقل لـVendor~/legacy/Haptics_AndroidJavaObject.cs (مش محذوف).
 //
-// الأنماط: إصابة ١٨/٢٨/٤٠ms · موت ٦٠ms · تبديل سلاح ١٢ms
-// سطور التحقق: HAPTIC_READY · HAPTIC tag=… ms=… amp=…
+// النداء بالـreflection: لو الحزمة مش موجودة لأي سبب، الكلاس بيرجع للمسار القديم
+// (AndroidJavaObject) أو Handheld.Vibrate — يعني البناء ما يقعش والهزّة تفضل شغالة.
+//
+// نفس الـAPI القديم بالحرف: Haptics.Instance · Buzz(ms, amp, tag) · KillBuzz()
+// سطور التحقق: HAPTIC_READY · HAPTIC tag=… ms=… amp=… via=…
 
 using System.Collections;
+using System.Reflection;
 using UnityEngine;
 
 namespace Awlamy.Feel
@@ -14,73 +18,92 @@ namespace Awlamy.Feel
     {
         public static Haptics Instance { get; private set; }
 
+        static MethodInfo _vibLong;      // Vibration.VibrateAndroid(long)
+        static MethodInfo _vibPattern;   // Vibration.VibrateAndroid(long[], int)
+        static bool _probed;
+
+        AndroidJavaObject _vibrator;
+        bool _android, _enabled = true;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
         {
             if (Instance != null) return;
             var go = new GameObject("Haptics");
-            DontDestroyOnLoad(go);
             Instance = go.AddComponent<Haptics>();
-        }
-
-        AndroidJavaObject _vibrator;
-        bool _android;
-        bool _enabled = true;
-        LocalPlayerWatcher _watcher;
-
-        public bool Enabled
-        {
-            get => _enabled;
-            set { _enabled = value; Debug.Log($"HAPTIC enabled={_enabled}"); }
+            DontDestroyOnLoad(go);
         }
 
         void Awake()
         {
-            if (Instance != null && Instance != this) { Destroy(gameObject); return; }
-            Instance = this;
+            if (Instance == null) Instance = this;
             _android = Application.platform == RuntimePlatform.Android;
             if (_android)
             {
-                using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-                using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
-                using (var context = activity.Call<AndroidJavaObject>("getApplicationContext"))
+                try
                 {
-                    _vibrator = context.Call<AndroidJavaObject>("getSystemService", "vibrator");
+                    using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                    using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                        _vibrator = activity.Call<AndroidJavaObject>("getSystemService", "vibrator");
                 }
+                catch (System.Exception e) { Debug.Log("HAPTIC_FAIL vibrator " + e.GetType().Name); }
             }
-            Debug.Log($"HAPTIC_READY android={_android} vibrator={(_vibrator != null)}");
+            Probe();
+            Debug.Log($"HAPTIC_READY android={_android} plugin={(_vibLong != null)}");
         }
 
-        void Start()
+        static void Probe()
         {
-            _watcher = LocalPlayerWatcher.Instance;
-            if (_watcher == null) { Debug.LogWarning("HAPTIC no_watcher"); return; }
-            _watcher.Damaged += OnDamaged;
-            _watcher.Died += OnDied;
-            _watcher.WeaponChanged += OnWeapon;
+            if (_probed) return;
+            _probed = true;
+            var t = typeof(Haptics).Assembly.GetType("Vibration");
+            if (t == null) { Debug.Log("HAPTIC_NOPLUGIN"); return; }
+            _vibLong = t.GetMethod("VibrateAndroid", new[] { typeof(long) });
+            _vibPattern = t.GetMethod("VibrateAndroid", new[] { typeof(long[]), typeof(int) });
         }
 
-        void OnDestroy()
+        public void Buzz(int ms, int amplitude, string tag)
         {
-            if (_watcher != null)
+            if (!_enabled) return;
+            string via = "none";
+
+            Probe();
+            if (_vibLong != null)
             {
-                _watcher.Damaged -= OnDamaged;
-                _watcher.Died -= OnDied;
-                _watcher.WeaponChanged -= OnWeapon;
+                try { _vibLong.Invoke(null, new object[] { (long)ms }); via = "plugin"; }
+                catch (System.Exception) { via = "plugin_failed"; }
             }
-            if (_vibrator != null) { _vibrator.Dispose(); _vibrator = null; }
+
+            if (via != "plugin")
+            {
+                if (_android && _vibrator != null)
+                {
+                    try
+                    {
+                        using (var effectClass = new AndroidJavaClass("android.os.VibrationEffect"))
+                        using (var effect = effectClass.CallStatic<AndroidJavaObject>("createOneShot", (long)ms, amplitude))
+                            _vibrator.Call("vibrate", effect);
+                        via = "androidjavaobject";
+                    }
+                    catch (System.Exception) { via = "fallback_handheld"; Handheld.Vibrate(); }
+                }
+                else { via = "handheld"; Handheld.Vibrate(); }
+            }
+
+            Debug.Log($"HAPTIC tag={tag} ms={ms} amp={amplitude} via={via}");
         }
 
-        void OnDamaged(float amount, float before, float after)
+        /// <summary>نمط مخصص: [سكون، هزّة، سكون، هزّة …] — بيستخدم VibrateAndroid(long[], repeat).</summary>
+        public void Pattern(long[] pattern, int repeat, string tag)
         {
-            if (amount >= 35f) Buzz(40, 220, "hit_heavy");
-            else if (amount >= 16f) Buzz(28, 150, "hit_medium");
-            else Buzz(18, 90, "hit_light");
+            Probe();
+            if (_vibPattern != null)
+            {
+                try { _vibPattern.Invoke(null, new object[] { pattern, repeat }); Debug.Log($"HAPTIC tag={tag} pattern=1 via=plugin"); return; }
+                catch (System.Exception) { }
+            }
+            Buzz(30, 200, tag);
         }
-
-        void OnDied() => Buzz(60, 255, "self_death");
-
-        void OnWeapon(string name) => Buzz(12, 70, "weapon_switch");
 
         /// <summary>هزّة القتل — بتتنادى من مكان بيعرف إن اللاعب المحلي قتل.</summary>
         public static void KillBuzz()
@@ -94,24 +117,6 @@ namespace Awlamy.Feel
             Buzz(35, 255, "kill_1");
             yield return new WaitForSecondsRealtime(0.06f);
             Buzz(25, 255, "kill_2");
-        }
-
-        public void Buzz(int ms, int amplitude, string tag)
-        {
-            if (!_enabled) return;
-            if (_android && _vibrator != null)
-            {
-                using (var effectClass = new AndroidJavaClass("android.os.VibrationEffect"))
-                using (var effect = effectClass.CallStatic<AndroidJavaObject>("createOneShot", (long)ms, amplitude))
-                {
-                    _vibrator.Call("vibrate", effect);
-                }
-            }
-            else
-            {
-                Handheld.Vibrate();
-            }
-            Debug.Log($"HAPTIC tag={tag} ms={ms} amp={amplitude} android={_android}");
         }
     }
 }

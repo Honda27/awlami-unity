@@ -137,7 +137,6 @@ GameObject:
   - component: {fileID: 2600775251566236409}
   - component: {fileID: 4170352705943795463}
   - component: {fileID: 6028548333827217426}
-  - component: {fileID: 7232710164091210321}
   m_Layer: 5
   m_Name: FPSHud
   m_TagString: Untagged
@@ -261,19 +260,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!114 &7232710164091210321
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 557762076596473636}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c1c1470ea49955d4eacc64e763dce880, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _fpsText: {fileID: 0}
 --- !u!1 &971511695105341353
 GameObject:
   m_ObjectHideFlags: 0

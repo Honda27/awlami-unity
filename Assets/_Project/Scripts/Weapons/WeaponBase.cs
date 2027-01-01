@@ -16,8 +16,17 @@ public abstract class WeaponBase : MonoBehaviour
     // ١-١: مسار الطلقة السيرفر-سلطة. لو فيه NetworkWeaponFire على نفس الكائن، الطلقة بتروح للسيرفر
     // وهو اللي بيحسب الضرر — العميل مابيكتبش صحة حد.
     protected NetworkWeaponFire _netFire;
+    // الإحساس: ارتداد + صوت إطلاق (بيتنادوا من نفس المكان اللي الطلقة بتخرج منه)
+    protected void FeelShot()
+    {
+        if (Awlamy.Feel.WeaponRecoil.Instance != null) Awlamy.Feel.WeaponRecoil.Instance.Kick();
+        if (Awlamy.Feel.CombatAudio.Instance != null) Awlamy.Feel.CombatAudio.Instance.Shot();
+        if (Awlamy.Feel.CameraImpulse.Instance != null) Awlamy.Feel.CameraImpulse.Instance.Shot();
+    }
+
     protected bool TryNetworkFire(Vector3 origin, Vector3 direction)
     {
+        FeelShot();
         if (_netFire == null) _netFire = GetComponent<NetworkWeaponFire>();
         if (_netFire == null) _netFire = GetComponentInParent<NetworkWeaponFire>();
         if (_netFire == null) return false;

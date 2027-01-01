@@ -29,6 +29,14 @@ namespace Awlamy.BattleRoyale.Weather
         [SerializeField] float _dustArea = 22f;
         [SerializeField] float _dustRate = 60f;
 
+        [Header("تكستشرات وماتيريال")]
+        [Tooltip("تكستشرات المطر — أول واحدة بتستخدم، والباقي بدائل")]
+        [SerializeField] Texture2D[] _rainTextures;
+        [Tooltip("تكستشرات الغبار — أول واحدة بتستخدم، والباقي بدائل")]
+        [SerializeField] Texture2D[] _dustTextures;
+        [SerializeField] Material _rainMaterial;
+        [SerializeField] Material _dustMaterial;
+
         ParticleSystem _rain;
         ParticleSystem _dust;
         Texture2D _streak;
@@ -36,8 +44,12 @@ namespace Awlamy.BattleRoyale.Weather
 
         void Awake()
         {
-            _streak = MakeStreakTexture();
-            _dot = MakeDotTexture();
+            _streak = Pick(_rainTextures);
+            if (_streak == null) { _streak = MakeStreakTexture(); Debug.Log("WXFX_TEX rain=procedural"); }
+            else Debug.Log("WXFX_TEX rain=" + _streak.name);
+            _dot = Pick(_dustTextures);
+            if (_dot == null) { _dot = MakeDotTexture(); Debug.Log("WXFX_TEX dust=procedural"); }
+            else Debug.Log("WXFX_TEX dust=" + _dot.name);
             _rain = BuildRain();
             _dust = BuildDust();
             if (_weather == null) _weather = FindObjectOfType<WeatherSystem>();
@@ -108,7 +120,8 @@ namespace Awlamy.BattleRoyale.Weather
             renderer.renderMode = ParticleSystemRenderMode.Stretch;
             renderer.velocityScale = 0.06f;
             renderer.lengthScale = 6f;
-            renderer.material = MakeMaterial(_streak, "RainMat");
+            renderer.material = _rainMaterial != null ? _rainMaterial : MakeMaterial(_streak, "RainMat");
+            if (_rainMaterial != null && _streak != null) _rainMaterial.mainTexture = _streak;
 
             var col = ps.collision;
             col.enabled = false;
@@ -149,10 +162,18 @@ namespace Awlamy.BattleRoyale.Weather
 
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
-            renderer.material = MakeMaterial(_dot, "DustMat");
+            renderer.material = _dustMaterial != null ? _dustMaterial : MakeMaterial(_dot, "DustMat");
+            if (_dustMaterial != null && _dot != null) _dustMaterial.mainTexture = _dot;
 
             ps.Play();
             return ps;
+        }
+
+        static Texture2D Pick(Texture2D[] arr)
+        {
+            if (arr == null) return null;
+            foreach (var t in arr) if (t != null) return t;
+            return null;
         }
 
         static Material MakeMaterial(Texture2D tex, string name)

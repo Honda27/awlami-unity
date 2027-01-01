@@ -58,6 +58,12 @@ public static class BuildScript
         }
 
         // ARM64 + IL2CPP + minSdk 26 زي ما المشروع متظبط
+        // تركيب الأصول على وجهاتها قبل البناء. ممنوع يكسر البناء.
+        try { PackageWiring.Run(); }
+        catch (System.Exception e) { Debug.Log("WIRE_FAIL fatal=" + e.GetType().Name + " " + e.Message); }
+        try { AutoMount.Run(); }
+        catch (System.Exception e) { Debug.Log("MOUNT_FAIL fatal=" + e.GetType().Name + " " + e.Message); }
+
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;

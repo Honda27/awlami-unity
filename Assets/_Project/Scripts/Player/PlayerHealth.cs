@@ -26,6 +26,7 @@ public class PlayerHealth : NetworkBehaviour, IDamageable
     [SerializeField] private float _bleedOutSeconds = 60f;
 
     private DownedState _downed;
+    private ArmorSystem _armor;
 
     public int MaxHealth => _maxHealth;
     public int Health => _health;
@@ -44,6 +45,7 @@ public class PlayerHealth : NetworkBehaviour, IDamageable
     private void Awake()
     {
         _health = _maxHealth;
+        _armor = GetComponent<ArmorSystem>();
         if (_useDownedState)
         {
             _downed = new DownedState(_maxHealth);
@@ -75,7 +77,10 @@ public class PlayerHealth : NetworkBehaviour, IDamageable
         if (!_alive || !info.IsValid) return;
 
         int before = _health;
-        _health = Mathf.Max(0, _health - Mathf.RoundToInt(info.Amount));
+        int incoming = Mathf.RoundToInt(info.Amount);
+        // الدرع والخوذة بيخصموا قبل الصحة (character.gd ٥٢٦–٥٧٥)
+        if (_armor != null) incoming = _armor.ServerAbsorb(incoming, info.Headshot);
+        _health = Mathf.Max(0, _health - incoming);
         OnDamaged?.Invoke(info);
         bool zoneHit = string.IsNullOrEmpty(info.AttackerId) || info.AttackerId == "zone";
         OnAnyDamage?.Invoke(netId.ToString(), info.AttackerId, info.Amount, zoneHit);

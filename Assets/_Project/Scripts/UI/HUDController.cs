@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -46,6 +47,22 @@ public class HUDController : MonoBehaviour
     [Header("Gameplay HUD")]
     [SerializeField] private GameObject _gameplayHUD;
     [SerializeField] private GameObject _joystickCanvas;
+
+    [Header("أيقونات")]
+    [Tooltip("سبريتات الأيقونات — بتتحط على الصور لو موجودة")]
+    [SerializeField] private Sprite _jumpIcon;
+    [SerializeField] private Sprite _weaponIcon;
+    [SerializeField] private Sprite _playersIcon;
+    [SerializeField] private Sprite _mapIcon;
+    [SerializeField] private Image _jumpIconImage;
+    [SerializeField] private Image _weaponIconImage;
+    [SerializeField] private Image _playersIconImage;
+    [SerializeField] private Image _mapIconImage;
+
+    [Header("الدرع")]
+    [SerializeField] private Slider _armorBar;
+    [SerializeField] private TextMeshProUGUI _armorText;
+    private ArmorSystem _armor;
     private bool _isDead = false;
     private bool _hasWon = false;
 
@@ -58,6 +75,44 @@ public class HUDController : MonoBehaviour
         // wire buttons
         _deathReturnButton?.onClick.AddListener(ReturnToLobby);
         _victoryReturnButton?.onClick.AddListener(ReturnToLobby);
+
+        ApplyIcons();
+        BindArmor();
+    }
+
+    // الدرع: بيتربط بلاعب اللعبة المحلي
+    void BindArmor()
+    {
+        var ph = FindObjectOfType<PlayerHealth>();
+        if (ph == null) { Debug.Log("HUD_ARMOR nobind"); return; }
+        _armor = ph.GetComponent<ArmorSystem>();
+        if (_armor == null) { Debug.Log("HUD_ARMOR nosystem"); return; }
+        _armor.OnArmorUpdated += OnArmor;
+        OnArmor(_armor.Armor, _armor.MaxArmor);
+        Debug.Log("HUD_ARMOR bound");
+    }
+
+    void OnArmor(int cur, int max)
+    {
+        if (_armorBar != null)
+        {
+            _armorBar.maxValue = Mathf.Max(1, max);
+            // الشريط بيتحرك بـDOTween بدل ما ينط
+            _armorBar.DOKill();
+            _armorBar.DOValue(cur, 0.22f).SetEase(Ease.OutQuad);
+        }
+        if (_armorText != null) _armorText.text = cur + "/" + max;
+    }
+
+    // الأيقونات: بتتحط على الصور لو الحقل والسبريت الاتنين موجودين
+    void ApplyIcons()
+    {
+        int n = 0;
+        if (_jumpIconImage != null && _jumpIcon != null) { _jumpIconImage.sprite = _jumpIcon; n++; }
+        if (_weaponIconImage != null && _weaponIcon != null) { _weaponIconImage.sprite = _weaponIcon; n++; }
+        if (_playersIconImage != null && _playersIcon != null) { _playersIconImage.sprite = _playersIcon; n++; }
+        if (_mapIconImage != null && _mapIcon != null) { _mapIconImage.sprite = _mapIcon; n++; }
+        Debug.Log("HUD_ICONS applied=" + n);
     }
 
     void OnEnable()

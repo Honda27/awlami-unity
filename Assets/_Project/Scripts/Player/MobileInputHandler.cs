@@ -4,9 +4,16 @@ public class MobileInputHandler : MonoBehaviour, IInputHandler
 {
     [SerializeField] private VirtualJoystick _moveJoystick;
 
-    public Vector2 MoveInput => _moveJoystick != null
-                                 ? _moveJoystick.InputDirection
-                                 : Vector2.zero;
+    // الأولوية للعصا الرسمية (OnScreenStick)، ولو مش موجودة بترجع للقديمة
+    public Vector2 MoveInput
+    {
+        get
+        {
+            var official = OfficialStick.Instance;
+            if (official != null && official.Ready) return official.InputDirection;
+            return _moveJoystick != null ? _moveJoystick.InputDirection : Vector2.zero;
+        }
+    }
     public Vector2 LookInput => Vector2.zero;
     public bool AimHeld { get; private set; }
 
