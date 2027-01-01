@@ -134,6 +134,9 @@ public static class BuildScript
         try { InputSetup.Run(); } catch (System.Exception e) { Debug.Log("INPUT_FAIL build :: " + e.GetType().Name); }
         try { PackageAudit.Run(); } catch (System.Exception e) { Debug.Log("PKG_SKIP audit :: " + e.GetType().Name); }
         try { ItemDefinitions.Run(); } catch (System.Exception e) { Debug.Log("ITEMS_FAIL build :: " + e.GetType().Name); }
+
+        // إعداد GameShield: لازم الأصل يكون موجود قبل البناء، وإلا الحماية بتشتغل بلا وحدات.
+        try { GameShieldSetup.Run(); } catch (System.Exception e) { Debug.Log("SHIELD_CFG_FAIL build :: " + e.GetType().Name + " " + e.Message); }
         try { NakamaSelfTest.Run(); } catch (System.Exception e) { Debug.Log("GATE_NAKAMA_CI ok=0 reason=threw_" + e.GetType().Name); }
 
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
