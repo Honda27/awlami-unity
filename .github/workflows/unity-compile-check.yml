@@ -39,10 +39,15 @@ jobs:
         run: |
           set -uo pipefail
           echo "GATE cache_hit=${{ steps.cache.outputs.cache-hit }}"
+          # الرن الأول طلع «No valid Unity Editor license found» لأن الصورة مفيهاش الـULF،
+          # فبنكتبه في المسار اللي يونتي بيدوّر فيه قبل ما نشغّل، وبنطبع حجمه كدليل.
           docker run --rm -v "$PWD":/github/workspace -w /github/workspace \
             -e UNITY_LICENSE -e UNITY_EMAIL -e UNITY_PASSWORD \
             unityci/editor:ubuntu-2022.3.62f3-android-4.0.0 \
-            bash -lc 'if command -v unity-editor >/dev/null 2>&1; then B=unity-editor; else B=/opt/unity/Editor/unity; fi; \
+            bash -lc 'export HOME=/root; mkdir -p /root/.local/share/unity3d/Unity /root/.cache/unity3d; \
+                      printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf; \
+                      echo "GATE ulf_bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"; \
+                      if command -v unity-editor >/dev/null 2>&1; then B=unity-editor; else B=/opt/unity/Editor/unity; fi; \
                       echo "GATE unity_bin=$B"; \
                       "$B" -batchmode -nographics -quit -projectPath . -logFile /github/workspace/unity-compile.log; \
                       echo "GATE unity_exit=$?"' || echo "GATE docker_exit=$?"
@@ -54,6 +59,16 @@ jobs:
           echo "GATE log_lines=$(wc -l < unity-compile.log)"
           echo "GATE cs_errors=$(grep -c 'error CS' unity-compile.log || true)"
           grep -n 'error CS' unity-compile.log | head -20 || true
+          # رخصة ناقصة أو تشغيل ناقص = مفيش قياس، مش «نظيف»
+          if grep -q 'No valid Unity Editor license' unity-compile.log; then
+            echo "GATE compile=NO_LICENSE"
+            exit 1
+          fi
+          if ! grep -q 'Exiting batchmode' unity-compile.log; then
+            echo "GATE compile=INCOMPLETE_RUN"
+            tail -20 unity-compile.log || true
+            exit 1
+          fi
           if grep -q 'error CS' unity-compile.log; then
             echo "GATE compile=FAILED"
             exit 1
