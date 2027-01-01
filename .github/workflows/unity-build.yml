@@ -66,6 +66,8 @@ jobs:
           set -uo pipefail
           python3 gate/u_wiring.py --root Assets --config gate/wiring_required.json --fail-on-dead
 
+      - name: ensure build dir
+        run: mkdir -p build
       - uses: game-ci/unity-builder@v4
         timeout-minutes: 75
         env:
@@ -79,7 +81,7 @@ jobs:
           buildsPath: build
           # يونتي بيشتغل في كونتينر، فلوجه مش بيوصل للمضيف. الملف ده جوه
           # الـworkspace عشان خطوة الفشل تقراه وتطلّع سطر error CS بالحرف.
-          customParameters: -logFile /github/workspace/unity-editor.log
+          customParameters: -logFile /github/workspace/build/unity-editor.log
       # «Scripts have compiler errors» من غير أي سطر error CS في اللوج العام.
       # الخطوة دي بتطلّع أخطاء الترجمة الحقيقية من لوج المحرر وBee قبل ما الشغل يضيع.
       - name: unity compile errors (on failure)
@@ -92,7 +94,7 @@ jobs:
           find "$GITHUB_WORKSPACE" -maxdepth 3 -name '*.log' 2>/dev/null | head -20 || true
           echo "::endgroup::"
 
-          for L in "$GITHUB_WORKSPACE/unity-editor.log" "$GITHUB_WORKSPACE/build/unity-editor.log" ./unity-editor.log; do
+          for L in "$GITHUB_WORKSPACE/build/unity-editor.log" "$GITHUB_WORKSPACE/unity-editor.log" ./build/unity-editor.log ./unity-editor.log; do
             if [ -f "$L" ]; then
               echo "GATE editor_log_found=$L bytes=$(stat -c %s "$L")"
               echo "::group::أخطاء الترجمة"
@@ -210,7 +212,7 @@ jobs:
           targetPlatform: Android
           unityVersion: 2022.3.62f3
           buildMethod: BuildScript.BuildAndroid
-          customParameters: -logFile /github/workspace/unity-editor.log
+          customParameters: -logFile /github/workspace/build/unity-editor.log
           androidExportType: androidPackage
           # رمز التنقيح بيتشال: أرتفاكت أصغر وقرص أرحم (مفيش كود لعبة اتغير)
           androidSymbolType: none
