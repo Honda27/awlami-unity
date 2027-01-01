@@ -84,20 +84,48 @@ jobs:
           fi
       - name: ensure build dir
         run: mkdir -p build
-      - uses: game-ci/unity-builder@v4
+      # بدل action game-ci: نفس الصورة، بس اللوج ملكنا على المضيف.
+      # الـaction بيحوّل مخرج يونتي لستريم مبسّط، والـ-logFile بتاعنا بيتجاهله.
+      - name: unity build (docker مباشر + لوج كامل)
         timeout-minutes: 75
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          set -uo pipefail
+          mkdir -p build
+          echo "GATE license_names UNITY_LICENSE=${UNITY_LICENSE:+present} UNITY_EMAIL=${UNITY_EMAIL:+present} UNITY_PASSWORD=${UNITY_PASSWORD:+present} UNITY_SERIAL=${UNITY_SERIAL:+present}"
+          if [ -n "${UNITY_LICENSE:-}" ]; then echo "GATE license_bytes=${#UNITY_LICENSE}"; fi
+          if [ -n "${UNITY_SERIAL:-}" ]; then echo "GATE serial_bytes=${#UNITY_SERIAL}"; fi
+          docker run --rm --workdir /github/workspace \
+            -e UNITY_LICENSE -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_SERIAL \
+            -e HOME=/root \
+            -v "$GITHUB_WORKSPACE:/github/workspace" \
+            unityci/editor:ubuntu-2022.3.62f3-android-3 \
+            /bin/bash -c '
+              set -uo pipefail
+              mkdir -p /root/.local/share/unity3d/Unity
+              if [ -n "${UNITY_LICENSE:-}" ]; then printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf; echo "GATE ulf_written bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"; fi
+              xvfb-run --auto-servernum --server-args="-screen 0 640x480x24"                 /opt/unity/Editor/Unity -batchmode -nographics -quit                 -projectPath /github/workspace -buildTarget Android                 -executeMethod BuildScript.CompileOnly                 -logFile /dev/stdout
+              echo "GATE unity_exit=$?"
+            ' 2>&1 | tee build/unity-builder.log
+          RC=${PIPESTATUS[0]}
+          echo "GATE docker_rc=$RC"
+          echo "GATE log_bytes=$(stat -c %s build/unity-builder.log 2>/dev/null || echo 0)"
+          echo "::group::خطوط الخطأ من اللوج"
+          grep -a -nE 'error CS[0-9]+|Shader error|error:|Exception|Licensing|Failure|Aborting|\.cs\([0-9]+,[0-9]+\): error' build/unity-builder.log | head -80 || true
+          echo "::endgroup::"
+          if [ "$RC" -ne 0 ]; then exit 1; fi
+      - name: ارفع لوج البناء
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          targetPlatform: Android
-          unityVersion: 2022.3.62f3
-          buildMethod: BuildScript.CompileOnly
-          buildsPath: build
-          # يونتي بيشتغل في كونتينر، فلوجه مش بيوصل للمضيف. الملف ده جوه
-          # الـworkspace عشان خطوة الفشل تقراه وتطلّع سطر error CS بالحرف.
-          customParameters: -logFile /github/workspace/build/unity-editor.log
+          name: unity-builder-log
+          path: build/unity-builder.log
+          if-no-files-found: warn
+          retention-days: 7
       # لوج يونتي بيتكتب جوه الكونتينر وبيروح معاه. الخطوة دي بتجمع اللي بيفضل
       # على المضيف (build + Library/Bee) وترفعه artifact، وبتطبع سطور الخطأ منه.
       - name: اجمع لوجات يونتي
