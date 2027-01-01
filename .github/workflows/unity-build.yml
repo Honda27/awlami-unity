@@ -10,6 +10,13 @@ on:
         description: 'رقم النسخة (سيبه فاضي = 300 + رقم الرن)'
         type: string
         default: ''
+      exportType:
+        description: 'androidPackage = APK (المجرّب) · androidAppBundle = AAB للنشر على Play (مش مجرّب، والنشر موقوف)'
+        type: choice
+        options:
+          - androidPackage
+          - androidAppBundle
+        default: androidPackage
 # بناءين ما يتزاحموش — ومفيش إلغاء تلقائي لأي بناء شغال
 concurrency:
   group: unity-build
@@ -56,9 +63,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/_github_home/.cache/unity3d/bee
-          key: bee-Android-v2-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          key: bee-Android-v3-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
-            bee-Android-v2-${{ runner.os }}-
+            bee-Android-v3-${{ runner.os }}-
       # بوابة التوصيل: رمز ملوش مستدعي خارج ملفه = ميزة مش موجودة.
       # REPORT افتراضيًا في الأداة، وهنا بنشددها لـ--fail-on-dead بعد ما الـ١٣ اتوصلوا.
       - name: wiring gate
@@ -211,6 +218,12 @@ jobs:
     runs-on: ubuntu-latest
     # سقف على الجوب كله. الخطوة لوحدها ١٨٠، فالجوب لازم يبقى أوسع منها.
     timeout-minutes: 200
+    # نسختين من نفس الكوميت: arm64 للجهاز الحقيقي (المنشور)، وx86_64 لرنر الاختبار.
+    # رنر جيتهاب x86_64 ومفيش صورة محاكي arm64 بتشتغل عليه، فالمحاكي لازم x86_64.
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
     permissions:
       contents: read
     steps:
@@ -269,17 +282,50 @@ jobs:
           path: Library
           # مفتاح بالمحتوى + restore-keys: لو المحتوى اتغير بيرجّع أحدث Library بالمطابقة الجزئية
           # وبعدين يحفظ نسخة جديدة. المفتاح الثابت كان بيجمّد الكاش للأبد.
-          key: Library-Android-v2-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          key: Library-Android-v3-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
-            Library-Android-v2-${{ runner.os }}-
+            Library-Android-v3-${{ runner.os }}-
       # كاش bee: الكاش التدريجي بتاع البيلد (libIL2CPP وغيره) — برّه مجلد المشروع
       - name: Cache bee
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/_github_home/.cache/unity3d/bee
-          key: bee-Android-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          key: bee-Android-v3-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
-            bee-Android-${{ runner.os }}-
+            bee-Android-v3-${{ runner.os }}-
+      # فحص مبكر: المفتاح ناقص = فشل في أول دقيقة، مش بعد ٣٤ دقيقة.
+      - name: فحص المفتاح قبل البناء
+        if: inputs.cleanup_only != true
+        env:
+          KS_B64: ${{ secrets.AWLAMI_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
+          KS_ALIAS_PASS: ${{ secrets.ZONE_KEYSTORE_PASS }}
+        run: |
+          set -uo pipefail
+          MISSING=""
+          [ -n "$KS_B64" ]        || MISSING="$MISSING AWLAMI_KEYSTORE_B64"
+          [ -n "$KS_PASS" ]       || MISSING="$MISSING AWLAMI_KEYSTORE_PASSWORD"
+          [ -n "$KS_ALIAS" ]      || MISSING="$MISSING ZONE_KEYSTORE_ALIAS"
+          [ -n "$KS_ALIAS_PASS" ] || MISSING="$MISSING ZONE_KEYSTORE_PASS"
+          if [ -n "$MISSING" ]; then
+            echo "GATE keystore_secrets=missing$MISSING"
+            echo "::error::secrets ناقصة:$MISSING"
+            exit 1
+          fi
+          KS=awlami.keystore
+          if [ ! -f "$KS" ]; then echo "::error::ملف المفتاح $KS مش موجود — الخطوة اللي قبله فشلت"; exit 1; fi
+          SZ=$(stat -c %s "$KS")
+          echo "GATE keystore_file=$KS bytes=$SZ"
+          if [ "$SZ" -lt 100 ]; then echo "::error::ملف المفتاح $SZ بايت بس — مش keystore صالح"; exit 1; fi
+          if ! keytool -list -keystore "$KS" -storepass "$KS_PASS" > /dev/null 2>&1; then
+            echo "::error::keytool رفض المفتاح — كلمة السر أو الملف غلط"
+            exit 1
+          fi
+          ALIASES=$(keytool -list -keystore "$KS" -storepass "$KS_PASS" 2>/dev/null | grep -c "PrivateKeyEntry" || true)
+          echo "GATE keystore_secrets=ok private_keys=$ALIASES alias_expected=$KS_ALIAS"
+          if [ "${ALIASES:-0}" -lt 1 ]; then echo "::error::المفتاح مفيهوش PrivateKeyEntry"; exit 1; fi
+
       # ١-١: الرن 53095927497 قعد ٤٥ دقيقة في الخطوة دي وآخر خرج كان 06:13:58Z وبعدها
       # صمت ١٣ دقيقة = معلّق. سقف واضح بدل انتظار مفتوح.
       - uses: game-ci/unity-builder@v4
@@ -290,6 +336,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           AWLAMI_VERSION_CODE: ${{ inputs.androidVersionCode }}
+          AWLAMI_TARGET_ARCH: ${{ matrix.arch }}
           AWLAMI_KEYSTORE_PATH: /github/workspace/awlami.keystore
           AWLAMI_KEYSTORE_PASSWORD: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
           ZONE_KEYSTORE_ALIAS: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
@@ -299,10 +346,46 @@ jobs:
           unityVersion: 2022.3.62f3
           buildMethod: BuildScript.BuildAndroid
           customParameters: -logFile /github/workspace/build/unity-editor.log
-          androidExportType: androidPackage
+          androidExportType: ${{ inputs.exportType }}
           # رمز التنقيح بيتشال: أرتفاكت أصغر وقرص أرحم (مفيش كود لعبة اتغير)
           androidSymbolType: none
           buildsPath: build
+          # التوقيع: game-ci بيفكّ الـbase64 جوه الكونتينر وبيحط ANDROID_KEYSTORE_*،
+          # وBuildScript بيقراها. من غيرها المتغيرات بتتقص عند حد الكونتينر والتوقيع يبقى تصحيحي.
+          androidKeystoreName: awlami.keystore
+          androidKeystoreBase64: ${{ secrets.AWLAMI_KEYSTORE_B64 }}
+          androidKeystorePass: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
+          androidKeyaliasName: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
+          androidKeyaliasPass: ${{ secrets.ZONE_KEYSTORE_PASS }}
+      # لو البناء مات: الخطأ الحرفي من لوج يونتي نفسه، مش استنتاج.
+      - name: build errors
+        if: failure()
+        run: |
+          set -uo pipefail
+          LOG=build/unity-editor.log
+          SAFE=build/unity-editor.redacted.log
+          if [ -f "$LOG" ]; then
+            sudo -E python3 ci/redact-log.py "$LOG" "$SAFE"
+            sudo chown "$(id -u):$(id -g)" "$SAFE" 2>/dev/null || true
+            echo "::group::أخطاء البناء من اللوج (بعد إخفاء الأسرار)"
+            grep -a -nE 'error CS|error:|Exception|No space left|[Kk]eystore|What went wrong' "$SAFE" | head -80 || true
+            echo "::endgroup::"
+            tail -60 "$SAFE" || true
+          else
+            echo "GATE build_log=missing path=$LOG"
+          fi
+          df -h /
+
+      - name: ارفع لوج الفشل
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-fail-log-${{ matrix.arch }}
+          # اللوج بعد الإخفاء — الأسرار متشالة، والـartifacts مش بتخضع لإخفاء جيتهاب
+          path: build/unity-editor.redacted.log
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: gates
         if: inputs.cleanup_only != true
         run: |
@@ -326,7 +409,7 @@ jobs:
             BT=$(ls -d /opt/android/sdk/build-tools/* 2>/dev/null | tail -1)
             APK=$(find /b -name "*.apk" | head -1)
             echo "BT=$BT APK=$APK"
-            "$BT/apksigner" verify --print-certs "$APK" 2>&1 | head -6
+            "$BT/apksigner" verify --print-certs "$APK" 2>&1 | tee /b/apksigner.txt | head -6
             "$BT/apksigner" verify "$APK" >/dev/null 2>&1 && echo "GATE signature_ok=true" || echo "GATE signature_ok=false"
             # المانيفست من جوه الـAPK نفسه، مش من الريبو
             CT=$("$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" 2>/dev/null | grep -c -i usesCleartextTraffic)
@@ -337,8 +420,30 @@ jobs:
             "$BT/aapt2" dump badging "$APK" 2>/dev/null | grep -E "package:|sdkVersion|targetSdkVersion" | head -4
           ' 2>&1 | tail -14 || echo "GATE signature_ok=unverified"
           fi
+          # بوابة التوقيع الحقيقية: apksigner verify بيعدّي على مفتاح التصحيح برضه،
+          # فالمعيار هو بصمة شهادة التوقيع نفسها مقابل b6ae.
+          EXPECTED=b6ae5c98290230922dc2e36b5838436ab9db48d1156d42761430a78e1950ce09
+          GOT=$(grep -a "Signer #1 certificate SHA-256 digest" build/apksigner.txt 2>/dev/null \
+                | head -1 | sed -E 's/.*digest:[[:space:]]*//' | tr -d ':[:space:]' | tr 'A-F' 'a-f')
+          echo "GATE cert_sha256_expected=$EXPECTED"
+          echo "GATE cert_sha256_got=${GOT:-none}"
+          if [ "${GOT:-none}" != "$EXPECTED" ]; then
+            echo "GATE cert_fingerprint_match=0"
+            echo "::error::توقيع الـAPK مش b6ae — البناء مرفوض (expected $EXPECTED got ${GOT:-none})"
+            exit 1
+          fi
+          echo "GATE cert_fingerprint_match=1"
           echo "::endgroup::"
       # لو البناء مات تاني: دليل الـOOM من dmesg نفسه، مش استنتاج.
+      # المفتاح ممنوع يفضل على القرص ولا يدخل أي artifact — build/ بس اللي بيترفع
+      - name: امسح المفتاح
+        if: always()
+        run: |
+          set -uo pipefail
+          rm -f awlami.keystore awlami.keystore.* 2>/dev/null || sudo rm -f awlami.keystore 2>/dev/null || true
+          if [ -e awlami.keystore ]; then echo "GATE keystore_cleanup=FAIL"; exit 1; else echo "GATE keystore_cleanup=ok"; fi
+          echo "GATE keystore_in_build=$(find build -name '*.keystore' 2>/dev/null | wc -l)"
+
       - name: memory report
         if: always()
         run: |
@@ -350,7 +455,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: inputs.cleanup_only != true
         with:
-          name: build-Android
+          name: build-Android-${{ matrix.arch }}
           path: build
 
       # حكم واحد واضح في آخر اللوج
@@ -369,9 +474,12 @@ jobs:
           echo "=================================================="
 
   # بوابة الجهاز: نفس الكوميت على محاكي أندرويد. مفيش "شغال" من غير فريم من هنا.
-  # القيد: يونتي بيطلّع arm64-v8a بس، فالمحاكي arm64 (محاكاة كاملة، بطيء).
+  # رنر جيتهاب x86_64، فالمحاكي x86_64 وبياخد نسخة x86_64 من نفس الكوميت.
+  # نسخة arm64 هي اللي تتنشر على التليفون؛ الاتنين من نفس المصدر ونفس الكوميت.
   device:
     needs: build
+    # مفيش APK في cleanup_only ولا مع AAB — الجوب بيتخطى بدل ما يفشل على artifact فاضي
+    if: inputs.cleanup_only != true && inputs.exportType == 'androidPackage'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -384,7 +492,7 @@ jobs:
       - name: نزّل الـAPK من جوب البناء
         uses: actions/download-artifact@v4
         with:
-          name: build-Android
+          name: build-Android-x86_64
           path: apk
       - name: حدد الـAPK وطبع بصمته
         id: apk
@@ -406,7 +514,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
-          arch: arm64-v8a
+          arch: x86_64
           target: google_apis
           profile: pixel_5
           disable-animations: true
@@ -457,6 +565,13 @@ jobs:
             adb logcat -d > device/logcat.txt 2>&1 || true
             echo "GATE errors=$(grep -acE 'FATAL EXCEPTION|AndroidRuntime|Unity.*Exception|CRASH' device/logcat.txt || true)"
             grep -aE 'FATAL EXCEPTION|AndroidRuntime' device/logcat.txt | head -20 || true
+            # كراش من تطبيقنا بيفشّل الاختبار، مش سطر بيتطبع ويتعدى
+            FATAL_OURS=$(grep -a -A3 'FATAL EXCEPTION' device/logcat.txt | grep -c 'com\.awlamy\.zone' || true)
+            echo "GATE fatal_ours=${FATAL_OURS:-0}"
+            if [ "${FATAL_OURS:-0}" -gt 0 ]; then
+              echo "VERDICT BLOCKED app_crashed"
+              exit 1
+            fi
             echo "GATE unity_version=$(grep -m1 -a 'Version:' device/logcat.txt || echo none)"
 
       - name: الحكم

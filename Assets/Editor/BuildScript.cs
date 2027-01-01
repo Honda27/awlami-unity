@@ -107,20 +107,40 @@ public static class BuildScript
         Directory.CreateDirectory(outDir);
         string apk = Path.Combine(outDir, "awlamy-zone.apk");
 
-        // التوقيع بمفتاح b6ae من متغيرات بيئة — مفيش كلمة سر في الكود ولا في الريبو
+        // التوقيع بمفتاح b6ae من متغيرات بيئة — مفيش كلمة سر في الكود ولا في الريبو.
+        // مصدرين: AWLAMI_KEYSTORE_* (docker مباشر على المضيف) أو ANDROID_KEYSTORE_*
+        // اللي game-ci/unity-builder بيمررها جوه الكونتينر من إدخالات الـaction.
+        // السبب: متغيرات الـworkflow مش بتعدّي حد الكونتينر، فالمسار الأول لوحده كان
+        // بيرجع فاضي جوه game-ci والبناء بيتوقّع تصحيحي.
         string ks = Env("AWLAMI_KEYSTORE_PATH");
+        string ksPass = Env("AWLAMI_KEYSTORE_PASSWORD");
+        string aliasName = Env("ZONE_KEYSTORE_ALIAS");
+        string aliasPass = Env("ZONE_KEYSTORE_PASS");
+        string ksSource = "host_env";
+        if (string.IsNullOrEmpty(ks) && !string.IsNullOrEmpty(Env("ANDROID_KEYSTORE_NAME")))
+        {
+            string gcName = Env("ANDROID_KEYSTORE_NAME");
+            ks = Path.IsPathRooted(gcName) ? gcName : Path.GetFullPath(gcName);
+            ksPass = Env("ANDROID_KEYSTORE_PASS");
+            aliasName = Env("ANDROID_KEYALIAS_NAME");
+            aliasPass = Env("ANDROID_KEYALIAS_PASS");
+            ksSource = "game_ci";
+        }
         if (!string.IsNullOrEmpty(ks) && File.Exists(ks))
         {
             PlayerSettings.Android.useCustomKeystore = true;
             PlayerSettings.Android.keystoreName = ks;
-            PlayerSettings.Android.keystorePass = Env("AWLAMI_KEYSTORE_PASSWORD");
-            PlayerSettings.Android.keyaliasName = Env("ZONE_KEYSTORE_ALIAS");
-            PlayerSettings.Android.keyaliasPass = Env("ZONE_KEYSTORE_PASS");
-            Debug.Log("GATE keystore=set path=" + ks);
+            PlayerSettings.Android.keystorePass = ksPass;
+            PlayerSettings.Android.keyaliasName = aliasName;
+            PlayerSettings.Android.keyaliasPass = aliasPass;
+            // المفتاح نفسه مش بيتطبع — المسار والاسم بس
+            Debug.Log("GATE keystore=set source=" + ksSource + " path=" + ks + " alias=" + aliasName);
         }
         else
         {
-            Debug.Log("GATE keystore=none (توقيع تصحيح)");
+            Debug.Log("GATE keystore=none (توقيع تصحيح) source=" + ksSource
+                      + " path=" + (ks ?? "") + " exists=" + (!string.IsNullOrEmpty(ks) && File.Exists(ks))
+                      + " android_name=" + (string.IsNullOrEmpty(Env("ANDROID_KEYSTORE_NAME")) ? "empty" : "present"));
         }
 
         // ARM64 + IL2CPP + minSdk 26 زي ما المشروع متظبط
@@ -141,7 +161,13 @@ public static class BuildScript
 #endif // AWLAMI_GAMESHIELD_PRESENT
         try { NakamaSelfTest.Run(); } catch (System.Exception e) { Debug.Log("GATE_NAKAMA_CI ok=0 reason=threw_" + e.GetType().Name); }
 
-        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        // المعمارية: arm64 للجهاز الحقيقي (الافتراضي والمنشور)، وx86_64 لرنر الاختبار
+        // على المحاكي — رنر جيتهاب x86_64 ومفيش صورة محاكي arm64 بتشتغل عليه.
+        string archEnv = Env("AWLAMI_TARGET_ARCH").Trim().ToLowerInvariant();
+        PlayerSettings.Android.targetArchitectures = archEnv == "x86_64"
+            ? AndroidArchitecture.X86_64
+            : AndroidArchitecture.ARM64;
+        Debug.Log("GATE arch=" + PlayerSettings.Android.targetArchitectures);
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
         PlayerSettings.bundleVersion = Env("AWLAMI_VERSION") is var v && !string.IsNullOrEmpty(v) ? v : PlayerSettings.bundleVersion;
