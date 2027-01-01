@@ -1,0 +1,121 @@
+# codemagic.yaml — بايبلاين أندرويد بديل لـGitHub Actions (Codemagic).
+# نفس خطوات .github/workflows/unity-build.yml: بوابة تصريف أولاً، وبعدين البناء، بنفس صورة يونتي.
+#
+# ⚠️ مش شغّال لحد ما الحساب يتظبط (خطوة عند مهند/الأب، مش هنا):
+#   1) حساب Codemagic مربوط بمستودع Honda27/awlami-unity.
+#   2) مجموعة متغيّرات اسمها `unity` في Codemagic فيها:
+#        UNITY_LICENSE   (محتوى Unity_lic.ulf)
+#        UNITY_EMAIL
+#        UNITY_PASSWORD
+#        AWLAMI_KEYSTORE_B64
+#        AWLAMI_KEYSTORE_PASSWORD
+#        ZONE_KEYSTORE_ALIAS
+#        ZONE_KEYSTORE_PASS
+#   لحد ما دي تتظبط، الملف مجرّد وصف للخطوات — مفيش أي سر مكتوب هنا.
+workflows:
+  android-awlamy:
+    name: Awlamy Zone — Android (compile ثم APK)
+    instance_type: linux_x2
+    max_build_duration: 120
+    environment:
+      groups:
+        - unity            # لازم تتعمل في Codemagic UI — مفيش أسرار في الريبو
+      vars:
+        UNITY_IMAGE: unityci/editor:ubuntu-2022.3.62f3-android-3
+        UNITY_VERSION: "2022.3.62f3"
+    triggering:
+      events: []           # تشغيل يدوي بس. مفيش تشغيل تلقائي على push.
+    scripts:
+      - name: LFS best-effort
+        script: |
+          set -uo pipefail
+          git lfs install --local
+          git lfs fetch origin "$CM_COMMIT" || echo "GATE lfs_fetch=failed_continue"
+          git lfs checkout || echo "GATE lfs_checkout=failed_continue"
+          echo "GATE lfs_objects=$(find .git/lfs/objects -type f 2>/dev/null | wc -l)"
+
+      - name: free disk
+        script: |
+          set -uo pipefail
+          echo "GATE disk_before_mb=$(df -Pm / | awk 'NR==2{print $4}')"
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/swift /usr/local/share/boost \
+            /usr/lib/google-cloud-sdk /opt/microsoft /usr/local/aws-cli /opt/az \
+            /usr/share/miniconda /usr/local/go /usr/lib/mono /opt/pipx 2>/dev/null || true
+          docker system prune -af --volumes 2>/dev/null || true
+          echo "GATE disk_after_mb=$(df -Pm / | awk 'NR==2{print $4}')"
+
+      # بوابة التصريف: نفس بوابة unity-build.yml. مفيش بناء قبل تصريف ناجح.
+      - name: unity compile (docker + لوج كامل)
+        script: |
+          set -uo pipefail
+          mkdir -p build
+          echo "GATE license_names UNITY_LICENSE=${UNITY_LICENSE:+present} UNITY_EMAIL=${UNITY_EMAIL:+present} UNITY_PASSWORD=${UNITY_PASSWORD:+present}"
+          docker run --rm --workdir /github/workspace \
+            -e UNITY_LICENSE -e UNITY_EMAIL -e UNITY_PASSWORD \
+            -e HOME=/root \
+            -v "$CM_BUILD_DIR:/github/workspace" \
+            "$UNITY_IMAGE" \
+            /bin/bash -c '
+              set -uo pipefail
+              mkdir -p /root/.local/share/unity3d/Unity
+              if [ -n "${UNITY_LICENSE:-}" ]; then
+                printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
+                echo "GATE ulf_written bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"
+              fi
+              xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+                /opt/unity/Editor/Unity -batchmode -nographics -quit \
+                -projectPath /github/workspace -buildTarget Android \
+                -executeMethod BuildScript.CompileOnly \
+                -logFile /dev/stdout
+              echo "GATE unity_exit=$?"
+            ' 2>&1 | tee build/unity-builder.log
+          echo "GATE log_bytes=$(stat -c %s build/unity-builder.log 2>/dev/null || echo 0)"
+          grep -a -nE 'error CS[0-9]+|\.cs\([0-9]+,[0-9]+\): error|Scripts have compiler' build/unity-builder.log | head -60 || true
+          if [ ! -f build/compile-ok.txt ]; then
+            echo "GATE compile_ok=0"; exit 1
+          fi
+          echo "GATE compile_ok=1"
+
+      - name: keystore
+        script: |
+          set -uo pipefail
+          printf "%s" "$AWLAMI_KEYSTORE_B64" | base64 -d > awlami.keystore
+          echo "GATE keystore_bytes=$(stat -c %s awlami.keystore)"
+
+      - name: unity build APK (docker + لوج كامل)
+        script: |
+          set -uo pipefail
+          mkdir -p build
+          docker run --rm --workdir /github/workspace \
+            -e UNITY_LICENSE -e UNITY_EMAIL -e UNITY_PASSWORD \
+            -e AWLAMI_KEYSTORE_PATH=/github/workspace/awlami.keystore \
+            -e AWLAMI_KEYSTORE_PASSWORD -e ZONE_KEYSTORE_ALIAS -e ZONE_KEYSTORE_PASS \
+            -e HOME=/root \
+            -v "$CM_BUILD_DIR:/github/workspace" \
+            "$UNITY_IMAGE" \
+            /bin/bash -c '
+              set -uo pipefail
+              mkdir -p /root/.local/share/unity3d/Unity
+              if [ -n "${UNITY_LICENSE:-}" ]; then
+                printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
+              fi
+              xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+                /opt/unity/Editor/Unity -batchmode -nographics -quit \
+                -projectPath /github/workspace -buildTarget Android \
+                -executeMethod BuildScript.BuildAndroid \
+                -logFile /dev/stdout
+              echo "GATE unity_exit=$?"
+            ' 2>&1 | tee build/unity-builder.log
+          APK=$(find build -name '*.apk' | head -1)
+          [ -n "$APK" ] || { echo "GATE apk=none"; exit 1; }
+          B=$(stat -c %s "$APK")
+          echo "GATE apk=$APK apk_bytes=$B"
+          echo "GATE apk_sha256=$(sha256sum "$APK" | cut -d' ' -f1)"
+          # نفس بوابة الحجم بتاعة unity-build.yml
+          if [ "$B" -lt 20000000 ] || [ "$B" -gt 1600000000 ]; then
+            echo "GATE apk_size_ok=0"; exit 1
+          fi
+          echo "GATE apk_size_ok=1"
+    artifacts:
+      - build/**/*.apk
+      - build/unity-builder.log

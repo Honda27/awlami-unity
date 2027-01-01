@@ -1,0 +1,45 @@
+# ci/firebase-testlab.workflow.yml — مرشّح للنسخ إلى .github/workflows/firebase-testlab.yml
+#
+# ليه هنا مش هناك: أي ملف جوه .github/workflows محتاج توكن بصلاحية `workflow`،
+# والتوكن اللي عندي دلوقتي عليه `repo` بس. النسخ لمكانه النهائي خطوة عند الأب.
+#
+# ⚠️ معطّل بالكامل: `if: ${{ false }}` على الجوب، وتشغيل يدوي بس.
+# محتاج أسرار (بتتحفظ في Settings → Secrets، مش في الريبو):
+#   GCP_SA_KEY          — مفتاح service account JSON
+#   GCP_PROJECT_ID      — مشروع Google Cloud
+#   GCP_RESULTS_BUCKET  — gs://... لنتايج الاختبار
+name: firebase-testlab
+on:
+  workflow_dispatch:
+jobs:
+  testlab:
+    if: ${{ false }}   # معطّل لحد ما الحساب يتظبط
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: نزّل الـAPK من آخر بناء
+        uses: actions/download-artifact@v4
+        with:
+          name: build-Android
+          path: apk
+      - name: gcloud CLI
+        uses: google-github-actions/setup-gcloud@v2
+      - name: شغّل على جهاز حقيقي
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          GCP_RESULTS_BUCKET: ${{ secrets.GCP_RESULTS_BUCKET }}
+        run: |
+          APK=$(find apk -name '*.apk' | head -1)
+          ci/firebase-testlab.sh "$APK"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: testlab-log
+          path: build/testlab.log
+          if-no-files-found: warn

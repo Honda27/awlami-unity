@@ -383,7 +383,7 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
    - المواضع الخمسة + السطرين اللي بيستعملوهم (`Price`/`Weight`) اتعطّلوا بـ`#if AWLAMI_RESHYL_STATS_PRESENT`. مفيش ملف اتمسح ومفيش سطر اتشال.
    - صفر مستخدم لـ`Item.Price`/`Item.Weight`/`Item.Stats` بره الملف (اتقاس بـgrep).
 
-### رن #54 · `53201107434` → التصحيح: `53201107431` · كوميت c0b5a57 · **فشل**
+### رن #54 · `53201107431` · كوميت c0b5a57 · **فشل**
 - جوب `compile` · ٨ دقايق ٣١ ثانية · **١٤ موقع فريد** (كان ١٢٦).
 - الشرط التلاتي: CS0234 `DevsDaddy` = **٠** · CS0103 `ZoneDamageMath` = **٠** · CS0234 `Reshyl.Stats` = **٠**.
 - ليه ظهرت أخطاء جديدة: `_Project/Scripts` (Assembly-CSharp) **كانت مش بتتترجم** وهي تبع GameShield — لما GameShield فشل، اتخطّت، فأخطاؤها كانت مستخبية ورا الـ١٢٦.
