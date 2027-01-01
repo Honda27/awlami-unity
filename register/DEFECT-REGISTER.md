@@ -547,3 +547,12 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
 - `Assets/Vendor/Loot/Editor/LRT.Smith.Loot.Editor.asmdef` → `references: ["LRT.Smith.Loot"]`، `includePlatforms: ["Editor"]` → `ILootTable`/`ILootSystem`/`LootSystemExtensions` كلهم من الباكدج، مفيش Assembly-CSharp في المدى.
 - `Assets/_Project/Scripts/Inventory/Editor/Awlamy.Inventory.Editor.asmdef` → `references: ["Reshyl.Inventory"]` → `ItemCollection` من الباكدج.
 - اتأكدت إن الملفين مش بيستعملوا أي نوع من كودنا (صفر `using Awlamy.*` فيهم).
+
+## 2027-01-02 — تكرار أنواع الباكدج جوّه شجرتنا (مسجّل، مش هيتنقل دلوقتي)
+كودنا شايل **نسخة متطابقة بالبايت** من أنواع الباكدج، في نفس النطاق:
+| ملف عندنا | نظيره في الباكدج | الحالة |
+|---|---|---|
+| `_Project/Scripts/Inventory/ItemCollection.cs` | `Vendor/inventory/Runtime/ItemCollection.cs` | `diff` فاضي · نفس `namespace Reshyl.Inventory` |
+| `_Project/Scripts/Loot/ILootTable.cs` | `Vendor/Loot/Runtime/ILootTable.cs` | `diff` فاضي · نفس `namespace LRT.Smith.Loot` |
+- مش بيتنقلوا دلوقتي. **الحل الدائم:** أرشيف زي `parachute` (نقل لـ`Vendor~`) **بعد** ما البناء يبقى أخضر، لأن نقلهم بيغيّر أي مجمّع بيشوف النوع.
+- لحد ساعتها، التصادم ممنوع يظهر في الكود الجديد: أي ملف Editor بيستعمل أنواع الباكدج لازم يكون في asmdef بيشوف مصدر واحد (زي ما اتعمل في `LRT.Smith.Loot.Editor` و`Awlamy.Inventory.Editor`).
