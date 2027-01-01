@@ -1,5 +1,7 @@
 // DamageNumbers.cs — أرقام الضرر الطايرة فوق اللي اتضرب (جزء من HUD جودت ٨٦–١٤٦).
-// بتسمع PlayerHealth.OnAnyDamage وبتطلع رقم في مكان الإصابة.
+// بيسمع PlayerHealth.OnAnyDamage، وبيحوّل مكان اللي اتضرب من العالم للشاشة.
+// تركيب ذاتي وقت التشغيل — مفيش حاجة في المشهد ومفيش مكوّن بيتنسى.
+// سطور التحقق: DAMAGENUM_READY · DAMAGENUM n=…
 
 using System.Collections.Generic;
 using DG.Tweening;
@@ -8,38 +10,75 @@ using UnityEngine.UI;
 
 public sealed class DamageNumbers : MonoBehaviour
 {
+    public static DamageNumbers Instance { get; private set; }
+
     [SerializeField] private float _lifeSeconds = 0.9f;
-    [SerializeField] private float _riseSpeed = 1.4f;
+    [SerializeField] private float _risePixels = 120f;
     [SerializeField] private int _maxAtOnce = 24;
 
-    private sealed class Item
-    {
-        public Text text;
-        public RectTransform rt;
-    }
+    private sealed class Item { public Text text; }
 
     private readonly List<Item> _items = new List<Item>();
+    private readonly Dictionary<string, PlayerHealth> _victims = new Dictionary<string, PlayerHealth>();
     private Canvas _canvas;
-    private Camera _cam;
+    private int _spawned;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Bootstrap()
+    {
+        if (Instance != null) return;
+        var go = new GameObject("DamageNumbers");
+        Instance = go.AddComponent<DamageNumbers>();
+        DontDestroyOnLoad(go);
+        Debug.Log("DAMAGENUM_READY");
+    }
 
     void Awake()
     {
-        _cam = Camera.main;
         var go = new GameObject("DamageNumbersCanvas", typeof(Canvas), typeof(CanvasScaler));
         go.transform.SetParent(transform, false);
         _canvas = go.GetComponent<Canvas>();
         _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        _canvas.sortingOrder = 90;
         var sc = go.GetComponent<CanvasScaler>();
         sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         sc.referenceResolution = new Vector2(1080f, 1920f);
     }
 
-    void OnEnable() => PlayerHealth.OnAnyDamage += Handle;
-    void OnDisable() => PlayerHealth.OnAnyDamage -= Handle;
+    void OnEnable() { PlayerHealth.OnAnyDamage += Handle; }
+    void OnDisable() { PlayerHealth.OnAnyDamage -= Handle; }
+
+    // مكان الإصابة: بنلاقي PlayerHealth بتاع اللي اتضرب بالـnetId
+    Vector2 VictimScreenPoint(string victimId)
+    {
+        PlayerHealth ph;
+        if (_victims.TryGetValue(victimId, out ph) && ph != null) return Project(ph.transform);
+
+        foreach (var p in FindObjectsOfType<PlayerHealth>())
+        {
+            if (p == null) continue;
+            string id = p.netId.ToString();
+            _victims[id] = p;
+            if (id == victimId) return Project(p.transform);
+        }
+        return new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+    }
+
+    static Vector2 Project(Transform t)
+    {
+        var fallback = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+        var cam = Camera.main;
+        if (cam == null || t == null) return fallback;
+        var v = cam.WorldToScreenPoint(t.position + Vector3.up * 1.6f);
+        if (v.z < 0f) return fallback;
+        return new Vector2(v.x, v.y);
+    }
 
     void Handle(string victimId, string attackerId, float amount, bool isZone)
     {
+        if (_canvas == null) return;
         if (_items.Count >= _maxAtOnce) return;
+
         var go = new GameObject("Dmg", typeof(Text));
         go.transform.SetParent(_canvas.transform, false);
         var t = go.GetComponent<Text>();
@@ -49,23 +88,26 @@ public sealed class DamageNumbers : MonoBehaviour
         t.alignment = TextAnchor.MiddleCenter;
         t.color = isZone ? new Color(0.75f, 0.55f, 1f) : new Color(1f, 0.35f, 0.3f);
         t.text = Mathf.RoundToInt(amount).ToString();
+        t.raycastTarget = false;
 
-        // الحركة بـDOTween: تطلع وتختفي
         var rt = t.rectTransform;
-        rt.anchoredPosition = Vector2.zero;
+        rt.position = VictimScreenPoint(victimId);
         rt.localScale = Vector3.one * 0.6f;
-        var col = t.color;
-        rt.DOAnchorPos(new Vector2(Random.Range(-40f, 40f), 120f), _lifeSeconds).SetEase(Ease.OutQuad);
+
+        rt.DOAnchorPos(rt.anchoredPosition + new Vector2(Random.Range(-40f, 40f), _risePixels), _lifeSeconds)
+          .SetEase(Ease.OutQuad);
         rt.DOScale(1.15f, _lifeSeconds * 0.35f).SetEase(Ease.OutBack);
         t.DOFade(0f, _lifeSeconds * 0.55f).SetDelay(_lifeSeconds * 0.45f).SetEase(Ease.InQuad)
-            .OnComplete(() => { if (t != null) Destroy(t.gameObject); });
+         .OnComplete(() => { if (t != null) Destroy(t.gameObject); });
 
-        _items.Add(new Item { text = t, rt = rt });
+        _items.Add(new Item { text = t });
+        _spawned++;
+        if (_spawned <= 3 || _spawned % 25 == 0)
+            Debug.Log($"DAMAGENUM n={_spawned} amount={amount:F0} zone={isZone} victim={victimId}");
     }
 
     void Update()
     {
-        // التنظيف بقى على DOTween (OnComplete) — بس بنشيل الميت من القايمة
         for (int i = _items.Count - 1; i >= 0; i--)
             if (_items[i].text == null) _items.RemoveAt(i);
     }

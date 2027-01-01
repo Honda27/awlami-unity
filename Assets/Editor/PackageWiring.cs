@@ -18,19 +18,33 @@ public static class PackageWiring
 
     public static void Run()
     {
+        _ok = _skip = _fail = 0;
         Step("localization", WireLocalization);
         Step("purchasing", WirePurchasing);
         Step("addressables", WireAddressables);
-        Debug.Log("WIRE_SUMMARY done");
+        Step("admob", WireAdMob);
+        Step("firebase", WireFirebase);
+        Step("playgames", WirePlayGames);
+        Step("aab", WireAppBundle);
+        Debug.Log($"WIRE_SUMMARY done ok={_ok} skip={_skip} fail={_fail}");
     }
 
     static void Step(string name, Action a)
     {
         try { a(); }
-        catch (Exception e) { Debug.Log($"WIRE_FAIL {name} :: {e.GetType().Name} {e.Message}"); }
+        catch (Exception e) { _fail++; Debug.Log($"WIRE_FAIL {name} :: {e.GetType().Name} {e.Message}"); }
     }
 
-    static void Ok(string name, string detail) => Debug.Log($"WIRE_OK {name} :: {detail}");
+    static int _ok, _skip, _fail;
+
+    static void Ok(string name, string detail) { _ok++; Debug.Log($"WIRE_OK {name} :: {detail}"); }
+    static void Skip(string name, string why) { _skip++; Debug.Log($"WIRE_SKIP {name} :: {why}"); }
+    static void FailRaw(string s) { _fail++; Debug.Log("WIRE_FAIL " + s); }
+
+    static string Env(string k)
+    {
+        try { return Environment.GetEnvironmentVariable(k) ?? ""; } catch { return ""; }
+    }
 
     // ── أدوات ────────────────────────────────────────────────
     static Type FindType(string fullName)
@@ -67,14 +81,14 @@ public static class PackageWiring
             AssetDatabase.CreateFolder(parent, leaf);
             return AssetDatabase.IsValidFolder(path);
         }
-        catch (Exception e) { Debug.Log("WIRE_FAIL folder " + path + " :: " + e.GetType().Name); return false; }
+        catch (Exception e) { FailRaw("folder " + path + " :: " + e.GetType().Name); return false; }
     }
 
     // ── ١) Localization ──────────────────────────────────────
     static void WireLocalization()
     {
         var les = FindType("UnityEditor.Localization.LocalizationEditorSettings");
-        if (les == null) { Debug.Log("WIRE_FAIL localization :: LocalizationEditorSettings مش موجودة"); return; }
+        if (les == null) { FailRaw("localization :: LocalizationEditorSettings مش موجودة"); return; }
 
         EnsureFolder("Assets/Localization");
         EnsureFolder("Assets/Localization/StringTables");
@@ -87,13 +101,13 @@ public static class PackageWiring
             var list = getColl?.Invoke(null, null) as System.Collections.IEnumerable;
             if (list != null) foreach (var _ in list) before++;
         }
-        catch (Exception e) { Debug.Log("WIRE_FAIL localization read :: " + e.GetType().Name); }
+        catch (Exception e) { FailRaw("localization read :: " + e.GetType().Name); }
 
         if (before > 0) { Ok("localization", "جداول موجودة=" + before); return; }
 
         // إنشاء مجموعة جداول: CreateStringTableCollection(name, path, locales…)
         var create = FindMethod(les, "CreateStringTableCollection", -1);
-        if (create == null) { Debug.Log("WIRE_FAIL localization :: CreateStringTableCollection مش موجودة"); return; }
+        if (create == null) { FailRaw("localization :: CreateStringTableCollection مش موجودة"); return; }
 
         var ps = create.GetParameters();
         var args = new object[ps.Length];
@@ -113,12 +127,12 @@ public static class PackageWiring
     static void WirePurchasing()
     {
         var cat = FindType("UnityEngine.Purchasing.ProductCatalog");
-        if (cat == null) { Debug.Log("WIRE_FAIL purchasing :: ProductCatalog مش موجودة"); return; }
+        if (cat == null) { FailRaw("purchasing :: ProductCatalog مش موجودة"); return; }
 
         var load = FindMethod(cat, "LoadDefaultCatalog", 0);
         object catalog = null;
-        try { catalog = load?.Invoke(null, null); } catch (Exception e) { Debug.Log("WIRE_FAIL purchasing load :: " + e.GetType().Name); }
-        if (catalog == null) { Debug.Log("WIRE_FAIL purchasing :: الكتالوج ما اتحمّلش"); return; }
+        try { catalog = load?.Invoke(null, null); } catch (Exception e) { FailRaw("purchasing load :: " + e.GetType().Name); }
+        if (catalog == null) { FailRaw("purchasing :: الكتالوج ما اتحمّلش"); return; }
 
         var add = FindMethod(cat, "AddProduct", -1);
         int added = 0;
@@ -133,7 +147,7 @@ public static class PackageWiring
                     if (f.FieldType == typeof(string) && string.IsNullOrEmpty((string)f.GetValue(item)))
                         f.SetValue(item, f.Name.ToLowerInvariant().Contains("id") ? "awlamy.coins.100" : "100 عملة");
                 }
-                try { add.Invoke(catalog, new[] { item }); added++; } catch (Exception e) { Debug.Log("WIRE_FAIL purchasing add :: " + e.GetType().Name); }
+                try { add.Invoke(catalog, new[] { item }); added++; } catch (Exception e) { FailRaw("purchasing add :: " + e.GetType().Name); }
             }
         }
         var save = FindMethod(cat, "Save", -1);
@@ -146,7 +160,7 @@ public static class PackageWiring
     static void WireAddressables()
     {
         var dso = FindType("UnityEditor.AddressableAssets.Settings.AddressableAssetSettingsDefaultObject");
-        if (dso == null) { Debug.Log("WIRE_FAIL addressables :: DefaultObject مش موجودة"); return; }
+        if (dso == null) { FailRaw("addressables :: DefaultObject مش موجودة"); return; }
 
         var getS = dso.GetProperty("Settings", BindingFlags.Public | BindingFlags.Static);
         object settings = null;
@@ -157,7 +171,7 @@ public static class PackageWiring
             var createS = FindMethod(dso, "GetSettings", -1);
             try { settings = createS?.Invoke(null, null); } catch { }
         }
-        if (settings == null) { Debug.Log("WIRE_FAIL addressables :: Settings = null"); return; }
+        if (settings == null) { FailRaw("addressables :: Settings = null"); return; }
 
         // مجموعة واحدة للأصول اللي بتتحمّل عند الطلب
         var st = settings.GetType();
@@ -180,7 +194,7 @@ public static class PackageWiring
                     else if (pt.IsValueType) args[i] = Activator.CreateInstance(pt);
                     else args[i] = null;
                 }
-                try { group = createGroup.Invoke(settings, args); } catch (Exception e) { Debug.Log("WIRE_FAIL addressables create :: " + e.GetType().Name); }
+                try { group = createGroup.Invoke(settings, args); } catch (Exception e) { FailRaw("addressables create :: " + e.GetType().Name); }
             }
         }
 
@@ -189,5 +203,111 @@ public static class PackageWiring
         AssetDatabase.SaveAssets();
 
         Ok("addressables", "group=" + (group != null ? group.GetType().Name : "null"));
+    }
+
+    // ── ٤) AdMob ─────────────────────────────────────────────
+    // المعرّف بييجي من حساب صاحب المشروع. لو مش موجود: WIRE_SKIP بسبب واضح.
+    // ممنوع أي معرّف مكتوب من عندنا.
+    static void WireAdMob()
+    {
+        var t = FindType("GoogleMobileAds.Editor.GoogleMobileAdsSettings");
+        if (t == null) { Skip("admob", "sdk_not_installed :: GoogleMobileAds.Editor مش موجودة في المشروع"); return; }
+
+        object inst = null;
+        try
+        {
+            var p = t.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static);
+            if (p != null) inst = p.GetValue(null);
+            if (inst == null)
+            {
+                var m = FindMethod(t, "LoadInstance", -1);
+                if (m != null) inst = m.Invoke(null, null);
+            }
+        }
+        catch (Exception e) { FailRaw("admob load :: " + e.GetType().Name); return; }
+        if (inst == null) { Skip("admob", "settings_asset_missing"); return; }
+
+        string id = null;
+        try
+        {
+            var p = inst.GetType().GetProperty("AndroidAdMobAppId");
+            if (p != null) id = p.GetValue(inst) as string;
+        }
+        catch (Exception e) { FailRaw("admob read :: " + e.GetType().Name); return; }
+
+        if (string.IsNullOrEmpty(id))
+        {
+            Skip("admob", "android_app_id_missing :: معرّف التطبيق من AdMob بحساب صاحب المشروع — ممنوع نحطه من عندنا");
+            return;
+        }
+        Ok("admob", "app_id_present len=" + id.Length);
+    }
+
+    // ── ٥) Firebase: app + analytics + crashlytics ───────────
+    static void WireFirebase()
+    {
+        bool hasApp = FindType("Firebase.FirebaseApp") != null;
+        bool hasAnalytics = FindType("Firebase.Analytics.FirebaseAnalytics") != null;
+        bool hasCrashlytics = FindType("Firebase.Crashlytics.FirebaseCrashlytics") != null;
+
+        if (!hasApp && !hasAnalytics && !hasCrashlytics)
+        {
+            Skip("firebase", "sdk_not_installed :: مفيش أي نوع Firebase في المشروع");
+            return;
+        }
+
+        string cfg = null;
+        foreach (var p in new[] { "Assets/google-services.json", "Assets/Firebase/google-services.json" })
+        {
+            try { if (System.IO.File.Exists(p)) { cfg = p; break; } } catch { }
+        }
+        if (cfg == null)
+        {
+            Skip("firebase", "google_services_json_missing :: الملف من Firebase Console بحساب صاحب المشروع");
+            return;
+        }
+        Ok("firebase", $"app={hasApp} analytics={hasAnalytics} crashlytics={hasCrashlytics} config={cfg}");
+    }
+
+    // ── ٦) Play Games ────────────────────────────────────────
+    static void WirePlayGames()
+    {
+        var t = FindType("GooglePlayGames.Editor.GPGSProjectSettings");
+        if (t == null) { Skip("playgames", "sdk_not_installed :: GPGSProjectSettings مش موجودة"); return; }
+
+        string id = null;
+        try
+        {
+            var g = FindMethod(t, "GetString", -1);
+            if (g != null)
+            {
+                var ps = g.GetParameters();
+                var args = ps.Length == 2 ? new object[] { "android_game_app_id", "" } : new object[] { "android_game_app_id" };
+                id = g.Invoke(null, args) as string;
+            }
+        }
+        catch (Exception e) { FailRaw("playgames read :: " + e.GetType().Name); return; }
+
+        if (string.IsNullOrEmpty(id))
+        {
+            Skip("playgames", "game_id_missing :: معرّف اللعبة من Play Console بحساب صاحب المشروع");
+            return;
+        }
+        Ok("playgames", "game_id_present len=" + id.Length);
+    }
+
+    // ── ٧) Android App Bundle ────────────────────────────────
+    // البناء الحالي بيطلّع out.apk والبوابات بتوقّعه وتقيسه. AAB بيغيّر الملف نفسه،
+    // فبيتفتح بمتغير صريح AWLAMI_AAB=1 ومش بيتفعّل لوحده.
+    static void WireAppBundle()
+    {
+        if (Env("AWLAMI_AAB") != "1")
+        {
+            Skip("aab", "disabled :: البناء بيطلّع out.apk والبوابات بتقيسه — التشغيل بـAWLAMI_AAB=1");
+            return;
+        }
+        try { UnityEditor.EditorUserBuildSettings.buildAppBundle = true; }
+        catch (Exception e) { FailRaw("aab set :: " + e.GetType().Name); return; }
+        Ok("aab", "buildAppBundle=" + UnityEditor.EditorUserBuildSettings.buildAppBundle);
     }
 }

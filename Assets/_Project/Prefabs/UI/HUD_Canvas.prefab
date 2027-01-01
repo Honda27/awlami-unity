@@ -1704,14 +1704,13 @@ GameObject:
   - component: {fileID: 3732934389883791866}
   - component: {fileID: 6631204901187661208}
   - component: {fileID: 2014064488809090374}
-  - component: {fileID: 2373646266567485791}
   m_Layer: 5
   m_Name: Joystick-BG
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &3732934389883791866
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1770,20 +1769,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &2373646266567485791
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7665155233355833166}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ac966923640d2e447ba6cb3e120994a5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  joystickHandle: {fileID: 7937200044240920809}
-  joystickRadius: 80
 --- !u!1 &9008973449814624588
 GameObject:
   m_ObjectHideFlags: 0

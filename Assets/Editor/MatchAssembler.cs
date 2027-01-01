@@ -170,19 +170,10 @@ public static class MatchAssembler
         }
         else Debug.Log("GATE_ASM hud=already_present");
 
-        // ٩) وصل العصاية والسلاح
-        var joystick = UnityEngine.Object.FindObjectOfType<VirtualJoystick>(true);
-        foreach (var mih in UnityEngine.Object.FindObjectsOfType<MobileInputHandler>(true))
-        {
-            var so2 = new SerializedObject(mih);
-            var jp = so2.FindProperty("_moveJoystick");
-            if (jp != null && jp.objectReferenceValue == null && joystick != null)
-            {
-                jp.objectReferenceValue = joystick;
-                so2.ApplyModifiedPropertiesWithoutUndo();
-                Debug.Log("GATE_ASM joystick=wired");
-            }
-        }
+        // ٩) العصا: OnScreenStick الرسمي بيركّب نفسه وقت التشغيل — مفيش حقول تتوصل
+        Debug.Log("GATE_ASM joystick=onscreenstick_runtime");
+
+        // ٩-ب) وصل السلاح
         foreach (var psm in UnityEngine.Object.FindObjectsOfType<PlayerStateMachine>(true))
         {
             if (psm.CurrentWeapon == null)
