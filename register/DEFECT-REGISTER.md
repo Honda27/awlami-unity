@@ -583,3 +583,16 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
 - الإصلاح: فهرس واحد بدل الملايين — كلمات كل ملف `.cs` في `set`، وكل نصوص المشاهد في blob واحد. نفس النتيجة (`\bName\b` = مطابقة كلمة).
 - **القياس:** قبل >١١٥ ثانية (وقطعته) · بعد **٧٠.٦ ثانية** على نفس الشجرة.
 - ملاحظة: `tools/register_scan.py` نفسه ~١٠٠ ثانية (فحص GUID مكرر على ١٠ آلاف ملف) — مش معلّق، بس بطيء. يتسجّل.
+
+### رن #59 · `53208988288` · كوميت 8e58bf5 · **فشل في build** · التصريف عدّى (١٦د٤٢ث) · build ١٥د١٥ث
+- الخطوة الفاشلة: `build` · **٨ «Run game-ci/unity-builder@v4»** · ٢٢:٤٥:١٧Z → ٢٢:٥٦:٥٢Z. `device` اتخطّى.
+- الخطأ الحرفي:
+  `Library/PackageCache/com.unity.external-dependency-manager@2.1.1/Editor/EDMResolverSettings.cs(19,37): error CS0234: The type or namespace name 'ProjectSettings' does not exist in the namespace 'Google'`
+  وبعدها `error CS0122: 'ProjectSettings' is inaccessible due to its protection level`، وبعدهم `Error building Player because scripts have compile errors in the editor`.
+- **السبب:** `Google.ProjectSettings` معرّف جوه `Assets/PlayServicesResolver/Editor/Google.VersionHandlerImpl_v1.2.89.0.dll` (٧ إشارات بـ`strings`)، والـ`.meta` بتاعه كان `Editor: enabled: 0` — يعني الـDLL مطفّي في المحرر، ومجمّع EDM.Editor مش لاقي النوع.
+- **الإصلاح ١:** `Google.VersionHandlerImpl_v1.2.89.0.dll.meta` → `Editor: Editor` → `enabled: 1`. مفيش نسخة تانية من الـImpl في الشجرة فمفيش تكرار متوقع.
+
+### `Assets/Editor/InputSetup.cs` — ملف إدخال بايظ كل بناء
+- الخطأ الحرفي: `Could not parse input actions in JSON format from 'Assets/Resources/AwlamyControls.inputactions' (System.ArgumentException: JSON parse error: Invalid value.` + `CreateAsset() should not be used to create a file of type 'inputactions'`.
+- **السبب:** سطر ٥٢ كان `AssetDatabase.CreateAsset(asset, Path)` — بيكتب الملف كـScriptableObject مش كـJSON، فالـ`InputActionImporter` بيرفضه.
+- **الإصلاح ٢:** `System.IO.File.WriteAllText(Path, asset.ToJson())` + `AssetDatabase.ImportAsset(Path, ImportAssetOptions.ForceUpdate)` + `Refresh()`.

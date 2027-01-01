@@ -49,8 +49,10 @@ public static class InputSetup
             player.AddAction("Reload", InputActionType.Button, "<Keyboard>/r");
             player.AddAction("Grenade", InputActionType.Button, "<Keyboard>/g");
 
-            AssetDatabase.CreateAsset(asset, Path);
-            AssetDatabase.SaveAssets();
+            // CreateAsset بيكتب الملف كـScriptableObject مش كـJSON، فالـimporter بيرفضه
+            // ("Could not parse input actions in JSON format"). الصح: ToJson + كتابة + ImportAsset.
+            System.IO.File.WriteAllText(Path, asset.ToJson());
+            AssetDatabase.ImportAsset(Path, ImportAssetOptions.ForceUpdate);
             AssetDatabase.Refresh();
 
             var check = AssetDatabase.LoadAssetAtPath<InputActionAsset>(Path);
