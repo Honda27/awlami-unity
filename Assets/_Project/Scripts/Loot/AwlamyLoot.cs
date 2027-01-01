@@ -180,47 +180,4 @@ namespace Awlamy.Loot
             Destroy(gameObject);
         }
     }
-
-    // ── شاشة المخزن ─────────────────────────────────────────
-    public sealed class InventoryPanel : MonoBehaviour
-    {
-        public static InventoryPanel Instance { get; private set; }
-        bool _open;
-        Rect _rect = new Rect(20, 120, 320, 420);
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Bootstrap()
-        {
-            if (Instance != null) return;
-            var go = new GameObject("InventoryPanel");
-            Instance = go.AddComponent<InventoryPanel>();
-            DontDestroyOnLoad(go);
-        }
-
-        void Update()
-        {
-            if (Input.GetKeyDown(KeyCode.I)) { _open = !_open; Debug.Log($"INV_UI_TOGGLE open={_open}"); }
-        }
-
-        void OnGUI()
-        {
-            var btn = new Rect(Screen.width - 200, 20, 180, 60);
-            if (GUI.Button(btn, _open ? "إغلاق المخزن" : "المخزن"))
-            {
-                _open = !_open;
-                Debug.Log($"INV_UI_TOGGLE open={_open}");
-            }
-            if (!_open) return;
-            GUI.Box(_rect, $"المخزن ({PlayerInventory.Local?.items.Count ?? 0})");
-            var inv = PlayerInventory.Local;
-            if (inv == null) return;
-            float y = _rect.y + 30;
-            foreach (var slot in inv.items)
-            {
-                if (slot?.item == null) continue;
-                GUI.Label(new Rect(_rect.x + 12, y, 280, 24), $"{slot.item.displayName} ×{slot.amount}");
-                y += 26;
-            }
-        }
-    }
 }

@@ -100,6 +100,18 @@ public class MatchManager : SceneSingleton<MatchManager>
         }
     }
 
+    // هبوط بالمظلة أول الماتش — على أساس مانح parachute-simulation
+    public void BeginDrop()
+    {
+        try
+        {
+            var p = GameObject.FindWithTag("Player");
+            if (p != null) Awlamy.Match.ParachuteDrop.Instance?.Begin(p.transform);
+            else Debug.Log("PARA_SKIP no_player_tag");
+        }
+        catch (System.Exception e) { Debug.Log("PARA_FAIL :: " + e.GetType().Name); }
+    }
+
     public void EndMatch()
     {
         IsMatchActive = false;
