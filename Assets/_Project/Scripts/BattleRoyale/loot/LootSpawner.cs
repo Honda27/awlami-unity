@@ -70,6 +70,20 @@ namespace Awlamy.BattleRoyale.Loot
         /// <summary>Call from the pickup code when a loot item leaves the world.</summary>
         public void NotifyPickedUp() { if (_alive > 0) _alive--; }
 
+        /// <summary>
+        /// نفس النداء بس ومعاه الجسم اللي اتاخد: لو عليه (أو على أبوه) تسلسل فتح صندوق،
+        /// بيتشغّل. الأصل بدون باراميتر سايب زي ما هو.
+        /// </summary>
+        public void NotifyPickedUp(GameObject picked)
+        {
+            if (picked != null)
+            {
+                var crate = picked.GetComponentInParent<CrateOpenSequence>();
+                if (crate != null) crate.Open();
+            }
+            NotifyPickedUp();
+        }
+
         static float WeightForIndex(int index)
         {
             // common, uncommon, rare, epic -> 60 / 25 / 12 / 3

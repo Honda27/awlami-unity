@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Awlamy.BattleRoyale.Loot;
 
 namespace ItemManager.Runtime
 {
@@ -55,6 +56,10 @@ namespace ItemManager.Runtime
             if (_collected) return;
             _collected = true;
             OnCollected?.Invoke(Definition?.id, InstanceId, gameObject);
+
+            // لو العنصر ده صندوق، شغّل تسلسل الفتح (٤ ثواني). Open() بيحمي من التشغيل المكرر.
+            var crate = GetComponentInParent<CrateOpenSequence>();
+            if (crate != null) crate.Open();
         }
 
         // ─── Unity lifecycle ─────────────────────────────────────────────────────
