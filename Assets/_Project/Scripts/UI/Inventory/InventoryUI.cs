@@ -2,6 +2,7 @@
 // قواعد من المواصفة: ٢٠ خانة (٥ تجهيز + ١٥ حقيبة) · تحديث الصفوف الموجودة مش إعادة بناء ·
 // بتقفل عند الموت · وبتتأكد من InputSystemUIInputModule (وإلا كل زر ميت في سكوت).
 using System.Collections.Generic;
+using Awlamy.BattleRoyale.Inventory;
 using Awlamy.UI;
 using TMPro;
 using UnityEngine;

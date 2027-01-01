@@ -1,6 +1,7 @@
 // InventorySlotView.cs — صف واحد في الحقيبة: اسم + عدد + زر استخدام/تجهيز.
 // الصف بيتحدّث في مكانه — مش بيتعمل من جديد كل تغيير.
 using System;
+using Awlamy.BattleRoyale.Inventory;
 using Awlamy.UI;
 using TMPro;
 using UnityEngine;
