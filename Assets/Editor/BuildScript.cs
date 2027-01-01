@@ -62,11 +62,11 @@ public static class BuildScript
         try { PackageWiring.Run(); }
         catch (System.Exception e) { Debug.Log("WIRE_FAIL fatal=" + e.GetType().Name + " " + e.Message); }
         try { AutoMount.Run(); }
-        try { CinemachineSetup.Run(); } catch (Exception e) { Debug.Log("CAM_FAIL build :: " + e.GetType().Name); }
-        try { AudioSetup.Run(); } catch (Exception e) { Debug.Log("AUDIO_FAIL build :: " + e.GetType().Name); }
-        try { InputSetup.Run(); } catch (Exception e) { Debug.Log("INPUT_FAIL build :: " + e.GetType().Name); }
-        try { PackageAudit.Run(); } catch (Exception e) { Debug.Log("PKG_SKIP audit :: " + e.GetType().Name); }
         catch (System.Exception e) { Debug.Log("MOUNT_FAIL fatal=" + e.GetType().Name + " " + e.Message); }
+        try { CinemachineSetup.Run(); } catch (System.Exception e) { Debug.Log("CAM_FAIL build :: " + e.GetType().Name); }
+        try { AudioSetup.Run(); } catch (System.Exception e) { Debug.Log("AUDIO_FAIL build :: " + e.GetType().Name); }
+        try { InputSetup.Run(); } catch (System.Exception e) { Debug.Log("INPUT_FAIL build :: " + e.GetType().Name); }
+        try { PackageAudit.Run(); } catch (System.Exception e) { Debug.Log("PKG_SKIP audit :: " + e.GetType().Name); }
 
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
