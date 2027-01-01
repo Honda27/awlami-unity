@@ -49,9 +49,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: Library
-          key: Library-Android-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          key: Library-Android-v2-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
-            Library-Android-${{ runner.os }}-
+            Library-Android-v2-${{ runner.os }}-
       - name: Cache bee
         uses: actions/cache@v6
         with:
@@ -138,9 +138,9 @@ jobs:
           path: Library
           # مفتاح بالمحتوى + restore-keys: لو المحتوى اتغير بيرجّع أحدث Library بالمطابقة الجزئية
           # وبعدين يحفظ نسخة جديدة. المفتاح الثابت كان بيجمّد الكاش للأبد.
-          key: Library-Android-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          key: Library-Android-v2-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
-            Library-Android-${{ runner.os }}-
+            Library-Android-v2-${{ runner.os }}-
       # كاش bee: الكاش التدريجي بتاع البيلد (libIL2CPP وغيره) — برّه مجلد المشروع
       - name: Cache bee
         uses: actions/cache@v6
