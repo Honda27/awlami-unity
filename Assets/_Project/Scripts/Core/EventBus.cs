@@ -23,6 +23,22 @@ public static class EventBus
     public static void PlayerDied()
         => OnPlayerDied?.Invoke();
 
+    // ─── الإنعاش: اللاعب بينزل قبل ما يموت ───
+    /// <summary>الفاعل نزل (مش مات). الباراميتر = ثواني النزيف المتاحة.</summary>
+    public static event Action<float> OnPlayerDowned;
+    public static void PlayerDowned(float bleedOutSeconds)
+        => OnPlayerDowned?.Invoke(bleedOutSeconds);
+
+    /// <summary>تيك الإنعاش: ثواني النزيف الباقية + تقدم الإنعاش ٠..١.</summary>
+    public static event Action<float, float> OnDownedTick;
+    public static void DownedTick(float bleedOutRemaining, float progress01)
+        => OnDownedTick?.Invoke(bleedOutRemaining, progress01);
+
+    /// <summary>اللاعب قام تاني. الباراميتر = الصحة اللي رجع بيها.</summary>
+    public static event Action<int> OnPlayerRevived;
+    public static void PlayerRevived(int health)
+        => OnPlayerRevived?.Invoke(health);
+
 
     //Death
     public static event Action<int> OnRespawnTimerTick;

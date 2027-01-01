@@ -22,6 +22,8 @@ public class PlayerStateMachine : NetworkBehaviour
     [Tooltip("لو مقفول: الصحة صفر = موت مباشر زي الأول.")]
     public bool AllowDowned = true;
     public float BleedOutSeconds = 60f;
+    [Tooltip("مدة النزيف لكل مرة نزول: ٩٠ ← ٦٠ ← ٣٠ ← ١٥. آخر رقم بيتكرر بعد كده.")]
+    public float[] BleedOutTiersSeconds = { 90f, 60f, 30f, 15f };
     public float ReviveSeconds = 6f;
     public float ReviveHealthFraction = 0.3f;
 
@@ -228,21 +230,35 @@ public class PlayerStateMachine : NetworkBehaviour
     {
         if (!AllowDowned || !isOwned) return false;
 
+        // القاتل بيتخزن كل مرة — الـclosure القديم كان بيمسك أول قاتل للأبد
+        _lastKillerId = killerId;
+
         if (_downed == null)
         {
             _downed = new DownedState(MaxHP);
             _downed.BleedOutSeconds = BleedOutSeconds;
+            if (BleedOutTiersSeconds != null && BleedOutTiersSeconds.Length > 0)
+                _downed.BleedOutTiersSeconds = BleedOutTiersSeconds;
             _downed.ReviveSeconds = ReviveSeconds;
             _downed.ReviveHealthFraction = ReviveHealthFraction;
             _downed.OnRevived += HandleRevived;
-            _downed.OnDied += () => Die(killerId);
+            _downed.OnDied += HandleDownedDeath;
         }
         if (_downed.IsDowned || _downed.IsDead) return false;
 
         _downed.ForceDown();
         if (_tpc != null) _tpc.enabled = false;
-        Debug.Log("REVIVE_DOWNED netId=" + netId + " bleed=" + _downed.BleedOutRemaining);
+        EventBus.PlayerDowned(_downed.BleedOutRemaining);
+        Debug.Log("REVIVE_DOWNED netId=" + netId + " bleed=" + _downed.BleedOutRemaining
+                  + " down=" + _downed.DownCount + " killer=" + (killerId ?? ""));
         return true;
+    }
+
+    string _lastKillerId;
+
+    void HandleDownedDeath()
+    {
+        Die(_lastKillerId);
     }
 
     void HandleRevived()
@@ -250,6 +266,7 @@ public class PlayerStateMachine : NetworkBehaviour
         CurrentHP = Mathf.Max(1, Mathf.RoundToInt(MaxHP * ReviveHealthFraction));
         if (_tpc != null) _tpc.enabled = true;
         EventBus.PlayerHealthChanged(CurrentHP, MaxHP);
+        EventBus.PlayerRevived(CurrentHP);
         Debug.Log("REVIVE_UP netId=" + netId + " hp=" + CurrentHP);
     }
 
@@ -263,6 +280,8 @@ public class PlayerStateMachine : NetworkBehaviour
         if (kb != null && kb.rKey.isPressed) revivers = 1;
         float before = _downed.Progress01;
         _downed.Tick(Time.deltaTime, revivers);
+        // الـHUD بيقرا النزيف والتقدم من هنا — مش بيعرض شاشة الموت وهو نازل
+        EventBus.DownedTick(_downed.BleedOutRemaining, _downed.Progress01);
 
         if (Mathf.Abs(_downed.Progress01 - before) > 0.05f)
             Debug.Log("REVIVE_PROGRESS netId=" + netId + " p=" + _downed.Progress01.ToString("0.00")

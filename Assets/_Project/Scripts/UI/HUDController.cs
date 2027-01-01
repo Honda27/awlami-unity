@@ -23,6 +23,15 @@ public class HUDController : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _statsText;
     [SerializeField] private Button _deathReturnButton;
 
+    [Header("Downed / Revive")]
+    [Tooltip("پانل النزيف — بيتفعّل وهو نازل، وبيتقفل لما يقوم أو يموت. لو مش متسند مش بيحصل حاجة.")]
+    [SerializeField] private GameObject _downedPanel;
+    [Tooltip("نص العد التنازلي للنزيف — مثلاً: ٤٧ ثانية")]
+    [SerializeField] private TextMeshProUGUI _downedTimerText;
+    [Tooltip("تعبية شريط الإنعاش ٠..١")]
+    [SerializeField] private Image _reviveProgressFill;
+    private bool _isDowned;
+
     [Header("Victory Screen")]
     [SerializeField] private GameObject _victoryScreen;
     [SerializeField] private TextMeshProUGUI _winnerNameText;
@@ -119,6 +128,9 @@ public class HUDController : MonoBehaviour
     {
         EventBus.OnPlayerHealthChanged += UpdateHealth;
         EventBus.OnPlayerDied += ShowDeathScreen;
+        EventBus.OnPlayerDowned += OnPlayerDowned;
+        EventBus.OnDownedTick += OnDownedTick;
+        EventBus.OnPlayerRevived += OnPlayerRevived;
         EventBus.OnAmmoChanged += UpdateAmmo;
         EventBus.OnPlayerWon += ShowVictoryScreen;
         EventBus.OnBotKilled += OnBotKilled;
@@ -133,6 +145,9 @@ public class HUDController : MonoBehaviour
     {
         EventBus.OnPlayerHealthChanged -= UpdateHealth;
         EventBus.OnPlayerDied -= ShowDeathScreen;
+        EventBus.OnPlayerDowned -= OnPlayerDowned;
+        EventBus.OnDownedTick -= OnDownedTick;
+        EventBus.OnPlayerRevived -= OnPlayerRevived;
         EventBus.OnAmmoChanged -= UpdateAmmo;
         EventBus.OnPlayerWon -= ShowVictoryScreen;
         EventBus.OnBotKilled -= OnBotKilled;
@@ -195,9 +210,41 @@ public class HUDController : MonoBehaviour
         Debug.Log($"[HUD] Kill registered. Total: {_myKills}");
     }
 
+    // ─── الإنعاش: وهو نازل بنعرض العد التنازلي مش شاشة الموت ─────────────────
+    private void OnPlayerDowned(float bleedOutSeconds)
+    {
+        _isDowned = true;
+        // لو شاشة الموت كانت مفتوحة من رن سابق، نقفلها — اللاعب نزل مش مات
+        _deathScreen?.SetActive(false);
+        _downedPanel?.SetActive(true);
+        if (_reviveProgressFill != null) _reviveProgressFill.fillAmount = 0f;
+        if (_downedTimerText != null) _downedTimerText.text = Mathf.CeilToInt(bleedOutSeconds).ToString();
+        Debug.Log("HUD_DOWNED bleed=" + bleedOutSeconds.ToString("0.0"));
+    }
+
+    private void OnDownedTick(float bleedOutRemaining, float progress01)
+    {
+        if (!_isDowned) return;
+        if (_downedTimerText != null)
+            _downedTimerText.text = Mathf.Max(0, Mathf.CeilToInt(bleedOutRemaining)).ToString();
+        if (_reviveProgressFill != null)
+            _reviveProgressFill.fillAmount = Mathf.Clamp01(progress01);
+    }
+
+    private void OnPlayerRevived(int health)
+    {
+        _isDowned = false;
+        _downedPanel?.SetActive(false);
+        if (_reviveProgressFill != null) _reviveProgressFill.fillAmount = 0f;
+        Debug.Log("HUD_REVIVED hp=" + health);
+    }
+
     private void ShowDeathScreen()
     {
         if (_hasWon) return;  
+
+        _isDowned = false;
+        _downedPanel?.SetActive(false);
 
         _gameplayHUD?.SetActive(false);
         _joystickCanvas?.SetActive(false);

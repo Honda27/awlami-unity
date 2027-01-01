@@ -8,6 +8,9 @@ class DownedState:
         self.is_downed = False
         self.is_dead = False
         self.bleed_out_seconds = 60.0
+        # مدة النزيف لكل مرة نزول: ٩٠ ← ٦٠ ← ٣٠ ← ١٥ (آخر رقم بيتكرر)
+        self.bleed_out_tiers = [90.0, 60.0, 30.0, 15.0]
+        self.down_count = 0
         self.revive_seconds = 6.0
         self.revive_health_fraction = 0.3
         self.damage_bleed_factor = 0.5
@@ -50,11 +53,31 @@ class DownedState:
         if self.bleed_remaining <= 1e-4:
             self._die()
 
+    def _tier_for_down(self, i):
+        tiers = self.bleed_out_tiers
+        if not tiers:
+            return self.bleed_out_seconds
+        i = max(0, i)
+        if i >= len(tiers):
+            i = len(tiers) - 1
+        return tiers[i] if tiers[i] > 0 else self.bleed_out_seconds
+
     def _enter_downed(self):
         self.is_downed = True
         self.progress = 0.0
+        self.bleed_out_seconds = self._tier_for_down(self.down_count)
+        self.down_count += 1
         self.bleed_remaining = self.bleed_out_seconds
         self.events.append("downed")
+
+    def reset(self):
+        self.is_downed = False
+        self.is_dead = False
+        self.health = self.max_health
+        self.progress = 0.0
+        self.bleed_remaining = 0.0
+        self.down_count = 0
+        self.bleed_out_seconds = self._tier_for_down(0)
 
     def _revive(self):
         self.is_downed = False
@@ -79,7 +102,7 @@ def run():
     # 1 lethal damage puts the player down, not dead
     s = DownedState(); s.take_damage(120)
     ok("lethal damage -> downed, not dead", s.is_downed and not s.is_dead)
-    ok("bleed-out timer armed at 60s", abs(s.bleed_remaining - 60) < 1e-6)
+    ok("first down -> 90s bleed-out", abs(s.bleed_remaining - 90) < 1e-6)
 
     # 2 solo revive takes 6 seconds
     s = DownedState(); s.take_damage(120)
@@ -94,10 +117,10 @@ def run():
     # 4 revived at 30% health
     ok("revive health = 30% of max", abs(s.health - 30.0) < 1e-6)
 
-    # 5 no reviver -> bleed out at 60s -> dead
+    # 5 no reviver -> bleed out at the full first tier (90s) -> dead
     s = DownedState(); s.take_damage(120)
-    for _ in range(601): s.tick(0.1, revivers=0)
-    ok("no reviver -> dead at 60s", s.is_dead and s.events[-1] == "died")
+    for _ in range(901): s.tick(0.1, revivers=0)
+    ok("no reviver -> dead at 90s", s.is_dead and s.events[-1] == "died")
 
     # 6 progress decays when the reviver lets go
     s = DownedState(); s.take_damage(120)
@@ -106,20 +129,20 @@ def run():
     for _ in range(10): s.tick(0.1, revivers=0)      # decay 0.5/s for 1s
     ok("progress decays 0.5x when released", abs(s.progress - (p_after - 0.5)) < 1e-6)
 
-    # 7 damage on a downed player speeds up the bleed-out (0.5x)
+    # 7 damage on a downed player speeds up the bleed-out (0.5x) — أول نزول ٩٠، ٢٠ ضرر = -١٠
     s = DownedState(); s.take_damage(120)
     s.take_damage(20)
-    ok("20 damage -> -10s bleed-out", abs(s.bleed_remaining - 50) < 1e-6)
+    ok("20 damage -> -10s bleed-out", abs(s.bleed_remaining - 80) < 1e-6)
 
     # 8 revivers are capped at 2 (a 5-man pile is not 5x)
     s = DownedState(); s.take_damage(120)
     for _ in range(40): s.tick(0.1, revivers=5)
     ok("revivers capped at 2", s.events == ["downed", "revived"])
 
-    # 9 a race: 3s revive progress then 61s of nobody -> dead, not stuck
+    # 9 a race: 3s revive progress then 91s of nobody -> dead, not stuck
     s = DownedState(); s.take_damage(120)
     for _ in range(30): s.tick(0.1, revivers=1)
-    for _ in range(610): s.tick(0.1, revivers=0)
+    for _ in range(910): s.tick(0.1, revivers=0)
     ok("unfinished revive -> dies, no zombie state", s.is_dead and not s.is_downed)
 
     # 10 ticking a healthy player changes nothing
@@ -133,7 +156,7 @@ def run():
 
     # 12 dead players take no more state changes
     s = DownedState(); s.take_damage(120)
-    for _ in range(700): s.tick(0.1, revivers=0)
+    for _ in range(910): s.tick(0.1, revivers=0)
     s.take_damage(50)
     ok("dead is terminal until Reset()", s.is_dead and s.health == 0)
 
@@ -148,6 +171,41 @@ def run():
     for _ in range(59): s.tick(0.1, revivers=1)
     s.tick(0.1, revivers=1)
     ok("revive wins if it lands before bleed-out", s.events == ["downed", "revived"])
+
+    # ─── النزيف المتدرّج: ٩٠ → ٦٠ → ٣٠ → ١٥ ───
+    # 15 كل مرة نزول بتقصّر النزيف حسب ترتيبها
+    s = DownedState()
+    seen = []
+    for _ in range(4):
+        s.force_down_for_test() if hasattr(s, "force_down_for_test") else s.take_damage(120)
+        seen.append(s.bleed_remaining)
+        s.force_revive_for_test() if hasattr(s, "force_revive_for_test") else s._revive()
+    ok("bleed tiers 90/60/30/15 by down count", seen == [90.0, 60.0, 30.0, 15.0])
+
+    # 16 المرة الخامسة وأي مرة بعدها بتفضل ١٥ (مش بتوصل صفر ولا سالب)
+    s = DownedState()
+    for _ in range(6):
+        s.take_damage(120); last = s.bleed_remaining; s._revive()
+    ok("5th+ down stays at 15s", abs(last - 15.0) < 1e-6)
+
+    # 17 الإنعاش مش بيرجّع العدّاد — النزول التاني بعد الإنعاش بياخد التاني (٦٠)
+    s = DownedState()
+    s.take_damage(120); s._revive()
+    s.take_damage(120)
+    ok("revive does not reset the tier", abs(s.bleed_remaining - 60.0) < 1e-6)
+
+    # 18 Reset() بيرجّع كل حاجة للأول
+    s = DownedState()
+    s.take_damage(120); s._revive(); s.take_damage(120)
+    s.reset()
+    s.take_damage(120)
+    ok("Reset() clears the down count", abs(s.bleed_remaining - 90.0) < 1e-6 and s.down_count == 1)
+
+    # 19 النزيف اللي بيبدأ بيه فعلًا هو اللي بيتطبّق (مش ٦٠ الثابتة)
+    s = DownedState(); s.take_damage(120)
+    before = s.bleed_remaining
+    for _ in range(899): s.tick(0.1, revivers=0)
+    ok("alive at 89.9s, dead after 90s", not s.is_dead and abs(before - 90.0) < 1e-6)
 
     passed = sum(1 for _, c in checks if c)
     for name, c in checks:

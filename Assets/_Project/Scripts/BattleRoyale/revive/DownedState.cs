@@ -15,6 +15,28 @@ namespace Awlamy.BattleRoyale.Downed
         public bool IsDead { get; private set; }
 
         public float BleedOutSeconds { get; set; } = 60f;
+
+        /// <summary>
+        /// مدة النزيف لكل مرة ينزل فيها اللاعب: الأولى ٩٠، التانية ٦٠، التالتة ٣٠، الرابعة وأي مرة بعدها ١٥.
+        /// آخر رقم في المصفوفة بيتكرر لكل اللي بعده.
+        /// </summary>
+        public float[] BleedOutTiersSeconds { get; set; } = { 90f, 60f, 30f, 15f };
+
+        /// <summary>عدد مرات النزول في الماتش — بيزيد مع كل مرة وبيرجع صفر بـ Reset().</summary>
+        public int DownCount { get; private set; }
+
+        /// <summary>مدة النزيف اللي هتتطبق على المرة الجاية (قبل ما ينزل).</summary>
+        public float NextBleedOutSeconds => TierForDown(DownCount);
+
+        float TierForDown(int downIndex)
+        {
+            var tiers = BleedOutTiersSeconds;
+            if (tiers == null || tiers.Length == 0) return BleedOutSeconds;
+            int i = downIndex < 0 ? 0 : downIndex;
+            if (i >= tiers.Length) i = tiers.Length - 1;
+            float v = tiers[i];
+            return v > 0f ? v : BleedOutSeconds;
+        }
         public float ReviveSeconds { get; set; } = 6f;
         public float ReviveRangeMeters { get; set; } = 4f;
         public float ReviveHealthFraction { get; set; } = 0.3f;
@@ -132,6 +154,9 @@ namespace Awlamy.BattleRoyale.Downed
         {
             IsDowned = true;
             ReviveProgress = 0f;
+            // النزيف مش رقم ثابت: كل مرة ينزل بيبقى أقصر (٩٠ → ٦٠ → ٣٠ → ١٥)
+            BleedOutSeconds = TierForDown(DownCount);
+            DownCount++;
             BleedOutRemaining = BleedOutSeconds;
             OnDowned?.Invoke();
             OnProgressChanged?.Invoke(0f);
@@ -163,6 +188,8 @@ namespace Awlamy.BattleRoyale.Downed
             Health = MaxHealth;
             ReviveProgress = 0f;
             BleedOutRemaining = 0f;
+            DownCount = 0;
+            BleedOutSeconds = TierForDown(0);
         }
     }
 }
