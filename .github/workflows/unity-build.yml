@@ -8,7 +8,7 @@ jobs:
       # ١-١ (main): الـcheckout بـlfs:true بيقع (exit 2) على ٨ أوبجكتس LFS مش موجودة على
       # السيرفر (٧ موديلات فوتون ديمو + ReadMeImg.PNG) — وده كان بيمنع البناء قبل الرخصة.
       # بنسحب الموجود best-effort ونكمّل.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           lfs: false
       - name: LFS best-effort
@@ -30,11 +30,17 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL 2>/dev/null || true
           df -h / | tail -1
-      - uses: actions/cache@v4
+      # ١-١ (main): الرن #9 قعد ٥٧:٥٨ والسبب في اللوج «Library folder does not exist» — يعني كل
+      # بناء بيعيد استيراد المشروع من الصفر. المفتاح هنا من محتوى ProjectSettings + Packages +
+      # Assets/**/*.meta، فبيتغير لما المشروع نفسه يتغير بس، وrestore-keys بترجع لأقرب نسخة قبله.
+      - name: Cache Library
+        id: cache
+        uses: actions/cache@v6
         with:
           path: Library
-          key: Library-Android-${{ github.run_number }}
-          restore-keys: Library-Android-
+          key: Library-Android-${{ runner.os }}-${{ hashFiles('ProjectSettings/**', 'Packages/**', 'Assets/**/*.meta') }}
+          restore-keys: |
+            Library-Android-${{ runner.os }}-
       # ١-١: الرن 53095927497 قعد ٤٥ دقيقة في الخطوة دي وآخر خرج كان 06:13:58Z وبعدها
       # صمت ١٣ دقيقة = معلّق. سقف واضح بدل انتظار مفتوح.
       - uses: game-ci/unity-builder@v4
@@ -57,12 +63,13 @@ jobs:
         run: |
           set -uo pipefail
           APK=$(find build -name '*.apk' | head -1)
+          echo "GATE cache_hit=${{ steps.cache.outputs.cache-hit }}"
           echo "GATE apk=$APK apk_bytes=$(stat -c %s "$APK")"
           echo "GATE unity=$(grep -m1 m_EditorVersion ProjectSettings/ProjectVersion.txt)"
           BT=/usr/local/lib/android/sdk/build-tools/34.0.0
           "$BT/apksigner" verify --print-certs "$APK" | head -6 || echo "GATE signature=FAIL"
           echo "GATE signature_ok=$("$BT/apksigner" verify "$APK" >/dev/null 2>&1 && echo true || echo false)"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: build-Android
           path: build
