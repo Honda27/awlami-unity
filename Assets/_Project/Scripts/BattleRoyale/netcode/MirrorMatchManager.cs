@@ -49,6 +49,15 @@ namespace Awlamy.BattleRoyale.Netcode
             SyncPlayerCount();
         }
 
+        // أول ما لاعب يتصل: فريق على السيرفر فوراً
+        public override void OnServerConnect(NetworkConnectionToClient conn)
+        {
+            base.OnServerConnect(conn);
+            string team = AssignTeam(conn);
+            Debug.Log("MATCH_CONNECT conn=" + conn.connectionId + " team=" + (team ?? "none")
+                      + " players=" + PlayerCount);
+        }
+
         // الفصل: الصف والاتصال بيتشالوا، والخانة بتترجّع للفرق
         public override void OnServerDisconnect(NetworkConnectionToClient conn)
         {

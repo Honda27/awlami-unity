@@ -59,6 +59,13 @@ jobs:
           key: bee-Android-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
             bee-Android-${{ runner.os }}-
+      # بوابة التوصيل: رمز ملوش مستدعي خارج ملفه = ميزة مش موجودة.
+      # REPORT افتراضيًا في الأداة، وهنا بنشددها لـ--fail-on-dead بعد ما الـ١٣ اتوصلوا.
+      - name: wiring gate
+        run: |
+          set -uo pipefail
+          python3 gate/u_wiring.py --root Assets --config gate/wiring_required.json --fail-on-dead
+
       - uses: game-ci/unity-builder@v4
         timeout-minutes: 75
         env:

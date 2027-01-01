@@ -90,6 +90,7 @@ namespace Awlamy.Loot
             if (item == null) { Debug.Log("PICKUP_GRANT_NULL id=" + definitionId); return; }
 
             inv.Add(item, 1);
+            Awlamy.UI.AwlamyInventoryBoot.Add(definitionId, 1);
             Debug.Log("PICKUP_GRANT id=" + definitionId + " amount=1");
         }
 

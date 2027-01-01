@@ -1,0 +1,18 @@
+{
+  "_note": "الرموز اللي لازم يكون لها مستدعي خارج ملفها. كل وكيل يضيف الميزة بتاعته هنا أول ما يكتبها — القايمة دي هي اللي بتمنع إن ميزة تتدفع ومحدش بينادي عليها. قواعد: (١) اسم مميز مش عام زي Init أو Update. (٢) declared_in = اسم الملف اللي بيعرّف الرمز. (٣) why = ليه الرمز ده مهم، بلغة صاحب الشغل.",
+  "required": [
+    {"symbol": "TryStartMatch", "declared_in": "MirrorMatchManager.cs", "why": "بداية الماتش على السيرفر — من غيرها MatchStarted بيفضل false"},
+    {"symbol": "AssignTeam", "declared_in": "MirrorMatchManager.cs", "why": "توزيع الفرق عند دخول اللاعب — من غيرها مفيش زمايل للإنعاش"},
+    {"symbol": "BeginMatch", "declared_in": "LootSpawner.cs", "why": "بداية الماتش هي اللي بتخلي اللوت يشتغل"},
+    {"symbol": "EndMatch", "declared_in": "LootSpawner.cs", "why": "من غيرها اللوت بيفضل يتفرّخ بعد نهاية الماتش"},
+    {"symbol": "NotifyPickedUp", "declared_in": "LootSpawner.cs", "why": "من غيرها عدّاد اللوت الحي ما بينقصش"},
+    {"symbol": "new LootRoller", "declared_in": "LootRoller.cs", "why": "الرولر لازم يتعمل مرة لكل ماتش ببذرة معروفة"},
+    {"symbol": "new InventoryCore", "declared_in": "InventoryCore.cs", "why": "من غير instance الجيب مش موجود"},
+    {"symbol": "DrainAll", "declared_in": "InventoryCore.cs", "why": "إسقاط الأغراض عند الموت — من غيرها الغرض بيختفي"},
+    {"symbol": "RequestAdRevive", "declared_in": "DownedReviveController.cs", "why": "زرار الإنعاش بالإعلان لازم يكون موصول بالواجهة"},
+    {"symbol": "ApplyRemoteReviveProgress", "declared_in": "DownedReviveController.cs", "why": "مزامنة تقدم الإنعاش على الكلاينتات"},
+    {"symbol": "ApplyRemoteDowned", "declared_in": "DownedReviveController.cs", "why": "لازم يتنادى من المحوّل الشبكي عند السقوط"},
+    {"symbol": "EarnFromRewardedAd", "declared_in": "Wallet.cs", "why": "لو محدش بيناديها، مفيش عملة بتتكسب"},
+    {"symbol": "Spend", "declared_in": "Wallet.cs", "why": "لو محدش بيصرف، الاقتصاد اتجاه واحد"}
+  ]
+}

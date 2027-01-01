@@ -3,6 +3,7 @@
 //
 // سطور التحقق: DOWNEDHUD_OK canvas=1 bar=1 · DOWNEDHUD_BIND player=… · DOWNEDHUD_FAIL :: …
 
+using Awlamy.BattleRoyale.Downed;
 using Awlamy.BattleRoyale.Hud;
 using TMPro;
 using UnityEngine;
@@ -17,6 +18,7 @@ namespace Awlamy.UI
         Image _bar;
         TMP_Text _countdown;
         TMP_Text _prompt;
+        GameObject _reviveBtn;
         bool _bound;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -74,6 +76,17 @@ namespace Awlamy.UI
 
             // المكوّن على الكانفس مش على _root — لو حطيته على _root اللي بيتقفل،
             // الـUpdate بتاعه بيقف ومش بيرسم تاني أبداً.
+            // زرار الإنعاش بالإعلان — بيظهر بس وهو نازل
+            _reviveBtn = new GameObject("ReviveAdButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            _reviveBtn.transform.SetParent(canvasGo.transform, false);
+            var rrt = (RectTransform)_reviveBtn.transform;
+            rrt.anchorMin = new Vector2(0.5f, 0.26f);
+            rrt.anchorMax = new Vector2(0.5f, 0.26f);
+            rrt.sizeDelta = new Vector2(360f, 110f);
+            _reviveBtn.GetComponent<Image>().color = new Color(0.95f, 0.55f, 0.15f, 0.95f);
+            _reviveBtn.GetComponent<Button>().onClick.AddListener(OnReviveAdPressed);
+            _reviveBtn.SetActive(false);
+
             _hud = canvasGo.AddComponent<DownedHud>();
             _hud.Bind(null, _root, _bar, _countdown, _prompt);
             _root.SetActive(false);
@@ -103,8 +116,27 @@ namespace Awlamy.UI
             rt.offsetMax = Vector2.zero;
         }
 
+        // زرار الإنعاش: بينادي السيرفر الأول، والسيرفر هو اللي بيوافق
+        void OnReviveAdPressed()
+        {
+            DownedReviveController ctl = null;
+            foreach (var c in FindObjectsOfType<DownedReviveController>())
+            {
+                if (c != null && c.isLocalPlayer) { ctl = c; break; }
+            }
+            if (ctl == null) { Debug.Log("REVIVE_BTN_NOCTRL"); return; }
+            Debug.Log("REVIVE_BTN pressed");
+            ctl.RequestAdRevive();
+        }
+
         void Update()
         {
+            if (_hud != null && _reviveBtn != null)
+            {
+                bool downed = _player != null && _player.IsDowned;
+                if (_reviveBtn.activeSelf != downed) _reviveBtn.SetActive(downed);
+            }
+
             if (_bound || _hud == null) return;
 
             PlayerStateMachine local = null;

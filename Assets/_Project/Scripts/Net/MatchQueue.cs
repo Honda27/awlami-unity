@@ -56,7 +56,12 @@ public class MatchQueue : NetworkBehaviour
             if (e.Conn == conn) { Debug.Log($"QUEUE_DUPLICATE conn={conn.connectionId}"); return; }
 
         _queue.Add(new Entry { Conn = conn, JoinedAt = NetworkTime.time, Name = playerName });
-        Debug.Log($"QUEUE_JOIN conn={conn.connectionId} name={playerName} count={_queue.Count}");
+
+        // الفريق بيتعيّن من هنا — مسار خارجي حقيقي لميرور ماتش مانجر
+        var mm = Awlamy.BattleRoyale.Netcode.MirrorMatchManager.Instance;
+        string team = mm != null ? mm.AssignTeam(conn) : null;
+
+        Debug.Log($"QUEUE_JOIN conn={conn.connectionId} name={playerName} count={_queue.Count} team={team ?? "none"}");
     }
 
     [Server]

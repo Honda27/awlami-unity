@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+u_wiring.py — بوابة التوصيل: الرمز اللي ملوش مستدعي خارج ملفه = ميزة مش موجودة.
+
+السبب اللي اتكتبت عشانه (١ يناير ٢٠٢٧):
+  LootSpawner.BeginMatch و NotifyPickedUp و new InventoryCore — التلاتة موجودين،
+  ومفيش ولا سطر بيناديهم. الكود بيترجم، والاختبارات بتعدّي، والميزة مش شغالة.
+  مفيش بوابة كانت بتمسك ده، لأن كل البوابات بتسأل «الكود صح؟» ومحدش بيسأل
+  «الكود بيتنادى منين؟».
+
+القاعدة:
+  - المستدعي الخارجي = ظهور الرمز في ملف غير الملف اللي بيعرّفه.
+  - التعليقات والسترينج بيتشالوا قبل العدّ: ذكر الرمز في تعليق مش نداء.
+    (ده درس §١١: عدّاد بيعدّ الأسطر جوه التعليقات أعطى أرقامًا غلط.)
+  - رمز بيتنادى من جوه ملفه بس (زي NotifyPickedUp() جوّه NotifyPickedUp(GameObject))
+    مش مستدعي خارجي.
+
+الحالات:
+  OK          مستدعي خارجي موجود
+  DEAD        صفر مستدعي خارجي  ← العيب
+  INCOMPLETE  مقدرناش نقرا كل الملفات ← مفيش حكم
+
+الوضع الافتراضي REPORT (exit 0) — البوابة اللي بتفشل على مشروع سليم أسوأ من لا بوابة.
+FAIL بـ --fail-on-dead بس.
+
+الاستخدام:
+  python3 u_wiring.py --root /path/to/Assets                       # تقرير
+  python3 u_wiring.py --root Assets --config wiring_required.json  # رموز مخصصة
+  python3 u_wiring.py --root Assets --fail-on-dead                 # بوابة
+  python3 u_wiring.py --selftest                                   # ٦ حالات
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+
+EXTS = (".cs",)
+
+# ---------------------------------------------------------------- قراءة الكود
+
+def strip_code(text):
+    """يشيل // و /* */ والسترينج والحروف، ويسيب الأسطر زي ما هي."""
+    out = []
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+        if c == "/" and nxt == "/":
+            while i < n and text[i] != "\n":
+                i += 1
+        elif c == "/" and nxt == "*":
+            i += 2
+            while i + 1 < n and not (text[i] == "*" and text[i + 1] == "/"):
+                if text[i] == "\n":
+                    out.append("\n")
+                i += 1
+            i += 2
+        elif c == '"':
+            verbatim = i > 0 and text[i - 1] == "@"
+            i += 1
+            while i < n:
+                if text[i] == "\\" and not verbatim:
+                    i += 2
+                    continue
+                if text[i] == '"':
+                    if verbatim and i + 1 < n and text[i + 1] == '"':
+                        i += 2
+                        continue
+                    i += 1
+                    break
+                if text[i] == "\n":
+                    if not verbatim:
+                        break
+                    out.append("\n")
+                i += 1
+            out.append('""')
+        elif c == "'":
+            i += 1
+            while i < n:
+                if text[i] == "\\":
+                    i += 2
+                    continue
+                if text[i] == "'":
+                    i += 1
+                    break
+                if text[i] == "\n":
+                    break
+                i += 1
+            out.append("''")
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def iter_sources(root):
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in ("obj", "bin", ".git", "Library", "Temp")]
+        for fn in filenames:
+            if fn.lower().endswith(EXTS):
+                yield os.path.join(dirpath, fn)
+
+
+def load_corpus(root):
+    files, failed = {}, []
+    for path in iter_sources(root):
+        try:
+            with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                files[path] = strip_code(fh.read())
+        except OSError as exc:
+            failed.append((path, str(exc)))
+    return files, failed
+
+
+# ------------------------------------------------------------------- الفحص
+
+DEFAULT_REQUIRED = [
+    {"symbol": "BeginMatch", "declared_in": "LootSpawner.cs",
+     "why": "بداية الماتش هي اللي بتخلي اللوت يشتغل"},
+    {"symbol": "NotifyPickedUp", "declared_in": "LootSpawner.cs",
+     "why": "من غيرها عدّاد اللوت الحي ما بينقصش"},
+    {"symbol": "new InventoryCore", "declared_in": "InventoryCore.cs",
+     "why": "الكلاس ده لو محدش عمله instance، الجيب مش موجود"},
+]
+
+
+def check_symbol(symbol, declared_in, corpus):
+    pattern = re.compile(r"(?<![\w])" + re.escape(symbol) + r"(?![\w])")
+    hits = {}
+    for path, code in corpus.items():
+        count = len(pattern.findall(code))
+        if count:
+            hits[path] = count
+    if declared_in:
+        declaring = [p for p in corpus if os.path.basename(p) == declared_in]
+        if not declaring:
+            return "DECLARATION_NOT_FOUND", 0, hits
+        external = sum(c for p, c in hits.items() if p not in declaring)
+        nfiles = len([p for p in hits if p not in declaring])
+        return ("OK" if external else "DEAD"), nfiles, hits
+    # مفيش declared_in: الملف اللي فيه أكبر عدد ظهور هو المعرّف
+    if not hits:
+        return "NOT_FOUND", 0, hits
+    declaring = max(hits, key=lambda p: hits[p])
+    external_files = [p for p in hits if p != declaring]
+    return ("OK" if external_files else "DEAD"), len(external_files), hits
+
+
+def run(root, config_path, fail_on_dead, verbose):
+    corpus, failed = load_corpus(root)
+    total = len(corpus) + len(failed)
+
+    required = DEFAULT_REQUIRED
+    if config_path:
+        with open(config_path, "r", encoding="utf-8") as fh:
+            required = json.load(fh)
+        if isinstance(required, dict):
+            required = required.get("required", [])
+
+    print("ROOT %s" % root)
+    print("FILES read=%d total=%d" % (len(corpus), total))
+    for path, err in failed:
+        print("READ_FAIL %s :: %s" % (path, err))
+
+    dead = ok = 0
+    rows = []
+    for entry in required:
+        symbol = entry["symbol"]
+        declared_in = entry.get("declared_in")
+        status, nfiles, hits = check_symbol(symbol, declared_in, corpus)
+        rows.append((status, symbol, declared_in or "?", nfiles, hits, entry.get("why", "")))
+
+    for status, symbol, declared_in, nfiles, hits, why in sorted(rows, key=lambda r: (r[0] != "DEAD", r[1])):
+        print("WIRING symbol=%s declared_in=%s caller_files=%d status=%s :: %s"
+              % (symbol, declared_in, nfiles, status, why))
+        if verbose and status != "OK":
+            for path, count in sorted(hits.items()):
+                print("    hit %s x%d" % (os.path.relpath(path, root), count))
+        if status == "OK":
+            ok += 1
+        elif status == "DEAD":
+            dead += 1
+
+    if failed:
+        overall = "INCOMPLETE"
+    elif dead:
+        overall = "REPORT"
+    else:
+        overall = "PASS"
+
+    print("SUMMARY symbols=%d ok=%d dead=%d files_read=%d/%d status=%s"
+          % (len(required), ok, dead, len(corpus), total, overall))
+
+    if fail_on_dead and dead and not failed:
+        print("VERDICT FAIL :: %d رمز ملوش مستدعي خارج ملفه" % dead)
+        return 1
+    print("VERDICT %s" % ("REPORT" if dead else overall))
+    return 0
+
+
+# ------------------------------------------------------------------ selftest
+
+def selftest():
+    root = tempfile.mkdtemp(prefix="uwiring-")
+    try:
+        os.makedirs(os.path.join(root, "Loot"))
+        os.makedirs(os.path.join(root, "UI"))
+
+        # ١) رمز بيتنادى من ملف تاني → OK
+        with open(os.path.join(root, "Loot", "Called.cs"), "w", encoding="utf-8") as fh:
+            fh.write("public sealed class Called { public void BeginMatch(int seed) { } }\n")
+        with open(os.path.join(root, "UI", "Caller.cs"), "w", encoding="utf-8") as fh:
+            fh.write("class Caller { void Go(Called c) { c.BeginMatch(1); } }\n")
+
+        # ٢) رمز بيتنادى من جوه ملفه بس → DEAD
+        with open(os.path.join(root, "Loot", "SelfOnly.cs"), "w", encoding="utf-8") as fh:
+            fh.write("class SelfOnly {\n"
+                     "  public void SelfOnlySymbol() { }\n"
+                     "  public void SelfOnlySymbol(GameObject g) { SelfOnlySymbol(); }\n"
+                     "}\n")
+
+        # ٣) الرمز مذكور في تعليق فقط → لازم يفضل DEAD
+        with open(os.path.join(root, "Loot", "Commented.cs"), "w", encoding="utf-8") as fh:
+            fh.write("class Commented {\n"
+                     "  public void CommentOnly() { }\n"
+                     "  // Caller بيستخدم CommentOnly بره\n"
+                     "  /* new InventoryCore */\n"
+                     "}\n")
+
+        # ٤) الرمز في سترينج فقط → DEAD
+        with open(os.path.join(root, "Loot", "InString.cs"), "w", encoding="utf-8") as fh:
+            fh.write('class InString { public void StringOnly() { Debug.Log("StringOnly شغال"); } }\n')
+
+        # ٥) `new InventoryCore` في ملف تاني → OK
+        with open(os.path.join(root, "Loot", "InventoryCore.cs"), "w", encoding="utf-8") as fh:
+            fh.write("public sealed class InventoryCore { public InventoryCore(int c) { } }\n")
+        with open(os.path.join(root, "UI", "Binder.cs"), "w", encoding="utf-8") as fh:
+            fh.write("class Binder { object o = new InventoryCore(20); }\n")
+
+        # ٦) declared_in مش موجود → DECLARATION_NOT_FOUND
+        corpus, failed = load_corpus(root)
+        assert not failed, failed
+
+        cases = []
+        cases.append(("called-elsewhere", check_symbol("BeginMatch", "Called.cs", corpus)[0], "OK"))
+        cases.append(("self-call-only", check_symbol("SelfOnlySymbol", "SelfOnly.cs", corpus)[0], "DEAD"))
+        cases.append(("comment-only", check_symbol("CommentOnly", "Commented.cs", corpus)[0], "DEAD"))
+        cases.append(("string-only", check_symbol("StringOnly", "InString.cs", corpus)[0], "DEAD"))
+        cases.append(("new-inventory", check_symbol("new InventoryCore", "InventoryCore.cs", corpus)[0], "OK"))
+        cases.append(("no-declaration", check_symbol("BeginMatch", "Missing.cs", corpus)[0], "DECLARATION_NOT_FOUND"))
+
+        passed = 0
+        for name, got, want in cases:
+            okc = got == want
+            passed += 1 if okc else 0
+            print("CASE %-18s got=%-22s want=%-22s %s" % (name, got, want, "PASS" if okc else "FAIL"))
+        print("SELFTEST %d/%d" % (passed, len(cases)))
+        return 0 if passed == len(cases) else 1
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="بوابة التوصيل: رمز بلا مستدعي خارجي = عيب")
+    ap.add_argument("--root", help="جذر المشروع اللي فيه ملفات .cs")
+    ap.add_argument("--config", help="JSON فيه قائمة الرموز المطلوبة")
+    ap.add_argument("--fail-on-dead", action="store_true", help="اخرج بـ1 لو فيه رمز ميت")
+    ap.add_argument("--verbose", action="store_true", help="اطبع مواضع الظهور")
+    ap.add_argument("--selftest", action="store_true", help="اختبر البوابة نفسها")
+    args = ap.parse_args(argv)
+
+    if args.selftest:
+        return selftest()
+    if not args.root:
+        ap.error("--root مطلوب (أو --selftest)")
+    if not os.path.isdir(args.root):
+        print("ROOT_MISSING %s" % args.root)
+        print("SUMMARY symbols=0 ok=0 dead=0 files_read=0/0 status=INCOMPLETE")
+        return 0
+    return run(args.root, args.config, args.fail_on_dead, args.verbose)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
