@@ -15,7 +15,7 @@
 workflows:
   android-awlamy:
     name: Awlamy Zone — Android (compile ثم APK)
-    instance_type: linux_x2
+    instance_type: linux_x1
     max_build_duration: 120
     environment:
       groups:
