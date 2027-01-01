@@ -66,6 +66,22 @@ jobs:
           set -uo pipefail
           python3 gate/u_wiring.py --root Assets --config gate/wiring_required.json --fail-on-dead
 
+      # بوابة كود المحرر: أي UnityEditor بره #if UNITY_EDITOR بيموت على أندرويد
+      # بعد ما كل حاجة تبان شغالة. الاستثناءين معروفين ومبرَّرين (asmdef Editor-only
+      # و#if !PHOTON_UNITY_NETWORKING)، وأي واحد جديد بيفشّل البناء.
+      - name: editor-only gate
+        run: |
+          set -uo pipefail
+          python3 gate/u_editor.py --root Assets > /tmp/editor_gate.txt 2>&1 || true
+          tail -5 /tmp/editor_gate.txt || true
+          ALL=$(grep -c '^EDITOR_USE' /tmp/editor_gate.txt || true)
+          KNOWN=$(grep -cE '^EDITOR_USE file=(Mirror/CompilerSymbols/PreprocessorDefine\.cs|Photon/PhotonRealtime/Code/Unity/PhotonAppSettings\.cs)' /tmp/editor_gate.txt || true)
+          echo "GATE editor_use total=$ALL known=$KNOWN new=$((ALL-KNOWN))"
+          grep '^EDITOR_USE' /tmp/editor_gate.txt || true
+          if [ "$ALL" -gt "$KNOWN" ]; then
+            echo "::error::UnityEditor usage outside #if UNITY_EDITOR — بيموت على أندرويد"
+            exit 1
+          fi
       - name: ensure build dir
         run: mkdir -p build
       - uses: game-ci/unity-builder@v4
