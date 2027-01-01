@@ -34,6 +34,47 @@ public class AuthService : IAuthService
         Instance = this;
     }
 
+    // ── دخول جوجل ────────────────────────────────────────────
+    // ناكاما بتقبل توكن جوجل (AuthenticateGoogleAsync). اللي ناقص هو مصدر التوكن:
+    // مفيش أي مزوّد Google Sign-In في المشروع، فبيتسجل AUTH_SKIP بسبب واضح.
+    public async Task<bool> SignInWithGoogleAsync()
+    {
+        var idToken = GoogleTokenProvider.GetIdToken();
+        if (string.IsNullOrEmpty(idToken))
+        {
+            Debug.Log("AUTH_SKIP google :: مفيش مزوّد توكن جوجل في المشروع (Google Sign-In / Firebase Auth)");
+            return false;
+        }
+        return await SignInWithGoogleTokenAsync(idToken);
+    }
+
+    public async Task<bool> SignInWithGoogleTokenAsync(string idToken)
+    {
+        if (_client == null) { Debug.LogError("AUTH_FAIL google :: مفيش client — NakamaConfig ناقص"); return false; }
+        if (string.IsNullOrEmpty(idToken)) { Debug.Log("AUTH_FAIL google :: توكن فاضي"); return false; }
+        try
+        {
+            var m = _client.GetType().GetMethod("AuthenticateGoogleAsync");
+            if (m == null) { Debug.Log("AUTH_SKIP google :: AuthenticateGoogleAsync مش موجود في SDK ناكاما"); return false; }
+
+            var ps = m.GetParameters();
+            var args = new object[ps.Length];
+            args[0] = idToken;
+            for (int i = 1; i < ps.Length; i++)
+                args[i] = ps[i].HasDefaultValue ? ps[i].DefaultValue
+                        : (ps[i].ParameterType.IsValueType ? Activator.CreateInstance(ps[i].ParameterType) : null);
+
+            var task = m.Invoke(_client, args) as Task<ISession>;
+            if (task == null) { Debug.Log("AUTH_FAIL google :: النتيجة مش Task<ISession>"); return false; }
+
+            var s = await task;
+            _session = s;
+            Debug.Log("AUTH_OK google user=" + s.UserId + " name=" + s.Username);
+            return true;
+        }
+        catch (Exception e) { Debug.Log("AUTH_FAIL google :: " + e.GetType().Name + " " + e.Message); return false; }
+    }
+
     private static void Retry(Func<Task<ISession>> call, Action<ISession> onSession, Action<string> onFail)
     {
         // محاولتين إضافيتين بتأخير ١ ث و٢ ث
@@ -100,5 +141,60 @@ public class AuthService : IAuthService
         GameManager.Instance.LocalPlayerId = PlayerId;
         GameManager.Instance.LocalPlayerName = string.IsNullOrEmpty(PlayerName) ? "Player" : PlayerName;
         Debug.Log($"GATE_ID source=nakama id={PlayerId} name={GameManager.Instance.LocalPlayerName} expires={_session?.ExpireTime}");
+    }
+}
+
+/// <summary>
+/// بيجيب Google ID token من أي مزوّد موجود في المشروع، من غير أي اعتماد وقت الترجمة.
+/// الترتيب: Google Sign-In الرسمي → Firebase Auth. لو مفيش، بيرجّع null بسبب في اللوج.
+/// </summary>
+public static class GoogleTokenProvider
+{
+    public static string GetIdToken()
+    {
+        var t = FindType("Google.GoogleSignIn");
+        if (t != null)
+        {
+            try
+            {
+                var def = t.GetProperty("DefaultInstance", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                var inst = def?.GetValue(null);
+                var user = inst?.GetType().GetProperty("CurrentUser")?.GetValue(inst);
+                var auth = user?.GetType().GetProperty("Authentication")?.GetValue(user);
+                var tok = auth?.GetType().GetProperty("IdToken")?.GetValue(auth) as string;
+                if (!string.IsNullOrEmpty(tok)) { Debug.Log("AUTH_OK google_provider=GoogleSignIn"); return tok; }
+            }
+            catch (Exception e) { Debug.Log("AUTH_FAIL google_signin :: " + e.GetType().Name); }
+        }
+
+        var fb = FindType("Firebase.Auth.FirebaseAuth");
+        if (fb != null)
+        {
+            try
+            {
+                var inst = fb.GetProperty("DefaultInstance", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.GetValue(null);
+                var user = inst?.GetType().GetProperty("CurrentUser")?.GetValue(inst);
+                if (user != null)
+                {
+                    var taskObj = user.GetType().GetMethod("TokenAsync", new[] { typeof(bool) })?.Invoke(user, new object[] { false }) as Task<object>;
+                    if (taskObj != null) Debug.Log("AUTH_WAIT firebase_token_async :: توكن Firebase بيتجاب لازماً بالـawait");
+                }
+                Debug.Log("AUTH_SKIP firebase :: SDK موجود بس سحب التوكن محتاج مسار async");
+            }
+            catch (Exception e) { Debug.Log("AUTH_FAIL firebase :: " + e.GetType().Name); }
+        }
+
+        return null;
+    }
+
+    static Type FindType(string full)
+    {
+        foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            Type t = null;
+            try { t = a.GetType(full); } catch { }
+            if (t != null) return t;
+        }
+        return null;
     }
 }

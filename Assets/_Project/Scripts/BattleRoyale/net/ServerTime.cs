@@ -22,7 +22,7 @@ namespace Awlamy.BattleRoyale.Net
 
         [Header("المصدر")]
         [Tooltip("أي عنوان بيرجّع ترويسة Date — عنوان Nakama مثلاً")]
-        [SerializeField] string _url = "http://nl-ams04.altare.global:30957";
+        [SerializeField] string _url = "https://nl-ams04.altare.global:30957";
         [SerializeField] int _resyncSeconds = 600;
         [SerializeField] int _timeoutSeconds = 6;
 

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61c9ebe5ddfce86afd46f9a46de6ad6d, type: 3}
   m_Name: NakamaConfig
   m_EditorClassIdentifier: 
-  scheme: http
+  scheme: https
   host: nl-ams04.altare.global
   port: 30957
   serverKey: 

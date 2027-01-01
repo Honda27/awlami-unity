@@ -9,7 +9,7 @@ namespace Awlamy.Net
     public class NakamaConfig : ScriptableObject
     {
         [Header("السيرفر")]
-        public string scheme = "http";
+        public string scheme = "https";
         public string host = "nl-ams04.altare.global";
         public int port = 30957;
         // مفتاح السيرفر مش بيتحط في البناء: اللي بيفك الـAPK بيقراه. بيتقرأ وقت التشغيل من
