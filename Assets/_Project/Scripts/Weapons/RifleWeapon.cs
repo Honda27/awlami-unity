@@ -7,13 +7,22 @@ public class RifleWeapon : WeaponBase
     [SerializeField] private GameObject _hitEffectPrefab;
     [SerializeField] private GunfireController _gunVFX;
 
+    [Header("Stats — القيم دي هي اللي كانت مكتوبة جوه Start() بالظبط")]
+    [Tooltip("الضرر. الافتراضي 20 زي ما كان.")]
+    [SerializeField] private int _damage = 20;
+    [Tooltip("طلقات في الثانية. الافتراضي 8 زي ما كان.")]
+    [SerializeField] private float _fireRate = 8f;
+    [SerializeField] private int _magSize = 30;
+    [SerializeField] private float _reloadTime = 2f;
+    [SerializeField] private float _range = 150f;
+
     protected override void Start()
     {
-        Damage = 20;
-        FireRate = 8f;
-        MagSize = 30;
-        ReloadTime = 2f;
-        Range = 150f;
+        Damage = _damage;
+        FireRate = _fireRate;
+        MagSize = _magSize;
+        ReloadTime = _reloadTime;
+        Range = _range;
         base.Start();
     }
 

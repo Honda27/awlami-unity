@@ -9,13 +9,21 @@ public class SniperWeapon : WeaponBase
     private bool _isScoped;
     private Camera _cam;
 
+    [Header("Stats — القيم دي هي اللي كانت مكتوبة جوه Start() بالظبط")]
+    [SerializeField] private int _damage = 90;
+    [Tooltip("طلقات في الثانية. الافتراضي 0.5 زي ما كان.")]
+    [SerializeField] private float _fireRate = 0.5f;
+    [SerializeField] private int _magSize = 5;
+    [SerializeField] private float _reloadTime = 3f;
+    [SerializeField] private float _range = 500f;
+
     protected override void Start()
     {
-        Damage = 90;
-        FireRate = 0.5f;  // slow, bolt-action feel
-        MagSize = 5;
-        ReloadTime = 3f;
-        Range = 500f;
+        Damage = _damage;
+        FireRate = _fireRate;
+        MagSize = _magSize;
+        ReloadTime = _reloadTime;
+        Range = _range;
         base.Start();
         _cam = Camera.main;
         _normalFOV = _cam.fieldOfView;

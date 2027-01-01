@@ -4,6 +4,23 @@ public class PistolWeapon : WeaponBase
 {
     [SerializeField] private GameObject _hitEffectPrefab;
 
+    [Header("Stats — نفس قيم WeaponBase الافتراضية، مفيش تغيير في السلوك")]
+    [SerializeField] private int _damage = 25;
+    [SerializeField] private float _fireRate = 2f;
+    [SerializeField] private int _magSize = 12;
+    [SerializeField] private float _reloadTime = 1.5f;
+    [SerializeField] private float _range = 100f;
+
+    protected override void Start()
+    {
+        Damage = _damage;
+        FireRate = _fireRate;
+        MagSize = _magSize;
+        ReloadTime = _reloadTime;
+        Range = _range;
+        base.Start();
+    }
+
     protected override void Shoot()
     {
         Transform cam = Camera.main.transform;
