@@ -564,3 +564,14 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
 - **السبب الجذري للـCS0433:** `Assembly-CSharp-Editor` بياخد **auto-reference** لكل asmdef، فبيشوف نسختين من نفس النوع. الـasmdef اللي عملته حل مشكلة ملفين بس؛ أي ملف Editor تاني بيلاقي نفس التصادم — وده اللي حصل.
 - **الإصلاح:** `autoReferenced: false` على `LRT.Smith.Loot.asmdef` و`Reshyl.Inventory.asmdef` — بكده مفيش **أي** كومبايل بيشوف النسختين. اللي محتاج الباكدج بياخده بـreference صريح (`Reshyl.Inventory.Editor` بالـGUID، و`LRT.Smith.Loot.Editor` و`Awlamy.Inventory.Editor` بالاسم). مفيش مسح ومفيش لمس لمحتوى الباكدج.
 - `NakamaSelfTest.cs`: اتضاف `using Awlamy.Net;`.
+
+## 2027-01-02 — رن #59: التصريف عدّى ✅ (أول مرة)
+- جوب `compile` **success** · ٢٢:٢٤:٤١Z → ٢٢:٤١:٢٣Z = **١٦ دقيقة ٤٢ ثانية** · كوميت `8e58bf5`.
+- جوب `build` بدأ بعده على طول (٢٢:٤١:٣٧Z) — ده أول رن بيوصل لبناء APK.
+- **تصحيح مهم:** جوب `build` بيعتمد على `compile` بس (`needs: compile`). `gates` **workflow منفصل تمامًا** ومش شرط لأي جوب في `unity-build.yml` — فحمرته مش بتوقف البناء.
+
+### `gate/sec_secrets.py` — تصحيح تصنيف مفتاح Firebase
+- **قبل:** مفتاح `google_api_key` في `Assets/google-services.json` كان بيتحسب تسريب → `فحص المشروع` في جوب `gates` أحمر.
+- **بعد:** المفتاح بقى **INFO** (مفتاح عميل بيتحط في كل APK بالتصميم؛ الحماية تقييده في GCP مش إخفاؤه). `private_key` وservice-account لسه **FAIL**.
+- **القياس بعد التطبيق:** `SEC_GATE files_read=8347 fails=0 uncertain=1 status=PASS` · ٥ سطور INFO للمفتاح.
+- `google-services.json` فيه ٥ عملاء: `com.awlami.app` · `com.awlami.honda` · `com.awlami.network` · `com.awlami.t.cash` · **`com.awlamy.zone`** — والأخير هو `applicationIdentifier.Android` في `ProjectSettings.asset`. يعني إعداد فايربيس للباكدج الصح موجود.

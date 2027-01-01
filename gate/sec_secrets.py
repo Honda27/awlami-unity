@@ -42,7 +42,7 @@ def main():
     expect = int(a[a.index("--expect-files") + 1]) if "--expect-files" in a else None
     list_read = "--list-read" in a
 
-    files, read, fails, uncertain = [], 0, [], []
+    files, read, fails, uncertain, info = [], 0, [], [], []
     for dp, dn, fn in os.walk(root):
         dn[:] = [d for d in dn if d not in SKIP_DIRS]
         for f in fn:
@@ -70,6 +70,13 @@ def main():
                     continue
                 sample = mask(m.group(0))
                 item = (rel, i, name, sample)
+                # مفتاح Firebase العميل في google-services.json مش تسريب:
+                # جوجل بتحطه في كل APK بالتصميم، والحماية بتبقى تقييد المفتاح
+                # (اسم الباكدج + بصمة SHA-1) مش إخفاؤه. بنسجّله INFO عشان يفضل مرئي،
+                # وباقي الأنماط (private_key / service account) بتفضل FAIL في نفس الملف.
+                if name == "google_api_key" and os.path.basename(rel) == "google-services.json":
+                    info.append(item)
+                    continue
                 if sev == "FAIL":
                     fails.append(item)
                 else:
@@ -84,6 +91,8 @@ def main():
         print("  FAIL %s:%d · %s · %s" % f)
     for u in uncertain[:20]:
         print("  UNCERTAIN %s:%d · %s · %s" % u)
+    for v in info[:20]:
+        print("  INFO %s:%d · %s · %s · مفتاح عميل Firebase (لازم يكون مقيّد بالباكدج وSHA-1 في GCP)" % v)
     if list_read:
         for rel in files:
             print("  read %s" % rel)
