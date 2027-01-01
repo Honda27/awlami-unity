@@ -43,6 +43,17 @@ public class VegetationBuilder : MonoBehaviour
         public readonly List<Matrix4x4> Trunks = new List<Matrix4x4>();
         public readonly List<Matrix4x4> Foliage = new List<Matrix4x4>();
         public readonly List<Matrix4x4> Rocks = new List<Matrix4x4>();
+
+        // DrawMeshInstanced بتاخد Matrix4x4[] — بنحتفظ بالنسخة ونعملها مرة واحدة عند الإضافة،
+        // مش ToArray() كل فريم لكل خلية (كان تخصيص مستمر في مسار الرسم).
+        Matrix4x4[] _trunkArr, _foliageArr, _rockArr;
+        public Matrix4x4[] TrunkArray => _trunkArr ??= Trunks.ToArray();
+        public Matrix4x4[] FoliageArray => _foliageArr ??= Foliage.ToArray();
+        public Matrix4x4[] RockArray => _rockArr ??= Rocks.ToArray();
+
+        public void AddTrunk(Matrix4x4 m) { Trunks.Add(m); _trunkArr = null; }
+        public void AddFoliage(Matrix4x4 m) { Foliage.Add(m); _foliageArr = null; }
+        public void AddRock(Matrix4x4 m) { Rocks.Add(m); _rockArr = null; }
     }
 
     private readonly Dictionary<Vector2Int, Cell> _cells = new Dictionary<Vector2Int, Cell>();
@@ -119,8 +130,8 @@ public class VegetationBuilder : MonoBehaviour
 
             var cell = CellAt(p);
             var m = Matrix4x4.TRS(p, Quaternion.Euler(0f, rot, 0f), new Vector3(w, h, w));
-            cell.Trunks.Add(m);
-            cell.Foliage.Add(m);
+            cell.AddTrunk(m);
+            cell.AddFoliage(m);
             _treeCount++;
         }
     }
@@ -142,7 +153,7 @@ public class VegetationBuilder : MonoBehaviour
             float s = Mathf.Lerp(_rockMinScale, _rockMaxScale, (float)rng.NextDouble());
             var p = new Vector3(x, Ground(x, z), z);
             var cell = CellAt(p);
-            cell.Rocks.Add(Matrix4x4.TRS(p, Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f), new Vector3(s, s * 0.8f, s)));
+            cell.AddRock(Matrix4x4.TRS(p, Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f), new Vector3(s, s * 0.8f, s)));
             placed++;
         }
         _rockCountActual = placed;
@@ -187,13 +198,13 @@ public class VegetationBuilder : MonoBehaviour
             if (d > range + 100f) continue;
 
             if (cell.Trunks.Count > 0)
-                Graphics.DrawMeshInstanced(_trunkMesh, 0, _trunkMat, cell.Trunks.ToArray(), cell.Trunks.Count,
+                Graphics.DrawMeshInstanced(_trunkMesh, 0, _trunkMat, cell.TrunkArray, cell.Trunks.Count,
                     null, UnityEngine.Rendering.ShadowCastingMode.On, true);
             if (cell.Foliage.Count > 0)
-                Graphics.DrawMeshInstanced(_foliageMesh, 0, _foliageMat, cell.Foliage.ToArray(), cell.Foliage.Count,
+                Graphics.DrawMeshInstanced(_foliageMesh, 0, _foliageMat, cell.FoliageArray, cell.Foliage.Count,
                     null, UnityEngine.Rendering.ShadowCastingMode.On, true);
             if (cell.Rocks.Count > 0)
-                Graphics.DrawMeshInstanced(_rockMesh, 0, _rockMat, cell.Rocks.ToArray(), cell.Rocks.Count,
+                Graphics.DrawMeshInstanced(_rockMesh, 0, _rockMat, cell.RockArray, cell.Rocks.Count,
                     null, UnityEngine.Rendering.ShadowCastingMode.Off, true);
         }
     }

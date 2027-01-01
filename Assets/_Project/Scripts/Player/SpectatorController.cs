@@ -90,7 +90,7 @@ public class SpectatorController : MonoBehaviour
         var list = new List<Transform>();
         foreach (var ph in FindObjectsOfType<PlayerStateMachine>())
         {
-            if (ph.IsDead) continue;      // الميت مايتشافش
+            if (ph.IsDead || ph.IsDowned) continue;      // الميت والنازف مايتشافوش
             if (ph.transform == _localBody) continue;
             list.Add(ph.transform);
         }

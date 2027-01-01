@@ -461,3 +461,89 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
 `BattleRoyale/net/ServerClock.cs` — **متوقف**: `IClient.TimeAsync` و`ITime` **مش موجودين في Nakama 3.x** (اتأكد من `IClient.cs` في nakama-dotnet v3: مفيش أي ميثود وقت، ومفيش نوع `ITime`). الـguard `AWLAMI_NAKAMA_TIME_API`.
 شرط الرجوع: لما يبقى فيه مصدر وقت من السيرفر (RPC على ناكاما بيرجّع الوقت، أو قرار باستعمال `ISession.Expires` كمرساة) — يتشال الـguard ويتعمل رن.
 أثره: `MissionService` بيستنى `ServerClock.IsSynced` فالمهام اليومية/الأسبوعية مش هتشتغل لحد ساعتها.
+
+## 2027-01-02 — ميتا وسكربتات مكررة (أرقام قبل/بعد مقيسة)
+
+### ١) ميتا ناقصة
+| | قبل | بعد |
+|---|---|---|
+| ملفات بلا `.meta` | **١٣٦** | **٠** |
+| مجلدات بلا `.meta` | **١٤٤** | **٠** |
+اتولّد GUID جديد لكل واحد (`uuid4().hex`)، والمجلدات بـ`folderAsset: yes`. منهم **٤٨ سكربت `.cs`**.
+
+### ٢) ميتا يتيمة (أصلها مش موجود)
+| | قبل | بعد |
+|---|---|---|
+| ميتا يتيمة | **١١** | **٠** |
+اتنقلوا لـ`Vendor~/meta-orphans/` (يونتي بيتجاهل `~`). **العدد المقيس ١١، مش ١٧** — القياس: `find Assets -name '*.meta'` ثم اختبار وجود الأصل لكل واحد. الـ١١ كلهم ميتا **مجلدات فاضية** (يونتي كان بيعمل المجلدات دي وقت الاستيراد).
+
+### ٣) `Assets/Vendor/parachute/` → `Vendor~/parachute/`
+| | قبل | بعد |
+|---|---|---|
+| GUID مكرر في الشجرة | **٥١** | **٠** |
+| ملفات جوّه parachute | ٢٦٥ | — |
+- **المستثنيان الوحيدان اللي فضلوا في مكانهم بميتاهم:** `Assets/Vendor/parachute/Assets/TutorialInfo/Scripts/Readme.cs` (guid `fcf7219b…`) و`Assets/Vendor/parachute/Assets/TutorialInfo/Icons/URP.png` (guid `727a7530…`) — لأن `Assets/Readme.asset` و`Assets/StarterAssets/Readme.asset` بيشاوروا عليهم.
+- **مكسب إضافي مقيس:** parachute كان شايل نسخة تانية من سكربتات `Drop/` (`PlaneController` · `CameraController` · `BoxController` · `UIController` · `PlaneUIController` · `LaserController` · `Wind`). بعد النقل، كل اسم ليه **تعريف واحد** في `Assets` (اتأكد بالبحث: `class X` في `Assets` = ١ لكل واحد). قبل كده كانوا موجودين مرتين بنفس الـGUID، ويونتي كان بيستورد واحد ويسيب التاني — يعني تعريف مكرر مستخبي.
+- **مفيش مسح:** ٢٦٥ ملف انتقلوا، وصفر ملف اتمسح.
+
+### ٤) تصحيحات في السجل
+- **بند «٥ ScriptableObject مكسور» — مش قائم.** مقيس على HEAD: `grep -rl 'm_Script: {fileID: 0}' --include=*.asset Assets` = **٠**. والـGUID `5e262f5a14790c8e55851deb91715797` موجود فعلًا في `_Project/Scripts/Events/StringEvent.cs.meta`. البند اتقفل في `b977dd2`.
+- **بند جديد: مراجع ماتيريال لـGUID مش موجود.** **٣٩** ملف `.mat` (مش ٥٠ — العدد المقيس ٣٩) فيهم مرجع لـ`d0353a89…`، والـGUID ده **مالوش `.meta`** في الريبو. صفر `prefab`/`asset`/`scene` بيشاور عليه. مش بيكسر ترجمة، بس بيتسجل.
+
+## 2027-01-02 — بنود النقل من جودو: ممنوع تتحول لليونتي (٧ بنود، كل واحد بحالته)
+
+| # | العيب في الأصل | حالته عندنا دلوقتي | الدليل المقيس |
+|---|---|---|---|
+| ١ | مفيش خط عربي، والنص بيطلع مربعات | **مفتوح — نفس العيب** | `Assets/_Project/Fonts/` فيه `Rajdhani-Bold.ttf` بس (لاتيني). صفر ذكر `Arabic` في أي `.cs`. مفيش أي TMP FontAsset عربي في الشجرة. **مطلوب قبل أي بناء: خط عربي + TMP بدعم عربي + اختبار بصري للنص** |
+| ٢ | `main.gd:173` موت صاحب الأوضة مش بينهي الماتش | **مفتوح — ومقيس** | `MatchManager.EndMatch()` معرّف، ومفيش أي مستدعي خارجي ليه (`grep '\.EndMatch()'` في `_Project/Scripts` = سطر واحد جوه نفس الملف بيسطّف اللوت). يعني نهاية الماتش مش موصولة بأي مسار موت |
+| ٣ | `character.gd:210` صوت الطلقة محلي على اللي بيضرب بس | **محتاج قياس دقيق** | `Feel/CombatAudio.cs` موجود، بس صفر `Cmd`/`Rpc` في `Weapons/*.cs` (غير `WeaponSwitcher.CmdSwitch`). المؤشر إن الصوت محلي زي الأصل — لازم يتقاس بلوج من ناحيتين |
+| ٤ | السيرفر بياخد مكان اللاعب من العميل زي ما هو | **محتاج قياس** | صفر `CmdMove`/`CmdTransform`/`NetworkTransform` في `_Project`. المزامنة بتمشي عبر `Net/ServerMoveRelay.cs` — لازم يتقرا ويتقاس |
+| ٥ | السيرفر بيبني السلاح والدمج من flags العميل | **العيب موجود بالحرف** | `Combat/NetworkWeaponFire.cs:37` → `CmdFire(origin, direction, range, amount, weaponId, attackerId)` — **`amount` (الضرر) جاي من العميل**. و`Weapons/RifleWeapon.cs:64` بينادي `RequestDamage(Damage, …)` بقيمة محلية |
+| ٦ | التحقق على خط الرؤية بس مش اتجاه الطلقة | **العيب موجود وأسوأ** | `BattleRoyale/security/AntiCheat.cs`: صفر `Raycast`، صفر `direction`، صفر `angle` — مفيش تحقق اتجاه خالص، ولا خط رؤية |
+| ٧ | البوتات بتزوّد ذخيرتها لوحدها | **محتاج قياس** | `Weapons/WeaponBase.cs` بيخصم `_currentAmmo` ويعيد التلقيم؛ البوتات بتستعمل نفس السلاح. لازم يتأكد إن الخصم والتلقيم على السيرفر بس |
+
+**القاعدة الملزمة للبورت:** السيرفر هو المرجع في المكان والسلاح والذخيرة والضرر. أي بند فوق لسه «محتاج قياس» ميتقفلش بكلمة — يتقفل بلوج.
+
+## 2027-01-02 — الـ١٦ بند الجديدة: حالتها والترتيب
+
+### الدرجة أ — بيمنع اللعب (أول ما يتحل)
+| # | البند | الحالة المقيسة | الدليل |
+|---|---|---|---|
+| ١ | سكوادات + revive وdowned | **موجود** | `BattleRoyale/revive/` ٥ ملفات + `BattleRoyale/teams/` ٢ + `teams/SquadAssigner` |
+| ٤ | spectate بعد الموت | **موجود** | `Player/SpectatorController.cs` (وصلحته: النازف بقى مستثنى من القايمة) |
+| ١٦ | توطين وتعليمات تحكم | **ناقص** | صفر خط عربي · صفر `LocalizationTable` · صفر `Tutorial` · صفر ذكر `Arabic` في أي `.cs` |
+| ١٥ | تحقق سيرفر من الحركة والذخيرة | **جزئي — وفيه ثغرة مقيسة** | `AntiCheat.cs` موجود بس صفر `Raycast`/`direction`/`angle`/`ammo` فيه. و`NetworkWeaponFire.CmdFire(...)` بياخد `amount` من العميل |
+
+### الدرجة ب — بيخلي اللعب مفهوم
+| # | البند | الحالة المقيسة | الدليل |
+|---|---|---|---|
+| ٢ | أسماء/تاجات فوق الراس + شريط صحة | **ناقص** | صفر `NameTag`/`nametag` في `_Project/Scripts` |
+| ٣ | kill feed + killcam + مؤشر اتجاه الضرب | **جزئي (٢ من ٣)** | `UI/KillFeedController.cs` موجود · `Feel/HitMarker.cs` موجود · صفر `KillCam` |
+| ٩ | خريطة كاملة بزووم | **جزئي** | `UI/Map/FullMapToggle.cs` + `UI/Map/MinimapController.cs` موجودين — الزووم محتاج قياس |
+| ١٠ | إعدادات: حساسية · جرافيك · صوت · لغة · قائمة إيقاف | **جزئي** | `UI/Settings/SettingsScreen.cs` موجود · **اللغة ناقصة** (نفس بند ١٦) |
+| ١٢ | هوية لاعب · لوبي · كود أوضة · إعادة اتصال | **جزئي** | `Auth/AuthService.cs` · `Net/NetLobby.cs` · `Net/ReconnectManager.cs` · `RoomCode` في `LobbyManager`/`MainMenuManager` |
+
+### الدرجة ج — الباقي
+| # | البند | الحالة المقيسة | الدليل |
+|---|---|---|---|
+| ٥ | انفنتوري وشنطة وattachments وسكوبات | **جزئي** | `InventoryCore` موجود · `Attachment` ذكر واحد (`choices/PlayerChoices.cs`) · `Scope` في `SniperWeapon`/`ItemCatalog` — منظومة اتاتشمنت كاملة **ناقصة** |
+| ٦ | قنابل وmelee | **جزئي** | `Combat/Grenade.cs` + `GrenadeThrower.cs` موجودين · **صفر melee** |
+| ٧ | عربيات | **موجود** | `BattleRoyale/vehicles/` ٤ + `Vehicles/` ٧ |
+| ٨ | صناديق لوت وأبواب تتفتح | **جزئي** | `Door` مذكور في `World/HouseBuilder.cs` و`housing/RoomBuilder.cs` · **صفر `LootBox`** |
+| ١١ | بروجريشن/رانك/XP/عملة/سكنات/شاشة إحصائيات | **جزئي** | `ProgressionService` · `ServerWallet` · `MatchStatsTracker` · `ResultsHero` — **الرانك والسكنات ناقصين** |
+| ١٣ | موسيقى وأمبينس وخطوات وتعصير وإصابات | **جزئي** | `Managers/AudioManager.cs` · `Feel/CombatAudio.cs` · `WeatherSystem` — **الخطوات والتعصير (juice) محتاجين قياس** |
+| ١٤ | مابات متعددة وليل/نهار ومية | **جزئي** | `maps/MapCatalog.cs` · `weather/WeatherSystem.cs` · `Water` مذكور في `World/TerrainField.cs` فقط |
+
+**قاعدة الترتيب:** أ قبل ب قبل ج. ومفيش بند يتقفل من غير دليل ملف أو لوج.
+
+### رن #57 · `53205179643` · كوميت 5ee500e · **فشل** · ١١ دقيقة ١٢ ثانية (٢١:٥٢:٣٢Z → ٢٢:٠٣:٤٤Z)
+- **٢ موقع فريد** (كان ٢٨). الاتنين CS0433 في مجمّع الـEditor بس — يعني مجمّعات التشغيل كلها صرّفت.
+- `Inventory/Editor/ItemCollectionDrawer.cs(7,34)` — `ItemCollection` في Assembly-CSharp و`Reshyl.Inventory`.
+- `Vendor/Loot/Editor/LootSimulatorWindow.cs(36,42)` — `ILootTable` في Assembly-CSharp و`LRT.Smith.Loot`.
+
+**تصحيح للسبب المعلن:** النوعين **مش في النطاق العام**. المقيس: `_Project/Scripts/Inventory/ItemCollection.cs` بيعرّف `namespace Reshyl.Inventory`، و`_Project/Scripts/Loot/ILootTable.cs` بيعرّف `namespace LRT.Smith.Loot` — **نفس النطاق ونفس الاسم بالحرف**، والملفين **متطابقين بالبايت** مع نسخة الباكدج (`diff` = فاضي). يعني المشكلة مش نطاق عام، المشكلة نسخة مكررة من نفس النوع في مجمّعين.
+
+**الإصلاح (بدون لمس الباكدج وبدون مسح نوع):** المشكلة كانت في **مجمّع الـEditor** بس لأنه بيشوف المجمّعين. فكل ملف Editor اتعمله asmdef بيشوف مصدر واحد:
+- `Assets/Vendor/Loot/Editor/LRT.Smith.Loot.Editor.asmdef` → `references: ["LRT.Smith.Loot"]`، `includePlatforms: ["Editor"]` → `ILootTable`/`ILootSystem`/`LootSystemExtensions` كلهم من الباكدج، مفيش Assembly-CSharp في المدى.
+- `Assets/_Project/Scripts/Inventory/Editor/Awlamy.Inventory.Editor.asmdef` → `references: ["Reshyl.Inventory"]` → `ItemCollection` من الباكدج.
+- اتأكدت إن الملفين مش بيستعملوا أي نوع من كودنا (صفر `using Awlamy.*` فيهم).
