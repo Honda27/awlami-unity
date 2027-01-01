@@ -23,7 +23,14 @@ public class AuthService : IAuthService
     public AuthService(NakamaConfig config = null)
     {
         _config = config != null ? config : Resources.Load<NakamaConfig>("NakamaConfig");
-        if (_config != null) _client = new Client(_config.scheme, _config.host, _config.port, _config.serverKey);
+        if (_config != null)
+        {
+            var key = _config.ResolveServerKey();
+            if (string.IsNullOrEmpty(key))
+                Debug.LogError("[Auth] مفتاح ناكاما مش موجود (لا في الأصل ولا في AWLAMY_NAKAMA_KEY ولا nakama.key) — الاتصال ما اتعملش");
+            else
+                _client = new Client(_config.scheme, _config.host, _config.port, key);
+        }
         Instance = this;
     }
 

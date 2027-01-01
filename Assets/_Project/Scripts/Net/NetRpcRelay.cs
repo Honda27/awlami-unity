@@ -47,7 +47,7 @@ namespace Awlamy.Net
         [ClientRpc]
         private void RpcSyncElimination(string eliminatedId, int placement, int remaining, string killerId)
         {
-            EliminationManager.Instance?.ApplyElimination(eliminatedId, placement, remaining, killerId);
+            Guard.Or(EliminationManager.Instance, "EliminationManager")?.ApplyElimination(eliminatedId, placement, remaining, killerId);
         }
 
         public void BroadcastWinner(string winnerId)
@@ -58,7 +58,7 @@ namespace Awlamy.Net
         [ClientRpc]
         private void RpcPlayerWon(string winnerId)
         {
-            EliminationManager.Instance?.ApplyWinner(winnerId);
+            Guard.Or(EliminationManager.Instance, "EliminationManager")?.ApplyWinner(winnerId);
         }
 
         // ── عدّاد بداية الماتش ────────────────────────────────────────

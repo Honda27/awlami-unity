@@ -12,7 +12,7 @@ public class BotDeadState : IState
     public void Enter()
     {
         string killerId = _sm._lastKillerUserId; // empty if zone killed
-        NetRpcRelay.Instance?.BotDied(_sm.netId, killerId);
+        Guard.Or(NetRpcRelay.Instance, "NetRpcRelay")?.BotDied(_sm.netId, killerId);
     }
 
     public void Tick(float dt) { }

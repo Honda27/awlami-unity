@@ -60,7 +60,9 @@ namespace Awlamy.Net
 
             // ترتيب الوسائط في SDK يونيتي: (serverKey, scheme, host, port)
             // ترتيب المُنشئ: (scheme, host, port, serverKey) — الخطأ CS1503 في البناء ٦ أثبت الترتيب
-            _client = new Client(_config.scheme, _config.host, _config.port, _config.serverKey);
+            var key = _config.ResolveServerKey();
+            if (string.IsNullOrEmpty(key)) Debug.LogError("[Nakama] مفتاح السيرفر مش موجود — مفيش اتصال");
+            else _client = new Client(_config.scheme, _config.host, _config.port, key);
 
             var auth = _client.AuthenticateDeviceAsync(deviceId, NetBridge.NickName);
             yield return Await(auth);

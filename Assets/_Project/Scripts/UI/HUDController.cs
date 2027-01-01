@@ -153,23 +153,23 @@ public class HUDController : MonoBehaviour
         _isDead = true;
         RefreshDeathStats();
 
-        ScoreManager.Instance?.SubmitLocalScoreToPlayFab();
+        Guard.Or(ScoreManager.Instance, "ScoreManager")?.SubmitLocalScoreToPlayFab();
     }
 
     private void RefreshDeathStats()
     {
         if (_statsText == null) return;
 
-        string localId = GameManager.Instance?.LocalPlayerId ?? "";
-        int kills = ScoreManager.Instance?.GetKills(localId) ?? 0;
-        int score = ScoreManager.Instance?.GetScore(localId) ?? 0;
+        string localId = Guard.Or(GameManager.Instance, "GameManager")?.LocalPlayerId ?? "";
+        int kills = Guard.Or(ScoreManager.Instance, "ScoreManager")?.GetKills(localId) ?? 0;
+        int score = Guard.Or(ScoreManager.Instance, "ScoreManager")?.GetScore(localId) ?? 0;
 
         _statsText.text = $"#{_myPlacement} out of {_totalPlayers}  |  Kills: {kills}  |  Score: {score}";
     }
 
     private void OnPlayerEliminated(string playerId, int placement)
     {
-        if (playerId == GameManager.Instance?.LocalPlayerId)
+        if (playerId == Guard.Or(GameManager.Instance, "GameManager")?.LocalPlayerId)
         {
             _myPlacement = placement;
             
@@ -202,21 +202,21 @@ public class HUDController : MonoBehaviour
 
         _hasWon = true;
 
-        string localId = GameManager.Instance?.LocalPlayerId ?? "";
+        string localId = Guard.Or(GameManager.Instance, "GameManager")?.LocalPlayerId ?? "";
         bool isLocalWinner = winnerId == localId;
 
         if (_winnerNameText != null)
             _winnerNameText.text = isLocalWinner
-                ? GameManager.Instance?.LocalPlayerName ?? "You"
+                ? Guard.Or(GameManager.Instance, "GameManager")?.LocalPlayerName ?? "You"
                 : GetPlayerName(winnerId);
 
-        int kills = ScoreManager.Instance?.GetKills(winnerId) ?? 0;
-        int score = ScoreManager.Instance?.GetScore(winnerId) ?? 0;
+        int kills = Guard.Or(ScoreManager.Instance, "ScoreManager")?.GetKills(winnerId) ?? 0;
+        int score = Guard.Or(ScoreManager.Instance, "ScoreManager")?.GetScore(winnerId) ?? 0;
 
         if (_winnerStatsText != null)
             _winnerStatsText.text = $"Kills: {kills}  |  Score: {score}";
 
-        ScoreManager.Instance?.SubmitLocalScoreToPlayFab();
+        Guard.Or(ScoreManager.Instance, "ScoreManager")?.SubmitLocalScoreToPlayFab();
     }
 
     //Return to Lobby

@@ -73,7 +73,7 @@ public class BotManager : SceneSingleton<BotManager>
         StartCoroutine(SpawnBotsSequentially(seed, botsToSpawn));
 
         int totalAlive = botsToSpawn + realPlayerCount;
-        MatchManager.Instance?.StartCountdown(totalAlive);
+        Guard.Or(MatchManager.Instance, "MatchManager")?.StartCountdown(totalAlive);
     }
 
     private System.Collections.IEnumerator SpawnBotsSequentially(int seed, int count)

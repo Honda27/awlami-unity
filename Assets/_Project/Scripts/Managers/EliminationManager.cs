@@ -13,24 +13,24 @@ public class EliminationManager : SceneSingleton<EliminationManager>
         }
         Debug.Log($"[EliminationManager] Eliminated: {eliminatedId} | Placement: {placement} | Killer: {killerId}");
         // calls matchmanager and tells to calculate placement and  call syncPlacement
-        MatchManager.Instance?.OnEliminationReported(eliminatedId, placement, killerId);
+        Guard.Or(MatchManager.Instance, "MatchManager")?.OnEliminationReported(eliminatedId, placement, killerId);
     }
 
     // Called from MatchManager after calculating actual placement
     public void SyncPlacement(string eliminatedId, int actualPlacement, int remaining, string killerId = null)
     {
-        NetRpcRelay.Instance?.SyncElimination(eliminatedId, actualPlacement, remaining, killerId);
+        Guard.Or(NetRpcRelay.Instance, "NetRpcRelay")?.SyncElimination(eliminatedId, actualPlacement, remaining, killerId);
     }
 
     public void BroadcastWinner(string winnerId)
     {
-        NetRpcRelay.Instance?.BroadcastWinner(winnerId);
+        Guard.Or(NetRpcRelay.Instance, "NetRpcRelay")?.BroadcastWinner(winnerId);
     }
 
     // بتتنادى من NetRpcRelay على كل جهاز (كانت [PunRPC])
     public void ApplyWinner(string winnerId)
     {
-        ScoreManager.Instance?.PlayerWon(winnerId);
+        Guard.Or(ScoreManager.Instance, "ScoreManager")?.PlayerWon(winnerId);
         EventBus.PlayerWon(winnerId);
     }
 
@@ -42,13 +42,13 @@ public class EliminationManager : SceneSingleton<EliminationManager>
         EventBus.PlayersAliveChanged(playersRemaining);
 
         if (!NetBridge.IsServer)
-            MatchManager.Instance?.SyncPlayersAlive(playersRemaining);
+            Guard.Or(MatchManager.Instance, "MatchManager")?.SyncPlayersAlive(playersRemaining);
 
         EventBus.PlayerEliminated(eliminatedId, placement);
 
 
         bool isBotElimination = eliminatedId != null && eliminatedId.StartsWith("BOT_");
         if (!isBotElimination)
-            ScoreManager.Instance?.PlayerKilledPlayer(killerId, eliminatedId);
+            Guard.Or(ScoreManager.Instance, "ScoreManager")?.PlayerKilledPlayer(killerId, eliminatedId);
     }
 }

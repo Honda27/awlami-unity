@@ -52,7 +52,7 @@ public class LobbyManager : MonoBehaviour
         }
         else
         {
-            PhotonNetworkManager.Instance?.JoinOrCreateRoom();
+            Guard.Or(PhotonNetworkManager.Instance, "PhotonNetworkManager")?.JoinOrCreateRoom();
         }
     }
     void Update()
@@ -149,7 +149,7 @@ public class LobbyManager : MonoBehaviour
         if (NM.PlayerCount >= _minPlayers)
         {
             Debug.Log("[LobbyManager] الهوست بيبعت بداية العدّاد");
-            NetRpcRelay.Instance?.StartCountdown(NetworkTime.time);
+            Guard.Or(NetRpcRelay.Instance, "NetRpcRelay")?.StartCountdown(NetworkTime.time);
         }
     }
 

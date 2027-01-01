@@ -15,16 +15,16 @@ public class PhotonNetworkManager : Singleton<PhotonNetworkManager>
 
     public string SelectedRegion
     {
-        get => Awlamy.Net.NetMatchManager.Instance?.SelectedRegion;
+        get => Awlamy.Net.Guard.Or(NetMatchManager.Instance, "NetMatchManager")?.SelectedRegion;
         set { if (Awlamy.Net.NetMatchManager.Instance != null) Awlamy.Net.NetMatchManager.Instance.SelectedRegion = value; }
     }
 
-    public string CurrentRoomCode => Awlamy.Net.NetMatchManager.Instance?.CurrentRoomCode;
+    public string CurrentRoomCode => Awlamy.Net.Guard.Or(NetMatchManager.Instance, "NetMatchManager")?.CurrentRoomCode;
 
-    public void Connect() => Awlamy.Net.NetMatchManager.Instance?.Connect();
-    public void JoinOrCreateRoom() => Awlamy.Net.NetMatchManager.Instance?.JoinOrCreateRoom();
-    public void CreatePrivateRoom() => Awlamy.Net.NetMatchManager.Instance?.CreatePrivateRoom();
-    public void JoinRoomByCode(string code) => Awlamy.Net.NetMatchManager.Instance?.JoinRoomByCode(code);
-    public void LeaveRoom() => Awlamy.Net.NetMatchManager.Instance?.LeaveRoom();
-    public void OnArenaLoaded() => Awlamy.Net.NetMatchManager.Instance?.OnArenaLoaded();
+    public void Connect() => Awlamy.Net.Guard.Or(NetMatchManager.Instance, "NetMatchManager")?.Connect();
+    public void JoinOrCreateRoom() => Awlamy.Net.Guard.Or(NetMatchManager.Instance, "NetMatchManager")?.JoinOrCreateRoom();
+    public void CreatePrivateRoom() => Awlamy.Net.Guard.Or(NetMatchManager.Instance, "NetMatchManager")?.CreatePrivateRoom();
+    public void JoinRoomByCode(string code) => Awlamy.Net.Guard.Or(NetMatchManager.Instance, "NetMatchManager")?.JoinRoomByCode(code);
+    public void LeaveRoom() => Awlamy.Net.Guard.Or(NetMatchManager.Instance, "NetMatchManager")?.LeaveRoom();
+    public void OnArenaLoaded() => Awlamy.Net.Guard.Or(NetMatchManager.Instance, "NetMatchManager")?.OnArenaLoaded();
 }

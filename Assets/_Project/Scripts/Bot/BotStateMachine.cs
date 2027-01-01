@@ -107,11 +107,11 @@ public class BotStateMachine : NetworkBehaviour
         foreach (var rb in GetComponentsInChildren<Rigidbody>())
             rb.isKinematic = false;
 
-        BotManager.Instance?.DecrementBotsRemaining();
+        Guard.Or(BotManager.Instance, "BotManager")?.DecrementBotsRemaining();
 
        
         if (!string.IsNullOrEmpty(killerUserId))
-            ScoreManager.Instance?.PlayerKilledBot(killerUserId);
+            Guard.Or(ScoreManager.Instance, "ScoreManager")?.PlayerKilledBot(killerUserId);
 
         
         if (!string.IsNullOrEmpty(killerUserId) && killerUserId == NetBridge.LocalUserId)
@@ -119,7 +119,7 @@ public class BotStateMachine : NetworkBehaviour
 
         if (isServer)
         {
-            EliminationManager.Instance?.ReportElimination(
+            Guard.Or(EliminationManager.Instance, "EliminationManager")?.ReportElimination(
                 $"BOT_{gameObject.name}_{netId}", 
                 MatchManager.Instance.PlayersAlive,
                 killerUserId 
@@ -187,7 +187,7 @@ public class BotStateMachine : NetworkBehaviour
                 var attIdentity = attacker.GetComponentInParent<NetworkIdentity>();
                 if (attIdentity != null) attId = attIdentity.netId;
             }
-            NetRpcRelay.Instance?.RequestBotDamage(netId, damage, attId);
+            Guard.Or(NetRpcRelay.Instance, "NetRpcRelay")?.RequestBotDamage(netId, damage, attId);
             return;
         }
 

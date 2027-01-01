@@ -143,7 +143,7 @@ public class PlayerStateMachine : NetworkBehaviour
     // called remotely by shooter (runs on shooter's client, targets victim by netId)
     public void RequestDamage(int damage, string attackerId)
     {
-        NetRpcRelay.Instance?.RequestDamage(netId, damage, attackerId);
+        Guard.Or(NetRpcRelay.Instance, "NetRpcRelay")?.RequestDamage(netId, damage, attackerId);
     }
 
     // بتتنادى من NetRpcRelay على المالك بس (كانت [PunRPC])
@@ -182,7 +182,7 @@ public class PlayerStateMachine : NetworkBehaviour
             EventBus.PlayerDied();
 
         // notify all clients via the relay — the server reports the elimination there
-        NetRpcRelay.Instance?.ReportDeath(netId, killerId);
+        Guard.Or(NetRpcRelay.Instance, "NetRpcRelay")?.ReportDeath(netId, killerId);
     }
 
     // عامة لأن الريلاي بيناديها على كل جهاز

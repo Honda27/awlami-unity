@@ -91,11 +91,11 @@ public class MainMenuManager : MonoBehaviour
     {
        
 
-        PhotonNetworkManager.Instance?.Connect();
+        Guard.Or(PhotonNetworkManager.Instance, "PhotonNetworkManager")?.Connect();
 
         if (PhotonNetworkManager.Instance != null && PhotonNetworkManager.Instance.IsConnected)
         {
-            PhotonNetworkManager.Instance?.JoinOrCreateRoom();
+            Guard.Or(PhotonNetworkManager.Instance, "PhotonNetworkManager")?.JoinOrCreateRoom();
           
         }
         else
@@ -110,7 +110,7 @@ public class MainMenuManager : MonoBehaviour
         while (PhotonNetworkManager.Instance == null || !PhotonNetworkManager.Instance.IsConnected)
             yield return null;
 
-        PhotonNetworkManager.Instance?.JoinOrCreateRoom();
+        Guard.Or(PhotonNetworkManager.Instance, "PhotonNetworkManager")?.JoinOrCreateRoom();
 
     }
 
@@ -143,7 +143,7 @@ public class MainMenuManager : MonoBehaviour
     private void OnCreateRoomClicked()
     {
 
-        PhotonNetworkManager.Instance?.Connect();
+        Guard.Or(PhotonNetworkManager.Instance, "PhotonNetworkManager")?.Connect();
         StartCoroutine(WaitAndCreateRoom());
     }
 
@@ -156,7 +156,7 @@ public class MainMenuManager : MonoBehaviour
                 yield return null;
         }
 
-        PhotonNetworkManager.Instance?.CreatePrivateRoom();
+        Guard.Or(PhotonNetworkManager.Instance, "PhotonNetworkManager")?.CreatePrivateRoom();
         
     }
 
@@ -177,7 +177,7 @@ public class MainMenuManager : MonoBehaviour
         }
 
     
-        PhotonNetworkManager.Instance?.Connect();
+        Guard.Or(PhotonNetworkManager.Instance, "PhotonNetworkManager")?.Connect();
         StartCoroutine(WaitAndJoinByCode(code));
     }
 
@@ -190,7 +190,7 @@ public class MainMenuManager : MonoBehaviour
                 yield return null;
         }
 
-        PhotonNetworkManager.Instance?.JoinRoomByCode(code);
+        Guard.Or(PhotonNetworkManager.Instance, "PhotonNetworkManager")?.JoinRoomByCode(code);
         
     }
 

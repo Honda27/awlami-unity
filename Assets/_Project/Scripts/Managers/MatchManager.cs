@@ -58,11 +58,11 @@ public class MatchManager : SceneSingleton<MatchManager>
         Debug.Log($"[MatchManager] Elimination reported: {eliminatedId} | Killer: {killerId} | Remaining: {PlayersAlive}");
 
         // ١-١: نقاط المركز بتتطبق على كل لاعب مش الفايز بس (كان عيب مقيس)
-        ScoreManager.Instance?.ApplyPlacement(eliminatedId, actualPlacement);
+        Guard.Or(ScoreManager.Instance, "ScoreManager")?.ApplyPlacement(eliminatedId, actualPlacement);
         EventBus.PlayersAliveChanged(PlayersAlive);
 
         
-        EliminationManager.Instance?.SyncPlacement(eliminatedId, actualPlacement, PlayersAlive, killerId);
+        Guard.Or(EliminationManager.Instance, "EliminationManager")?.SyncPlacement(eliminatedId, actualPlacement, PlayersAlive, killerId);
         CheckWinCondition();
     }
 
@@ -90,25 +90,25 @@ public class MatchManager : SceneSingleton<MatchManager>
             string rawId = survivor != null ? survivor.netId.ToString() : "Unknown";
             // ١-١: النتايج متسجلة بـuserId والـnetId مختلف — بنوحّدهم قبل ما نعلن الفايز
             string winnerId = ScoreManager.Instance != null ? ScoreManager.Instance.ResolveKey(rawId) : rawId;
-            EliminationManager.Instance?.BroadcastWinner(winnerId);
+            Guard.Or(EliminationManager.Instance, "EliminationManager")?.BroadcastWinner(winnerId);
             Debug.Log($"[MatchManager] Winner: {winnerId}");
         }
         else
         {
             // no players alive — last bot won or edge case
-            EliminationManager.Instance?.BroadcastWinner("Unknown");
+            Guard.Or(EliminationManager.Instance, "EliminationManager")?.BroadcastWinner("Unknown");
         }
     }
 
     public void EndMatch()
     {
         IsMatchActive = false;
-        var winner = ScoreManager.Instance?.GetWinner();
+        var winner = Guard.Or(ScoreManager.Instance, "ScoreManager")?.GetWinner();
         if (winner != null)
             EventBus.PlayerWon(winner.PlayerId);
 
         // ١-١: الحدث كان بيروح في الفاضي واللاعب واقف في الأرينا
-        ResultsManager.Instance?.Show(winner != null ? winner.PlayerId : null);
+        Guard.Or(ResultsManager.Instance, "ResultsManager")?.Show(winner != null ? winner.PlayerId : null);
     }
  
 

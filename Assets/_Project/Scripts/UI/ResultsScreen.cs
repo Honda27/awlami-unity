@@ -92,7 +92,7 @@ public class ResultsScreen : MonoBehaviour
         var label = Text(btnGo.transform, "Label", "رجوع للوبي", DS.Type.BodyLg, DS.Color.Bg);
         Stretch(label.gameObject);
         label.alignment = TextAlignmentOptions.Center;
-        btnGo.GetComponent<Button>().onClick.AddListener(() => ResultsManager.Instance?.BackToLobby());
+        btnGo.GetComponent<Button>().onClick.AddListener(() => Guard.Or(ResultsManager.Instance, "ResultsManager")?.BackToLobby());
 
         Debug.Log($"GATE_RESULTS_SCREEN built=true has={has} rows={(r.Rows != null ? r.Rows.Count : 0)} myPlacement={r.MyPlacement}");
     }

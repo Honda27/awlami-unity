@@ -117,7 +117,7 @@ public class ScoreManager : SceneSingleton<ScoreManager>
         _scores[playerId].Score += delta;
         _scores[playerId].Score = Mathf.Max(0, _scores[playerId].Score);
 
-        if (playerId == GameManager.Instance?.LocalPlayerId)
+        if (playerId == Guard.Or(GameManager.Instance, "GameManager")?.LocalPlayerId)
             EventBus.PlayerScoreChanged(_scores[playerId].Score, delta);
     }
 
@@ -160,7 +160,7 @@ public class ScoreManager : SceneSingleton<ScoreManager>
     //upload score to prefab
     public void SubmitLocalScoreToPlayFab()
     {
-        string localId = GameManager.Instance?.LocalPlayerId;
+        string localId = Guard.Or(GameManager.Instance, "GameManager")?.LocalPlayerId;
         if (string.IsNullOrEmpty(localId)) return;
 
         int finalScore = GetScore(localId);

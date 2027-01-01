@@ -25,8 +25,8 @@ public class KillFeedController : MonoBehaviour
     private void OnElimination(string eliminatedId, int placement)
     {
         // check if it's local player
-        string eliminatedName = eliminatedId == GameManager.Instance?.LocalPlayerId
-            ? GameManager.Instance?.LocalPlayerName
+        string eliminatedName = eliminatedId == Guard.Or(GameManager.Instance, "GameManager")?.LocalPlayerId
+            ? Guard.Or(GameManager.Instance, "GameManager")?.LocalPlayerName
             : $"Player_{placement}";
 
         AddKillFeedItem($"✕ {eliminatedName}");

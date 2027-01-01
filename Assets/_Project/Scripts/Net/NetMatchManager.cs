@@ -180,7 +180,7 @@ namespace Awlamy.Net
         public void OnArenaLoaded()
         {
             if (NetworkServer.active)
-                BotManager.Instance?.SpawnBots(MapSeed, PlayerCount);
+                Guard.Or(BotManager.Instance, "BotManager")?.SpawnBots(MapSeed, PlayerCount);
         }
     }
 }

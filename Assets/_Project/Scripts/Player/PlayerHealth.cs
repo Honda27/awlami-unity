@@ -117,7 +117,7 @@ public class PlayerHealth : NetworkBehaviour, IDamageable
     {
         if (!isServer) return;
         int alive = Mathf.Max(1, NetworkServer.connections.Count);
-        EliminationManager.Instance?.ReportElimination(netId.ToString(), alive, killerId);
+        Guard.Or(EliminationManager.Instance, "EliminationManager")?.ReportElimination(netId.ToString(), alive, killerId);
     }
 
     public void ServerHeal(int amount)
