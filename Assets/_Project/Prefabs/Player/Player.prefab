@@ -152,6 +152,7 @@ GameObject:
   - component: {fileID: 2718281828459045237}
   - component: {fileID: 2718281828459045238}
   - component: {fileID: 2718281828459045239}
+  - component: {fileID: 274823169244936869}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -174,6 +175,7 @@ Transform:
   m_Children:
   - {fileID: 4572926416042262115}
   - {fileID: 182719210457648617}
+  - {fileID: 1095731064965232661}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1749392093564878604
@@ -506,3 +508,95 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _id: m416
   _keepApplied: 0
+--- !u!1 &1072940695670568305
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1095731064965232661}
+  - component: {fileID: 615069688183099548}
+  - component: {fileID: 1097711649628025306}
+  m_Layer: 0
+  m_Name: WeaponSlot_AKM
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1095731064965232661
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1072940695670568305}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5701649103839538406}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &615069688183099548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1072940695670568305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 695ffdbda02605449b22fd1701e44944, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Damage: 25
+  FireRate: 2
+  MagSize: 12
+  ReloadTime: 1.5
+  Range: 100
+  catalogId: akm
+  _firePoint: {fileID: 0}
+  _muzzleFlash: {fileID: 0}
+  _hitEffectPrefab: {fileID: 0}
+  _gunVFX: {fileID: 0}
+  _damage: 20
+  _fireRate: 8
+  _magSize: 30
+  _reloadTime: 2
+  _range: 150
+--- !u!114 &1097711649628025306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1072940695670568305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 798fc23c02fac133ff0a5d30a36f5011, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _id: akm
+  _keepApplied: 0
+--- !u!114 &274823169244936869
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8265883572310070441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 184c31d9353eaad23022fdd6f2f58a1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _weapons:
+  - {fileID: 791360055514048681}
+  - {fileID: 615069688183099548}
+  _useNumberKeys: 1
+  _useScroll: 1
+  _slot: 0
