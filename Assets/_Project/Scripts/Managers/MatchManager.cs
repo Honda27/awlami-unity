@@ -109,6 +109,10 @@ public class MatchManager : SceneSingleton<MatchManager>
 
         // ١-١: الحدث كان بيروح في الفاضي واللاعب واقف في الأرينا
         Guard.Or(ResultsManager.Instance, "ResultsManager")?.Show(winner != null ? winner.PlayerId : null);
+
+        // إعلان بيني بعد نهاية الماتش — وحدة ZoneBetweenMatches من حساب صاحب المشروع
+        try { Awlamy.Ads.AdsController.ShowInterstitial("ZoneBetweenMatches"); }
+        catch (System.Exception e) { Debug.Log("ADS_FAIL interstitial_hook :: " + e.GetType().Name); }
     }
  
 

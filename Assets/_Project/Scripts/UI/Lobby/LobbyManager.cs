@@ -34,6 +34,9 @@ public class LobbyManager : MonoBehaviour
 
     void Start()
     {
+        // بانر اللوبي — وحدة ZoneLobby، وبس هنا
+        try { Awlamy.Ads.AdsController.ShowBanner("ZoneLobby"); }
+        catch (System.Exception e) { Debug.Log("ADS_FAIL banner_hook :: " + e.GetType().Name); }
         _countingDown = false;
         _matchStarting = false;
         _timer = _countdownSeconds;
@@ -168,6 +171,9 @@ public class LobbyManager : MonoBehaviour
 
     private void StartMatch()
     {
+        // البانر في اللوبي بس — بيتشال أول ما الماتش يبدأ
+        try { Awlamy.Ads.AdsController.HideBanner(); }
+        catch (System.Exception e) { Debug.Log("ADS_FAIL banner_hide_hook :: " + e.GetType().Name); }
         if (_matchStarting) return;
         _matchStarting = true;
 

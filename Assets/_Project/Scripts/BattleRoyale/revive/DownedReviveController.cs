@@ -92,6 +92,16 @@ namespace Awlamy.BattleRoyale.Downed
             OnStateChanged?.Invoke(State);
         }
 
+        /// <summary>ريبايف بإعلان مكافأة — وحدة ZoneCoins.</summary>
+        public void RequestAdRevive()
+        {
+            Awlamy.Ads.AdsController.ShowRewarded("ZoneCoins", () =>
+            {
+                State.ForceRevive();
+                OnStateChanged?.Invoke(State);
+            });
+        }
+
         public void ApplyRemoteRevived(float health)
         {
             State.ForceRevive();

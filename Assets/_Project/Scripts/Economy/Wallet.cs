@@ -74,6 +74,13 @@ namespace Awlamy.Economy
             return true;
         }
 
+        /// <summary>إعلان مكافأة مقابل عملات — وحدة ZoneCoins من حساب صاحب المشروع.</summary>
+        public static void EarnFromRewardedAd(int amount = 50)
+        {
+            Awlamy.Ads.AdsController.ShowRewarded("ZoneCoins", () =>
+                Earn(amount, WalletReason.MatchReward, "rewarded_ad"));
+        }
+
         public static void Earn(int amount, WalletReason reason, string note = null)
         {
             EnsureLoaded();
