@@ -32,6 +32,7 @@ public class EliminationManager : SceneSingleton<EliminationManager>
     {
         Guard.Or(ScoreManager.Instance, "ScoreManager")?.PlayerWon(winnerId);
         EventBus.PlayerWon(winnerId);
+        Awlamy.Feel.EliminationEvents.RaiseWinner(winnerId);
     }
 
     // بتتنادى من NetRpcRelay على كل جهاز (كانت [PunRPC])
@@ -45,6 +46,7 @@ public class EliminationManager : SceneSingleton<EliminationManager>
             Guard.Or(MatchManager.Instance, "MatchManager")?.SyncPlayersAlive(playersRemaining);
 
         EventBus.PlayerEliminated(eliminatedId, placement);
+        Awlamy.Feel.EliminationEvents.Raise(eliminatedId, killerId, placement);
 
 
         bool isBotElimination = eliminatedId != null && eliminatedId.StartsWith("BOT_");
