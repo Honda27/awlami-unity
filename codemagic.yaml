@@ -15,7 +15,7 @@
 workflows:
   android-awlamy:
     name: Awlamy Zone — Android (compile ثم APK)
-    instance_type: mac_mini_m2
+    instance_type: linux_x2
     max_build_duration: 120
     environment:
       groups:
@@ -44,26 +44,6 @@ workflows:
           docker system prune -af --volumes 2>/dev/null || true
           echo "GATE disk_after_mb=$(df -Pm / | awk 'NR==2{print $4}')"
 
-      # تفعيل يونتي Personal أونلاين (إيميل + باسورد) — ماكينة ماك: بنلاقي محرر يونتي الأول
-      - name: unity activate (Personal online)
-        script: |
-          set -uo pipefail
-          mkdir -p build
-          echo "GATE macos=$(sw_vers -productVersion 2>/dev/null || echo none)"
-          echo "GATE apps_unity=$(ls /Applications 2>/dev/null | grep -ci unity || true)"
-          ls -d /Applications/Unity/Hub/Editor/* 2>/dev/null || true
-          ls -d "$HOME/Applications/Unity/Hub/Editor"/* 2>/dev/null || true
-          U=$(ls -d /Applications/Unity/Hub/Editor/*/Unity.app/Contents/MacOS/Unity 2>/dev/null | head -1)
-          [ -n "$U" ] || U=$(ls -d "$HOME"/Applications/Unity/Hub/Editor/*/Unity.app/Contents/MacOS/Unity 2>/dev/null | head -1)
-          echo "GATE unity_bin=${U:-none}"
-          if [ -z "$U" ]; then echo "GATE unity_found=0"; exit 0; fi
-          "$U" -batchmode -nographics -quit -logFile /dev/stdout \
-            -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" 2>&1 | tail -30 || true
-          for F in "$HOME/Library/Application Support/Unity/Unity_lic.ulf" "/Library/Application Support/Unity/Unity_lic.ulf"; do
-            if [ -f "$F" ]; then echo "GATE ulf_present=1 bytes=$(stat -f %z "$F")"; cp "$F" build/Unity_lic.ulf; break; fi
-          done
-          if [ -f build/Unity_lic.ulf ]; then echo "GATE ulf_exported=1 bytes=$(stat -f %z build/Unity_lic.ulf)"; else echo "GATE ulf_exported=0"; fi
-
       # بوابة التصريف: نفس بوابة unity-build.yml. مفيش بناء قبل تصريف ناجح.
       - name: unity compile (docker + لوج كامل)
         script: |
@@ -81,9 +61,6 @@ workflows:
               if [ -n "${UNITY_LICENSE:-}" ]; then
                 printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
                 echo "GATE ulf_written bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"
-              elif [ -f /github/workspace/build/Unity_lic.ulf ]; then
-                cp /github/workspace/build/Unity_lic.ulf /root/.local/share/unity3d/Unity/Unity_lic.ulf
-                echo "GATE ulf_from_activation bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"
               fi
               xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
                 /opt/unity/Editor/Unity -batchmode -nographics -quit \
@@ -142,4 +119,3 @@ workflows:
     artifacts:
       - build/**/*.apk
       - build/unity-builder.log
-      - build/Unity_lic.ulf
