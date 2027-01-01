@@ -22,6 +22,10 @@ public static class BuildScript
 
         // ١-١ (main): تجميع الماتش — NetworkIdentity + تسجيل البوتس + bootstrap + instance اللاعب.
         // إضافي بالكامل، وبيطبع GATE_ASM/GATE_ASSEMBLED في لوج البناء.
+        // خامات PBR: أي مادة على شيدر Standard (Built-in) بتتحول URP/Lit — تحت URP بتطلع ماجنتا
+        try { Awlamy.EditorTools.MaterialUpgrade.UpgradeAll(); }
+        catch (Exception e) { Debug.Log("GATE_MAT threw=" + e.Message); }
+
         try { MatchAssembler.Assemble(); } catch (Exception e) { Debug.Log("GATE_ASM threw=" + e.Message); }
 
         // ١-١: موديول اللوبي — بيبني Lobby_BR.unity (844×390 · Match=1) ويحطه أول Build Settings،

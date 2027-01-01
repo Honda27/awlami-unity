@@ -13,6 +13,7 @@ using System;
 using System.Linq;
 using Mirror;
 using UnityEditor;
+using Awlamy.Visual;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -46,7 +47,7 @@ public static class MatchAssembler
     [MenuItem("Awlamy/Assemble Match")]
     public static void Assemble()
     {
-        int addedIdentity = 0, registered = 0, failed = 0;
+        int addedIdentity = 0, registered = 0, failed = 0, idleAdded = 0;
 
         // ١) NetworkIdentity على الأصلين
         foreach (var path in new[] { PLAYER, BOT })
@@ -59,10 +60,23 @@ public static class MatchAssembler
                 root.AddComponent<NetworkIdentity>();
                 addedIdentity++;
             }
+
+            // حركة idle حقيقية: مفيش كليب أنيميشن في المشروع، فالتنفّس والميل بيتحركوا بالكود
+            // على الموديل نفسه. بتتضاف مرة واحدة وبتربط _model على أول SkinnedMeshRenderer.
+            if (root.GetComponent<CharacterIdleMotion>() == null)
+            {
+                var motion = root.AddComponent<CharacterIdleMotion>();
+                var skinned = root.GetComponentInChildren<SkinnedMeshRenderer>(true);
+                var mso = new SerializedObject(motion);
+                var modelProp = mso.FindProperty("_model");
+                if (modelProp != null && skinned != null) modelProp.objectReferenceValue = skinned.transform;
+                mso.ApplyModifiedPropertiesWithoutUndo();
+                idleAdded++;
+            }
             PrefabUtility.SaveAsPrefabAsset(root, path);
             PrefabUtility.UnloadPrefabContents(root);
         }
-        Debug.Log("GATE_ASM identity_added=" + addedIdentity);
+        Debug.Log("GATE_ASM identity_added=" + addedIdentity + " idle_added=" + idleAdded);
 
         // ٢-٦) المشهد
         if (!System.IO.File.Exists(ARENA)) { Debug.Log("GATE_ASM FAIL arena_missing=" + ARENA); EditorApplication.Exit(1); return; }

@@ -9,6 +9,8 @@ using UnityEngine.UI;
 using TMPro;
 using Mirror;
 using kcp2k;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Awlamy.BattleRoyale.Lobby.EditorTools
 {
@@ -51,6 +53,8 @@ namespace Awlamy.BattleRoyale.Lobby.EditorTools
 
             if (Object.FindObjectOfType<EventSystem>() == null)
                 new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+
+            SetupVisuals(cam);
 
             EnsureNetworkManager();
 
@@ -106,6 +110,63 @@ namespace Awlamy.BattleRoyale.Lobby.EditorTools
             Debug.Log($"[LobbySceneBuilder] GATE_LOBBY scene={ScenePath} canvas=844x390 match=1 " +
                       $"start={START_W}x{START_H} touch_min={TOUCH_MIN} states=4 balance=1 " +
                       $"start_button={start != null} host={host != null} join={join != null} address={address != null}");
+        }
+
+        // شكل: ضوء شمس بظلال ناعمة + Global Volume (bloom · vignette · tonemapping · contrast) +
+        // post-processing على الكاميرا. البروفايل بيتعمل مرة واحدة كأصل، فمش بيتكرر كل بناء.
+        const string PROFILE_PATH = "Assets/_Project/Settings/LobbyVolumeProfile.asset";
+
+        static void SetupVisuals(Camera cam)
+        {
+            var light = Object.FindObjectOfType<Light>();
+            if (light == null)
+            {
+                var lightGo = new GameObject("Directional Light");
+                light = lightGo.AddComponent<Light>();
+                light.type = LightType.Directional;
+                lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            }
+            light.shadows = LightShadows.Soft;
+            light.shadowStrength = 0.75f;
+            light.intensity = 1.15f;
+
+            if (cam != null)
+            {
+                var data = cam.GetUniversalAdditionalCameraData();
+                data.renderPostProcessing = true;
+                data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+            }
+
+            Directory.CreateDirectory("Assets/_Project/Settings");
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(PROFILE_PATH);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, PROFILE_PATH);
+                var bloom = profile.Add<Bloom>(true);
+                bloom.intensity.Override(0.55f);
+                bloom.threshold.Override(1.05f);
+                bloom.scatter.Override(0.65f);
+                var vig = profile.Add<Vignette>(true);
+                vig.intensity.Override(0.22f);
+                vig.smoothness.Override(0.4f);
+                var tone = profile.Add<Tonemapping>(true);
+                tone.mode.Override(TonemappingMode.ACES);
+                var adj = profile.Add<ColorAdjustments>(true);
+                adj.contrast.Override(8f);
+                adj.saturation.Override(6f);
+                EditorUtility.SetDirty(profile);
+                AssetDatabase.SaveAssets();
+            }
+
+            var volGo = new GameObject("Global Volume");
+            var vol = volGo.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.priority = 1f;
+            vol.profile = profile;
+
+            Debug.Log($"[LobbySceneBuilder] GATE_VISUALS light_shadows={light.shadows} post_fx={(cam != null && cam.GetUniversalAdditionalCameraData().renderPostProcessing)} " +
+                      $"volume_components={(profile != null ? profile.components.Count : 0)} profile={PROFILE_PATH}");
         }
 
         static Color Hex(string h)
