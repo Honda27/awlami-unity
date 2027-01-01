@@ -238,7 +238,8 @@ namespace Awlamy.BattleRoyale.Social
             return n;
         }
 
-        public string Invite(string fromId, string toId, string partyId)
+        // الاسم SendInvite مش Invite: فيه نوع جوّه الكلاس اسمه Invite، وسي شارب بيرفض عضو بنفس اسم نوع (CS0102)
+        public string SendInvite(string fromId, string toId, string partyId)
         {
             if (fromId == toId) { Debug.Log("INVITE reject reason=self"); return ""; }
             var target = Find(toId);

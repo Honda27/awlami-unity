@@ -220,7 +220,7 @@ namespace Awlamy.BattleRoyale.Social
             else
                 x = Button(rowGo.transform, "حجب", x, () => Act("block", id, FriendsService.Instance.Block(id)));
             if (state == FriendsService.ST_FRIEND)
-                x = Button(rowGo.transform, "دعوة", x, () => Act("invite", id, !string.IsNullOrEmpty(FriendsService.Instance.Invite(FriendsService.Instance.LocalPlayerId(), id, "party_local"))));
+                x = Button(rowGo.transform, "دعوة", x, () => Act("invite", id, !string.IsNullOrEmpty(FriendsService.Instance.SendInvite(FriendsService.Instance.LocalPlayerId(), id, "party_local"))));
             Button(rowGo.transform, "حذف", x, () => Act("delete", id, FriendsService.Instance.Remove(id)));
         }
 
