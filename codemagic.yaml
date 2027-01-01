@@ -44,6 +44,27 @@ workflows:
           docker system prune -af --volumes 2>/dev/null || true
           echo "GATE disk_after_mb=$(df -Pm / | awk 'NR==2{print $4}')"
 
+      # تفعيل يونتي Personal أونلاين (إيميل + باسورد) — يطلّع Unity_lic.ulf ويحفظه في build/
+      - name: unity activate (Personal online)
+        script: |
+          set -uo pipefail
+          mkdir -p build
+          docker run --rm --workdir /github/workspace \
+            -e UNITY_EMAIL -e UNITY_PASSWORD \
+            -e HOME=/root \
+            -v "$CM_BUILD_DIR:/github/workspace" \
+            "$UNITY_IMAGE" \
+            /bin/bash -c '
+              set -uo pipefail
+              mkdir -p /root/.local/share/unity3d/Unity
+              xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+                /opt/unity/Editor/Unity -batchmode -nographics -quit -logFile /dev/stdout \
+                -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" 2>&1 | tail -40 || true
+              F=/root/.local/share/unity3d/Unity/Unity_lic.ulf
+              if [ -f "$F" ]; then echo "GATE ulf_present=1 bytes=$(stat -c %s $F)"; cp "$F" /github/workspace/build/Unity_lic.ulf; else echo "GATE ulf_present=0"; fi
+            '
+          if [ -f build/Unity_lic.ulf ]; then echo "GATE ulf_exported=1 bytes=$(stat -c %s build/Unity_lic.ulf)"; else echo "GATE ulf_exported=0"; fi
+
       # بوابة التصريف: نفس بوابة unity-build.yml. مفيش بناء قبل تصريف ناجح.
       - name: unity compile (docker + لوج كامل)
         script: |
@@ -61,6 +82,9 @@ workflows:
               if [ -n "${UNITY_LICENSE:-}" ]; then
                 printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
                 echo "GATE ulf_written bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"
+              elif [ -f /github/workspace/build/Unity_lic.ulf ]; then
+                cp /github/workspace/build/Unity_lic.ulf /root/.local/share/unity3d/Unity/Unity_lic.ulf
+                echo "GATE ulf_from_activation bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"
               fi
               xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
                 /opt/unity/Editor/Unity -batchmode -nographics -quit \
@@ -119,3 +143,4 @@ workflows:
     artifacts:
       - build/**/*.apk
       - build/unity-builder.log
+      - build/Unity_lic.ulf
