@@ -110218,7 +110218,6 @@ GameObject:
   - component: {fileID: 1345985534}
   - component: {fileID: 1345985539}
   - component: {fileID: 1345985541}
-  - component: {fileID: 1345985542}
   - component: {fileID: 1345985543}
   m_Layer: 0
   m_Name: Managers
@@ -110337,28 +110336,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 220f2b502d3ec754c966f9b44f07384e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &1345985542
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1345985533}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ObservedComponentsFoldoutOpen: 1
-  Group: 0
-  prefixField: -1
-  Synchronization: 3
-  OwnershipTransfer: 0
-  observableSearch: 2
-  ObservedComponents: []
-  sceneViewId: 1
-  InstantiationId: 0
-  isRuntimeInstantiated: 0
 --- !u!114 &1345985543
 MonoBehaviour:
   m_ObjectHideFlags: 0

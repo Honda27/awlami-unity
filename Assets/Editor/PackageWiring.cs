@@ -22,6 +22,13 @@ public static class PackageWiring
         Step("localization", WireLocalization);
         Step("purchasing", WirePurchasing);
         Step("addressables", WireAddressables);
+        Step("goap", WireGoap);
+        Step("adaptiveperformance", WireAdaptivePerformance);
+        Step("vfx", WireVfx);
+        Step("probuilder", WireProBuilder);
+        Step("terrain", WireTerrain);
+        Step("photon", WirePhoton);
+        Step("analytics", WireAnalytics);
         Step("admob", WireAdMob);
         Step("firebase", WireFirebase);
         Step("playgames", WirePlayGames);
@@ -205,7 +212,114 @@ public static class PackageWiring
         Ok("addressables", "group=" + (group != null ? group.GetType().Name : "null"));
     }
 
-    // ── ٤) AdMob ─────────────────────────────────────────────
+    // ── قراءة الحزم المثبتة من manifest.json (قياس مش تخمين) ──
+    static bool PackageInstalled(string key)
+    {
+        try
+        {
+            var path = System.IO.Path.Combine("Packages", "manifest.json");
+            if (!System.IO.File.Exists(path)) return false;
+            return System.IO.File.ReadAllText(path).Contains("\"" + key + "\"");
+        }
+        catch { return false; }
+    }
+
+    static Type FindTypeBySimpleName(string simple)
+    {
+        foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            Type[] ts;
+            try { ts = a.GetTypes(); } catch { continue; }
+            foreach (var t in ts)
+                if (t != null && t.Name == simple) return t;
+        }
+        return null;
+    }
+
+    // ── ٤) GOAP ──────────────────────────────────────────────
+    static void WireGoap()
+    {
+        if (!PackageInstalled("com.crashkonijn.goap")) { Skip("goap", "not_in_manifest"); return; }
+        var t = FindTypeBySimpleName("GoapAgent") ?? FindTypeBySimpleName("GoapRunnerBehaviour");
+        Ok("goap", "installed type=" + (t != null ? t.FullName : "غير مقيّد بأصل"));
+    }
+
+    // ── ٥) Adaptive Performance ──────────────────────────────
+    static void WireAdaptivePerformance()
+    {
+        if (!PackageInstalled("com.unity.adaptiveperformance")) { Skip("adaptiveperformance", "not_in_manifest"); return; }
+        var t = FindTypeBySimpleName("AdaptivePerformanceGeneralSettingsPerBuildTarget")
+             ?? FindTypeBySimpleName("AdaptivePerformanceGeneralSettings");
+        if (t == null) { Skip("adaptiveperformance", "types_not_found"); return; }
+        Ok("adaptiveperformance", "installed type=" + t.FullName);
+    }
+
+    // ── ٦) VFX Graph ─────────────────────────────────────────
+    static void WireVfx()
+    {
+        if (!PackageInstalled("com.unity.visualeffectgraph")) { Skip("vfx", "not_in_manifest"); return; }
+        var t = FindType("UnityEngine.VFX.VisualEffect");
+        if (t == null) { Skip("vfx", "types_not_found"); return; }
+        Ok("vfx", "installed type=" + t.FullName);
+    }
+
+    // ── ٧) ProBuilder ────────────────────────────────────────
+    static void WireProBuilder()
+    {
+        if (!PackageInstalled("com.unity.probuilder")) { Skip("probuilder", "not_in_manifest"); return; }
+        var t = FindType("UnityEngine.ProBuilder.ProBuilderMesh");
+        if (t == null) { Skip("probuilder", "types_not_found"); return; }
+        Ok("probuilder", "installed type=" + t.FullName);
+    }
+
+    // ── ٨) Terrain Tools ─────────────────────────────────────
+    static void WireTerrain()
+    {
+        if (!PackageInstalled("com.unity.terrain-tools")) { Skip("terrain", "not_in_manifest"); return; }
+        Ok("terrain", "installed module=" + PackageInstalled("com.unity.modules.terrain"));
+    }
+
+    // ── ٩) Photon — المسار التاني للشبكة ─────────────────────
+    static void WirePhoton()
+    {
+        bool vendored = System.IO.Directory.Exists("Vendor~/Photon");
+        var t = FindType("Photon.Pun.PhotonNetwork");
+        if (t == null && vendored)
+        {
+            Skip("photon", "vendored_out :: Assets/Photon اتنقل لـVendor~/Photon — مش بيتصرف ومش بيتستورد");
+            return;
+        }
+        if (t == null) { Skip("photon", "types_not_found"); return; }
+        bool settings = System.IO.File.Exists("Assets/Photon/PhotonUnityNetworking/Resources/PhotonServerSettings.asset");
+        if (!settings) { Skip("photon", "server_settings_missing"); return; }
+        Ok("photon", "installed type=" + t.FullName + " settings=1");
+    }
+
+    // ── ١٠) Analytics ────────────────────────────────────────
+    static void WireAnalytics()
+    {
+        if (!PackageInstalled("com.unity.services.analytics")) { Skip("analytics", "not_in_manifest"); return; }
+        var t = FindType("Unity.Services.Analytics.AnalyticsService");
+        if (t == null) { Skip("analytics", "types_not_found"); return; }
+
+        string projectId = null;
+        try
+        {
+            var ct = FindType("UnityEditor.CloudProjectSettings");
+            var p = ct?.GetProperty("projectId", BindingFlags.Public | BindingFlags.Static);
+            if (p != null) projectId = p.GetValue(null) as string;
+        }
+        catch { }
+
+        if (string.IsNullOrEmpty(projectId))
+        {
+            Skip("analytics", "project_id_missing :: المشروع مش مربوط بـUnity Services بحساب صاحب المشروع");
+            return;
+        }
+        Ok("analytics", "installed project_id_present len=" + projectId.Length);
+    }
+
+    // ── ١١) AdMob ─────────────────────────────────────────────
     // المعرّف بييجي من حساب صاحب المشروع. لو مش موجود: WIRE_SKIP بسبب واضح.
     // ممنوع أي معرّف مكتوب من عندنا.
     static void WireAdMob()
