@@ -35,7 +35,10 @@ jobs:
           path: Library
           key: Library-Android-${{ github.run_number }}
           restore-keys: Library-Android-
+      # ١-١: الرن 53095927497 قعد ٤٥ دقيقة في الخطوة دي وآخر خرج كان 06:13:58Z وبعدها
+      # صمت ١٣ دقيقة = معلّق. سقف واضح بدل انتظار مفتوح.
       - uses: game-ci/unity-builder@v4
+        timeout-minutes: 75
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
