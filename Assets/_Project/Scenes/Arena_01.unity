@@ -80486,7 +80486,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 95
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!154 &1008538566
 TerrainCollider:
   m_ObjectHideFlags: 0
@@ -178806,6 +178806,7 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1008538568}
+  - {fileID: 848342733024538314}
   - {fileID: 1345985538}
   - {fileID: 798630090}
   - {fileID: 327466784}
@@ -179096,3 +179097,110 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   intervalSeconds: 5
   warmupSeconds: 10
+--- !u!1 &98227494568308442
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 848342733024538314}
+  - component: {fileID: 698577417268080669}
+  - component: {fileID: 869322879911215455}
+  - component: {fileID: 425437112376925222}
+  m_Layer: 0
+  m_Name: WorldBuilder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &848342733024538314
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 98227494568308442}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &698577417268080669
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 98227494568308442}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27c32770521cfb4546fb3290b712774e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _chunksPerSide: 8
+  _stepNear: 2.5
+  _stepFar: 5
+  _nearRange: 130
+  _skirtR0: 368
+  _skirtR1: 400
+  _skirtDrop: 30
+  _lakeCenter: {x: -167, y: 29.6}
+  _lakeRadius: 30
+  _lakeDepth: 3
+  _groundMat: {fileID: 0}
+--- !u!114 &869322879911215455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 98227494568308442}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb7c590df957ae9e117e7eca885db8f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _seed: 20261221
+  _minGap: 7
+  _spawnClear: 14
+  _villageCount: 40
+  _highCount: 12
+  _farmCount: 9
+  _maxHouses: 70
+--- !u!114 &425437112376925222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 98227494568308442}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 990eca293189298da112f6e35f7b876e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _groves: 46
+  _treeTarget: 921
+  _groveSeed: 5150
+  _treeSeed: 991
+  _treeMinH: 6.4
+  _treeMaxH: 9.2
+  _treeWidthMin: 0.55
+  _treeWidthMax: 0.75
+  _treeViewRange: 165
+  _houseClear: 11
+  _treeColliders: 1
+  _rockCount: 150
+  _rockSeed: 4242
+  _rockHouseClear: 10
+  _rockMinScale: 0.8
+  _rockMaxScale: 2.2
+  _trunkMat: {fileID: 0}
+  _foliageMat: {fileID: 0}
+  _rockMat: {fileID: 0}
