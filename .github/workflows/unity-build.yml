@@ -96,6 +96,9 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p build
+          free -h || true
+          echo "GATE mem_total_mb=$(free -m | awk '/Mem:/{print $2}')"
+          echo "GATE cgroup_limit=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null || echo unknown)"
           echo "GATE license_names UNITY_LICENSE=${UNITY_LICENSE:+present} UNITY_EMAIL=${UNITY_EMAIL:+present} UNITY_PASSWORD=${UNITY_PASSWORD:+present} UNITY_SERIAL=${UNITY_SERIAL:+present}"
           if [ -n "${UNITY_LICENSE:-}" ]; then echo "GATE license_bytes=${#UNITY_LICENSE}"; fi
           if [ -n "${UNITY_SERIAL:-}" ]; then echo "GATE serial_bytes=${#UNITY_SERIAL}"; fi
@@ -117,6 +120,11 @@ jobs:
           echo "::group::خطوط الخطأ من اللوج"
           grep -a -nE 'error CS[0-9]+|Shader error|error:|Exception|Licensing|Failure|Aborting|\.cs\([0-9]+,[0-9]+\): error' build/unity-builder.log | head -80 || true
           echo "::endgroup::"
+          if [ ! -f build/compile-ok.txt ]; then
+            echo "::error::يونتي خرج بكود $RC ومكتبش build/compile-ok.txt — الترجمة فشلت"
+            exit 1
+          fi
+          echo "GATE compile_ok=1"
           if [ "$RC" -ne 0 ]; then exit 1; fi
       - name: ارفع لوج البناء
         if: always()
