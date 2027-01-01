@@ -556,3 +556,11 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
 | `_Project/Scripts/Loot/ILootTable.cs` | `Vendor/Loot/Runtime/ILootTable.cs` | `diff` فاضي · نفس `namespace LRT.Smith.Loot` |
 - مش بيتنقلوا دلوقتي. **الحل الدائم:** أرشيف زي `parachute` (نقل لـ`Vendor~`) **بعد** ما البناء يبقى أخضر، لأن نقلهم بيغيّر أي مجمّع بيشوف النوع.
 - لحد ساعتها، التصادم ممنوع يظهر في الكود الجديد: أي ملف Editor بيستعمل أنواع الباكدج لازم يكون في asmdef بيشوف مصدر واحد (زي ما اتعمل في `LRT.Smith.Loot.Editor` و`Awlamy.Inventory.Editor`).
+
+### رن #58 · `53207237483` · كوميت 50de72f · **فشل** · ٨ دقايق ٢٩ ثانية (٢٢:١٠:٠٨Z → ٢٢:١٨:٣٧Z)
+- **٣ مواقع فريدة** (كان ٢). كلهم في `Assets/Editor` (مجمّع Assembly-CSharp-Editor):
+  - `ItemDefinitions.cs(43,54)` و`(46,52)` — CS0433 `Item` في Assembly-CSharp و`Reshyl.Inventory`.
+  - `NakamaSelfTest.cs(21,53)` — CS0246 `NakamaConfig` (الكلاس في `namespace Awlamy.Net` والملف مكنش مستورده).
+- **السبب الجذري للـCS0433:** `Assembly-CSharp-Editor` بياخد **auto-reference** لكل asmdef، فبيشوف نسختين من نفس النوع. الـasmdef اللي عملته حل مشكلة ملفين بس؛ أي ملف Editor تاني بيلاقي نفس التصادم — وده اللي حصل.
+- **الإصلاح:** `autoReferenced: false` على `LRT.Smith.Loot.asmdef` و`Reshyl.Inventory.asmdef` — بكده مفيش **أي** كومبايل بيشوف النسختين. اللي محتاج الباكدج بياخده بـreference صريح (`Reshyl.Inventory.Editor` بالـGUID، و`LRT.Smith.Loot.Editor` و`Awlamy.Inventory.Editor` بالاسم). مفيش مسح ومفيش لمس لمحتوى الباكدج.
+- `NakamaSelfTest.cs`: اتضاف `using Awlamy.Net;`.
