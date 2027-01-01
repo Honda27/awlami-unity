@@ -1,0 +1,313 @@
+# سجل العيوب — awlami-unity
+
+**الغرض:** مرجع واحد لكل نوع عيب عندنا: عدده دلوقتي، حالته، الأمر اللي أثبت الرقم، وآخر مرة اتقاس، ومين مسؤوله.
+كل تسليم جديد بيتقاس على الجدول ده.
+
+**المرجع الزمني:** `main` في `Honda27/awlami-unity` — قُرِئ مباشرة **الجمعة ١ يناير ٢٠٢٧، ١٢:١٤ ظهرًا (EET)**.
+أرقام `sweep.py` من نسخة محلية مسحوبة الساعة **١١:٥٢** على الكوميت **`ee62c08`** (٤٥٤ ملف في `Assets/_Project`).
+أداة القراءة **مش بترجّع SHA**، فالسجل بيسجّل **التاريخ والوقت**، والكوميت مكتوب في كل صف اتحسب منه.
+
+---
+
+## إزاي تحدّث السجل (بدل ما تعدّل الجدول بإيدك)
+
+```bash
+python3 tools/register.py --root <نسخة كاملة من الريبو> \
+    --workflows .github/workflows \
+    --apk <apk> \
+    --json register/snapshot-$(date +%F).json \
+    --baseline register/snapshot-2027-01-01.json
+```
+
+بيشغّل `sweep.py` و`register_scan.py` و`gate/u_assets.py` و`gate/a_apk.py`، ويطبع الجدول بالأرقام، ويحفظ لقطة JSON، **ويقارنها باللقطة اللي قبلها** فيقول إيه اللي اتغير ومين زاد ومين نقص. اللقطة الأساسية محفوظة في `register/snapshot-2027-01-01.json`.
+
+**الفرق بين السجل ده وتقرير مسح:** التقرير صورة في وقت؛ السجل ملف بيتبارد بين لقطتين. أي رقم بيتغيّر لازم يبان في `DIFF`.
+
+---
+
+## الوسمات (اقرأها قبل الجدول)
+
+| الوسم | معناه |
+|---|---|
+| **رقم** | مقيس بأمر بينفّذ، والأمر مكتوب في عمود «الأمر». |
+| **رقم + مرشّح** | مقيس، لكن فيه ملف مش قادر أقراه فمش أقدر أنفي إنه بيشير للأصل. مش مؤكد ١٠٠٪. |
+| **مش مقيس** | مفيش رقم. السبب والأمر اللي هيقيسه مكتوبين. **ممنوع** يتحوّل لتخمين. |
+| **مقفول** | النوع ده مفيهوش ولا عيب دلوقتي — والرقم صفر بدليل. |
+| **مفتوح** | فيه عيوب بعددها. |
+
+**حدّ أداة لازم يتعرف:** أي ملف أكبر من حد معيّن بيرجع **فاضي** من أداة قراءة GitHub. الدليل: `Assets/New Terrain.asset` و`Assets/_Project/Scenes/Arena_01.unity` و`NavMesh.asset` و`OcclusionCullingData.asset` كلهم رجعوا **٠ بايت**، بينما ملف ١١٧ كيلو (`HitEffect.prefab`) رجع كامل. يعني «٠ بايت» مش دليل إن الملف فاضي — ده دليل إن **الأداة مش قادرة تقراه**. كل صف اتأثر بالحد ده مكتوب فيه **مش مقيس**.
+
+**حد تاني:** قائمة أي مجلد من الـAPI بترجع **٢٠ مدخل بس** والباقي «N more omitted» — يعني الملف اللي بره أول ٢٠ مدخل **مش موجود في مسحي**، مش إنه مش موجود في الريبو. ده اللي خلّى `OnShowScreen.asset` (المدخل ٢١ في مجلد `Events`) يغيب عن المسح الأول.
+
+---
+
+## ١) الترجمة
+
+| النوع | الفئة | العدد الحالي | الحالة | الأمر اللي بيثبت الرقم | آخر قياس | المسؤول |
+|---|---|---|---|---|---|---|
+| أسماء أنواع متعارضة (نفس الاسم في نطاقين) | ترجمة | **٠** | مقفول | `python3 tools/sweep.py --root <mirror> --only dup_type` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| أعضاء متعارضين (نفس العضو مرتين في كلاس) | ترجمة | **٠** | مقفول | `… --only dup_member` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| نطاق مش موجود (`using` لنطاق مش معرّف) | ترجمة | **٠** | مقفول | `… --only missing_type` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| مرجع مش موجود (نوع مستخدم بلا تعريف) | ترجمة | **٠** | مقفول | `… --only missing_ref` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| تحذيرات CS (`warning CS`) | ترجمة | **مش مقيس** | مفتوح | مفيش عدّاد ليها: `grep -c 'warning CS' .github/workflows/unity-compile-check.yml` = **٠**. العدّاد الموجود بيعدّ `error CS` بس. القياس: `grep -c 'warning CS' unity-compile.log` بعد رن | — | مسؤول البناء |
+
+**ملاحظة على «نطاق مش موجود»:** التقرير اللي قبله قال ١ (`using MOSC` في `WheelVehicle.cs`). **التصحيح:** السطر جوه `#if MULTIOSCONTROLS` (سطر ١٠–١٢)، فمش نطاق ناقص. الرقم الصحيح **٠** على `ee62c08`.
+
+---
+
+## ٢) الأصول
+
+| النوع | الفئة | العدد الحالي | الحالة | الأمر اللي بيثبت الرقم | آخر قياس | المسؤول |
+|---|---|---|---|---|---|---|
+| `.meta` ناقص — ملفات | أصول | **٠** | مقفول | `… --only missing_meta` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| `.meta` ناقص — مجلدات | أصول | **٢** | مفتوح | قائمة `GET /contents/Assets/_Project/Scripts`: كل مجلد معاه `<اسمه>.meta` ما عدا **`Combat`** و**`Feel`** | ٢٠٢٧-٠١-٠١ · `main` | الباني |
+| `.meta` يتيم (ميتاداتا بلا ملف/مجلد) | أصول | **٢** | مفتوح | `GET /contents/Assets/_Project/Audio` → **404** و`…/Core` → **404**، بينما `Audio.meta` و`Core.meta` موجودين | ٢٠٢٧-٠١-٠١ · `main` | الباني |
+| GUID مكرر | أصول | **٠** | مقفول | `… --only dup_guid` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| GUID مكسور (مرجع لميتاداتا مش موجودة) | أصول | **٠** | مقفول | `… --only missing_ref` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| Missing Script في مشاهد/بريفابز (`m_Script: {fileID: 0}`) | أصول | **٠** | مقفول | `… --only missing_script` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| Missing Reference (مرجع سيريالايزد فاضي) | أصول | **٠** | مقفول | `… --only missing_ref` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| **ScriptableObject مكسور** | أصول | **٥** — ٤ بـ`{fileID: 0}` + ١ بـGUID ميت | مفتوح | `grep -l 'm_Script: {fileID: 0}' $(find . -name '*.asset')` → ٤ · و`grep -rl '5e262f5a14790c8e55851deb91715797' --include=*.meta .` → **صفر** | ٢٠٢٧-٠١-٠١ · `main` | الباني |
+| تكستشرات مكررة | أصول | **١٧٥ مجموعة · ١٩٠٫٥ ميجا (٥٠٫٢٪ من الـAPK)** | مفتوح | `python3 gate/a_apk.py <apk>` على APK بصمة `d6754b034592c3322cab0142275ae267e4056475ec3c27da5cbc4aa23d59c689` | ٢٠٢٦-١٢-٣١ | الباني |
+| أصول LFS بايتر (الملف مؤشر مش محتوى) | أصول | **٩** | مفتوح | `grep -rl 'git-lfs.github.com/spec' Assets/_Project` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| أصول مش مستخدمة (مرجعيتهم صفر) | أصول | **٤١ مقيس · ٣٥ بعد استبعاد ٦ بيشاور عليهم `Arena_01`** | مفتوح | `python3 tools/register_scan.py --root <mirror>` — القائمة الكاملة في الملحق أ | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+
+**الخمسة المكسورة بالاسم** (كلهم في `Assets/_Project/ScriptableObjects/Events/`):
+
+| الأصل | الدليل | السبب |
+|---|---|---|
+| `OnAmmoChanged.asset` | سطر ١٢: `m_Script: {fileID: 0}` | السكربت مش مربوط خالص |
+| `OnHealthChanged.asset` | سطر ١٢: `m_Script: {fileID: 0}` | نفس السبب |
+| `OnPlayerDamaged.asset` | سطر ١٢: `m_Script: {fileID: 0}` | نفس السبب |
+| `OnPlayerKill.asset` | سطر ١٢: `m_Script: {fileID: 0}` | نفس السبب |
+| `OnShowScreen.asset` | سطر ١٢: `guid: 5e262f5a14790c8e55851deb91715797` — والـGUID ده **مش موجود في أي `.meta`** في المشروع | السكربت اللي كان مربوط اتمسح أو اتنقل؛ والكلاس `StringEvent` موجود في `Scripts/Events/GameEventT.cs` بس بجِيد تاني `d8eff3335625e3149a780fd83fc94848` |
+
+**تصحيح على إثبات الباني:** الخامس `OnShowScreen` **مش** `{fileID: 0}` — ده GUID ميت. الرقم ٥ صح، والدليل مختلف. لو الـgrep بتاعه على كل `Assets` لقى سطر `{fileID: 0}` خامس، يبقى الإجمالي **٦** مش ٥ — محتاج السطور بالاسم والمسار.
+
+الستة الباقيين سليمين: `OnGamePaused` · `OnGameResumed` · `OnMatchEnded` · `OnMatchStarted` · `OnPlayerDied` · `OnPlayerRespawned`، وكمان `GameEvents.asset` و`PlayerStats.asset`.
+
+**التسعة LFS بايتر:** `character.fbx` · `Ch15_1001_Diffuse.png` · `Ch15_1001_Normal.png` · `Ch15_1002_Diffuse.png` · `Ch15_1002_Emissive.png` · `Ch15_1002_Normal.png` · `Ch15_1002_Specular.png` · `Lightmap-0_comp_dir.png` · `Lightmap-0_comp_light.exr`.
+الوركفلو نفسه بيسجّل العدد: `GATE lfs_missing=…` — وبيقول `failed_continue` ويكمّل، فالبناء بينجح بأصول بايتر.
+
+---
+
+## ٣) المشاهد
+
+| النوع | الفئة | العدد الحالي | الحالة | الأمر اللي بيثبت الرقم | آخر قياس | المسؤول |
+|---|---|---|---|---|---|---|
+| مشهد فاضي (صفر GameObject) | مشاهد | **١ مؤكد** — `Results.unity` | مفتوح — **القرار: يتصلح** | `grep -c '^--- !u!1 &' Assets/_Project/Scenes/*.unity` → `Results.unity` = **٠**، والملف ٣٤٧٨ بايت فيه ٤ بلوكات إعدادات بس (RenderSettings · LightmapSettings · NavMeshSettings · OcclusionCulling). **المطلوب:** شاشة النتائج تتبني **في المشهد** كعناصر محفوظة، **مش تتولد بالكود وقت التشغيل** | ٢٠٢٧-٠١-٠١ · `ee62c08` | مدير اللعبة |
+| مشهد فاضي — غير مقروء | مشاهد | **مش مقيس** — `Arena_01.unity` | مفتوح | الملف أكبر من حد قراءة الأداة (بيرجع ٠ بايت زي `New Terrain.asset`). **مطلوب من الباني:** `stat -c %s` + `sha256sum` + أول ٤٠ سطر من الملف. وبعدها: `grep -c '^--- !u!1 &'` | — | الباني يقيس، مدير اللعبة يصلح |
+| مشهد مش في البناء | مشاهد | **٠** — ٧ من ٧ مدرجين | مقفول | `grep 'path:.*\.unity' ProjectSettings/EditorBuildSettings.asset` | ٢٠٢٧-٠١-٠١ · `main` | مسؤول البناء |
+| مشهد معطّل في البناء (`enabled: 0`) | مشاهد | **١** — `Arena_Test.unity` | **مقفول — مقصود** | نفس الأمر — `- enabled: 0` قبل مسار `Arena_Test` | ٢٠٢٧-٠١-٠١ · `main` | مدير اللعبة |
+| بريفاب مش مستخدم | مشاهد | **٢٣ مرشّح من ٢٦** | مفتوح | `python3 tools/register_scan.py --root <mirror>` — القائمة في الملحق ب | ٢٠٢٧-٠١-٠١ · `ee62c08` | مدير اللعبة |
+
+عدد الـGameObject في كل مشهد مقروء:
+
+```
+Arena_Test        15
+Boot               3
+Lobby             21
+MainMenu          66
+Results            0   ← فاضي
+UserNameScreen    26
+Arena_01           —   ← مش مقروء
+```
+
+**ليه `Results` فاضي مهم:** ده مشهد شاشة النتائج، ومدرج في البناء ومفعّل. صفر GameObject = مفيش شاشة نتائج أصلًا.
+
+---
+
+## ٤) الكود
+
+| النوع | الفئة | العدد الحالي | الحالة | الأمر اللي بيثبت الرقم | آخر قياس | المسؤول |
+|---|---|---|---|---|---|---|
+| كود ميت (كلاس/عضو بلا أي مرجع) | كود | **٦١** | مفتوح | `… --only dead_code` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| مقارنة بالاسم (`CompareTag`/`tag ==` بسلسلة) | كود | **١٢** | مفتوح | `… --only name_compare` — وكل الـ١٢ بيستخدموا تاجات **معرّفة** في `TagManager` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| مرجع مش متحقق (`?.` / `GetComponent` بلا فحص) | كود | **١٣ مرشّح** | مفتوح | `… --only null_deref` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| `asmdef` فاضي | كود | **٠** | مقفول | `find . -name '*.asmdef' | wc -l` → **٠** في `Assets/_Project` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| `asmdef` مش مستخدم | كود | **لا ينطبق** — صفر `asmdef` | مقفول | نفس الأمر | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+
+**اللي بيترتب على صفر `asmdef`:** كل كود اللعبة (١٣٨ ملف `.cs`) في تجميعة واحدة `Assembly-CSharp`. أي تعديل في أي ملف بيعيد تصريف المشروع كله. دي مش عيب بحد ذاتها في السجل، بس دي السبب الجذري لبطء دورة التعديل، ومكانها قسم الأداء.
+
+---
+
+## ٥) الشبكة
+
+| النوع | الفئة | العدد الحالي | الحالة | الأمر اللي بيثبت الرقم | آخر قياس | المسؤول |
+|---|---|---|---|---|---|---|
+| عميل-سلطة (`[Command]` بلا فحص سلطة في الجسم) | شبكة | **١** — `Combat/HitboxRouter.cs:90` (`CmdReportHit`) | مفتوح | `python3 tools/register_scan.py --root <mirror>` → `NET_COMMANDS_NO_AUTHORITY` | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| `[ClientRpc]` بلا هوية لاعب | شبكة | **٠ عيب** (٦ بث مقصود) | مقفول | نفس الأمر → `NET_CLIENTRPC_NO_IDENTITY` = ٦ بعد استبعاد سطرين تعليقات؛ كلهم بث حالة/VFX مش حالة لاعب واحد | ٢٠٢٧-٠١-٠١ · `ee62c08` | الباني |
+| قيمة جاية من العميل ومستخدمة كحقيقة | شبكة | **مش مقيس** | مفتوح | ٥ أوامر بس (`grep -n -A14 '\[Command\]'`) — مراجعة يدوية لكل بارامتر | — | الباني |
+| كائنات مش على الشبكة | شبكة | **مش مقيس** | مفتوح | محتاج مطابقة `NetworkManager.spawnPrefabs` مع كل بريفاب فيه سكربت شبكة؛ `Player.prefab` فيه مكوّن شبكة (`sceneId`/`assetId`) لكن ٢٣ بريفاب تاني مش مقيسين | — | الباني |
+
+**العيب اللي كان اتقال واتقفل:** `PlayerHealth.cs` كان بيستخدم `[ClientRpc]` في `RpcOnHealthChanged`/`RpcOnDied` بلا هوية لاعب — يعني كل عميل بينزل شاشة موت لما أي لاعب يموت. **دلوقتي الكود بيستخدم `[TargetRpc]` مع `connectionToClient`** (سطر ١٣٠ وما بعده، والتعليق فوقه بيشرح السبب). الحالة: **مقفول**.
+
+**القياسات الخام (بدون تعليقات):** `[Command]` = ٤ · `[ClientRpc]` = ١٠ · `[TargetRpc]` = ٣ · `[SyncVar]` = ٥ · كلاسات `NetworkBehaviour` = ١١.
+**تصحيح:** الأرقام الأولى اللي كتبتها (٥ · ١٣ · ٤) كانت `grep` خام **بيعدّ التعليقات** كأنها كود — التلاتة اللي زيادة كانوا أسطر شرح في `NetRpcRelay.cs`. العدّاد بقى بيستبعد `//` و`/* */` بـ`in_comment()`.
+
+---
+
+## ٦) البناء
+
+| النوع | الفئة | العدد الحالي | الحالة | الأمر اللي بيثبت الرقم | آخر قياس | المسؤول |
+|---|---|---|---|---|---|---|
+| خطوة ناقصة في الوركفلو — LFS بيكمّل بفشل | بناء | **١** | مفتوح | `sed -n '1,125p' .github/workflows/unity-build.yml | grep -c 'failed_continue'` = **٢** (`lfs_fetch` و`lfs_checkout`) — البناء بيكمّل بأصول بايتر | ٢٠٢٧-٠١-٠١ · `main` | مسؤول البناء |
+| بوابة ناقصة — تطابق `BUILD_SHA` مع كوميت الريبو | بناء | **١** | مفتوح | `grep -c 'GATE build_sha' .github/workflows/*.yml` = **٠** — ورن r38 أثبت إن `BUILD_SHA` جوه التطبيق ≠ كوميت الريبو | ٢٠٢٧-٠١-٠١ · `main` | مسؤول البناء |
+| بوابة ناقصة — تحذيرات CS | بناء | **١** | مفتوح | `grep -c 'warning CS' …unity-compile-check.yml` = **٠** | ٢٠٢٧-٠١-٠١ · `main` | مسؤول البناء |
+| ~~بوابة ناقصة — سقف حجم APK~~ | بناء | **موجودة** — `GATE apk_size_ok` | **مقفول** | `grep -n 'apk_size_ok' .github/workflows/unity-build.yml` → سطر ١١٧: بيفشل لو الحجم < ٢٠ ميجا أو > ١٫٦ جيجا. **تصحيح لغلطة في تقريري السابق** (كنت بدوّرت على اسم `size_limit` ومشفتش الاسم الحقيقي) | ٢٠٢٧-٠١-٠١ · `main` | مسؤول البناء |
+| بوابة ناقصة — قائمة المشاهد المفعّلة | بناء | **١** | مفتوح | `grep -c 'GATE scene_list'` = **٠** — مشهد فاضي زي `Results` بيعدّي البناء عادي | ٢٠٢٧-٠١-٠١ · `main` | مسؤول البناء |
+| نسخة/توقيع | بناء | **مقيس** | مقفول | التوقيع: `GATE signature_ok=true/false` · بصمة الـAPK: `GATE apk_sha256` · النسخة: `aapt2 dump badging` بيطبع `versionCode`، و`a_apk.py --previous` بيمنع الرجوع لورا | ٢٠٢٧-٠١-٠١ · `main` | مسؤول البناء |
+
+**إجمالي البوابات الموجودة:** **٢٦** بوابة مختلفة، ٣٣ سطر `GATE` في ٣ وركفلوهات. (كان مكتوب ٢٤ — الـgrep الأول كان بيسيب أسماء بتخلص بـ`=`.)
+**الناقص ٣ بوابات بس** (مش ٥ زي ما كتبت في التقرير الأول): `build_sha` · `scene_list` · `warning CS`.
+الموجود: `lfs_objects` · `lfs_missing` · `lfs_fetch` · `lfs_checkout` · `keystore_bytes` · `disk_before_mb` · `disk_after_mb` · `cache_hit` · `apk`/`apk_bytes` · `unity` · `sig_image` · `signature_ok` · `cleartext` · `oom_lines` · `alf_files` · `ulf_files` · `ulf_bytes` · `unity_bin` · `unity_exit` · `docker_exit` · `log` · `log_lines` · `cs_errors` · `compile`.
+
+---
+
+## ٧) التراخيص
+
+| النوع | الفئة | العدد الحالي | الحالة | الأمر اللي بيثبت الرقم | آخر قياس | المسؤول |
+|---|---|---|---|---|---|---|
+| أصل بلا ترخيص — ريبو اللعبة | تراخيص | **١** — `reshyl-inventory` (مستخدم، وترخيصه مش مكتوب في أي ملف) | مفتوح | `docs/ASSET-REGISTER.md` سطر «reshyl-inventory» | ٢٠٢٦-١٢-٣١ | المستشار التقني |
+| أصل بلا ترخيص — ريبو الزون | تراخيص | **٢** — `gloot` · `save_system` (من ١٠ في `awlami-zone-src/addons`) | مفتوح | `/downloads/THIRD-PARTY-TRUE.md` — ٧ MIT · ١ مملوك (fusion) · ٢ بلا ترخيص | ٢٠٢٦-١٢-٣١ | الباني |
+| إشعار غلط | تراخيص | **١** — `THIRD-PARTY-NOTICES.md` بيقول «no external library» وفيه مكتبات مدمجة | مفتوح | نفس التقرير — ٤٥ من ٤٦ ريبو بيقولوا الجملة دي | ٢٠٢٦-١٢-٣١ | المستشار التقني |
+| ريبو بلا ملف ترخيص | تراخيص | **٠** | مقفول | ٤٦ من ٤٦ عندهم `LICENSE` + `OWNERSHIP.md` + `THIRD-PARTY-NOTICES.md` | ٢٠٢٦-١٢-٣١ | المستشار التقني |
+
+---
+
+## ٨) الأداء
+
+| النوع | الفئة | العدد الحالي | الحالة | الأمر اللي بيثبت الرقم | آخر قياس | المسؤول |
+|---|---|---|---|---|---|---|
+| تكرار (تكستشرات) | أداء | **١٩٠٫٥ ميجا · ٥٠٫٢٪** | مفتوح | `python3 gate/a_apk.py <apk>` → ٢٦٠٣ ملف `.ctex` · ١٣٨٦ مميز · ١٧٥ مجموعة | ٢٠٢٦-١٢-٣١ | الباني |
+| الحجم الكلي للـAPK | أداء | **مش مقيس دلوقتي** | مفتوح | الملف مش موجود في مساحة العمل. القياس: `stat -c %s <apk>` — والوركفلو بيطبعه أصلًا في `GATE apk_bytes=` | — | مسؤول البناء |
+| أصول تقيلة (داخل `Assets/_Project`) | أداء | **٥٫٨٥ ميجا إجمالي · أثقل ملف ٨٢٧ كيلو** | مفتوح | `python3 tools/register_scan.py --root <mirror>` → قسم `WEIGHT` | ٢٠٢٧-٠١-٠١ · `ee62c08` | مدير اللعبة |
+
+أثقل ٥ ملفات: `Idle_Rifle.anim` ٨٢٧ك · `Aim_Rifle.anim` ٧٥٣ك · `Rajdhani-Bold.ttf` ٤١٣ك · `Run_Rifle.anim` ٤٠٦ك · `Rajdhani-SemiBold.ttf` ٤٠٤ك.
+
+**تحذير على الرقم ده:** ده وزن **ملفات المصدر** في `_Project` بس (٥٫٨٥ ميجا). الوزن الحقيقي في الـAPK جاي من `Assets/AssetsPack` (١٥٩٤ ملف) و`Assets/Mirror` و`Photon` — وكلهم **بره** نسختي، فمش مقيسين.
+
+---
+
+## ٩) الواجهة
+
+| النوع | الفئة | العدد الحالي | الحالة | الأمر اللي بيثبت الرقم | آخر قياس | المسؤول |
+|---|---|---|---|---|---|---|
+| تراكب نصوص / خروج عن الشاشة | واجهة | **مش مقيس** | مفتوح | محتاج فريمات من رن على جهاز + قياس مستطيلات العناصر. مفيش قياس ساكن بيثبته | — | مدير اللعبة |
+| عناصر ناقصة | واجهة | **١ مؤكد** — `Results.unity` صفر GameObject | مفتوح — **القرار: يتصلح** | `grep -c '^--- !u!1 &' Assets/_Project/Scenes/Results.unity` = **٠** — شاشة النتائج تتبني في المشهد مش بالكود | ٢٠٢٧-٠١-٠١ · `ee62c08` | مدير اللعبة |
+
+---
+
+## اللي مش مقيس — وليه، وإيه اللي هيقيسه
+
+| البند | السبب الحقيقي | اللي هيقيسه |
+|---|---|---|
+| تحذيرات CS | مفيش مترجم في متناولي. بوابة التحذيرات نفسها مش موجودة | رن `unity-compile-check.yml` + `grep -c 'warning CS' unity-compile.log` |
+| محتوى `Arena_01.unity` | الملف أكبر من حد قراءة أداة GitHub (بترجع ٠ بايت لأي ملف كبير) | `wc -c` + `grep -c '^--- !u!1 &'` على نسخة كاملة من الريبو |
+| أصول مش مستخدمة — تأكيد نهائي | المرجعيات في `Arena_01` مش مقروءة، وأجزاء من `Assets` (AssetsPack · Mirror · Photon · Awlamy) بره النسخة | `register_scan.py` على نسخة كاملة من الريبو |
+| قيمة جاية من العميل | ٥ أوامر بس، بس محتاجة مراجعة سطر بسطر لكل بارامتر | مراجعة يدوية (`grep -n -A14 '\[Command\]'`) |
+| كائنات مش على الشبكة | محتاج مطابقة `spawnPrefabs` في `NetworkManager` مع ٢٦ بريفاب | مقارنة في المحرر أو سكربت على نسخة كاملة |
+| حجم APK الحالي | الـAPK مش موجود في مساحة العمل | `stat -c %s` على آخر أرتفاكت من الرن |
+| تراكب نصوص الواجهة | محتاج بكسل من رن حقيقي | فريمات الرن + قياس مستطيلات العناصر |
+
+**حدود النسخة اللي اتمسحت:** ٤٥٤ ملف في `Assets/_Project` على `ee62c08`. **بره النسخة:** `Assets/AssetsPack` (١٥٩٤ ملف) · `Assets/Mirror` · `Assets/Photon` · `Assets/Awlamy` · `Assets/Game` · `Assets/BigRookGames` · `Assets/HDRPDefaultResources` · `Assets/AddressableAssetsData` · `Assets/Editor` و٢٦ مجلد تاني في `Assets`. كل أرقام الأصول فوق **لا تشملهم**.
+
+---
+
+## الملحق أ — الـ٣٥ أصل مرشّح إنهم مش مستخدمين
+
+```
+Animations/Masks/Main.mask
+Animations/Masks/Torso.mask
+Animations/Weapons/Aim_Rifle.anim
+Animations/Weapons/Fire_Rifle.anim
+Animations/Weapons/Idle_Rifle.anim
+Animations/Weapons/Run_Rifle.anim
+Animations/Weapons/Walk_Rifle.anim
+Charecter/Materials/Ch15_body.mat
+Charecter/Materials/Ch15_body1.mat
+Charecter/Textures/Ch15_1001_Normal.png
+Charecter/Textures/Ch15_1002_Emissive.png
+Charecter/Textures/Ch15_1002_Normal.png
+Charecter/Textures/Ch15_1002_Specular.png
+Charecter/character.fbx
+Fonts/Rajdhani-Bold.ttf
+Fonts/Rajdhani-Light.ttf
+Fonts/Rajdhani-Medium.ttf
+Fonts/Rajdhani-Regular.ttf
+Fonts/Rajdhani-SemiBold.ttf
+Materials/Ground_Mat.mat
+Materials/Sky_Main.mat
+Materials/Zone/ZoneMaterial.mat
+ScriptableObjects/Events/OnAmmoChanged.asset
+ScriptableObjects/Events/OnGamePaused.asset
+ScriptableObjects/Events/OnGameResumed.asset
+ScriptableObjects/Events/OnHealthChanged.asset
+ScriptableObjects/Events/OnMatchEnded.asset
+ScriptableObjects/Events/OnMatchStarted.asset
+ScriptableObjects/Events/OnPlayerDamaged.asset
+ScriptableObjects/Events/OnPlayerDied.asset
+ScriptableObjects/Events/OnPlayerKill.asset
+ScriptableObjects/Events/OnPlayerRespawned.asset
+ScriptableObjects/Events/OnShowScreen.asset
+ScriptableObjects/GameEvents.asset
+ScriptableObjects/PlayerStats.asset
+```
+
+الـ١٣ اللي في `ScriptableObjects/` كلهم نظام أحداث كامل مش موصول بأي مشهد أو بريفاب: صفر مرجع لـGUID بتاعهم في كل الملفات القابلة للقراءة.
+
+## الملحق ب — الـ٢٣ بريفاب مرشّح إنهم مش مستخدمين
+
+```
+Prefabs/Bot/Bot_Test.prefab
+Prefabs/Particle system/HitEffect.prefab
+Prefabs/Trees/Background_Tree_Atlas.prefab + .001 … .007   (٨)
+Prefabs/bushes/Background_Tree_Atlas.008 · .010 · .012      (٣)
+Prefabs/rocks/Rocks.prefab + .001 … .007                    (٨)
+Prefabs/UI/KillFeedItem.prefab
+Prefabs/UI/PlayerListItem.prefab
+```
+
+المستخدم فعليًا **٣** من ٢٦: `Prefabs/Player/Player.prefab` · `Prefabs/UI/HUD_Canvas.prefab` · `Prefabs/UI/LeaderboardRowTemplate.prefab`.
+الباقي ٢٣ كلهم مرشحين إنهم مش مستخدمين — ومنهم `HitEffect.prefab` و`Bot_Test.prefab` اللي المفروض يكونوا في اللعب.
+
+---
+
+## كل الأوامر في مكان واحد
+
+```bash
+# مسح العيوب العشرة (ترجمة · أصول · كود)
+python3 tools/sweep.py --root <mirror>
+
+# سجل العيوب: أصول مش مستخدمة · مشاهد · شبكة · أوزان
+python3 tools/register_scan.py --root <mirror> --build-settings <EditorBuildSettings.asset>
+
+# تكرار التكستشرات على الـAPK الحقيقي
+python3 gate/a_apk.py <apk>
+
+# الأصول المكسورة بالاسم
+grep -l 'm_Script: {fileID: 0}' $(find . -name '*.asset')
+
+# أصول LFS بايتر
+grep -rl 'git-lfs.github.com/spec' Assets/_Project
+
+# مشاهد فاضية
+grep -c '^--- !u!1 &' Assets/_Project/Scenes/*.unity
+
+# المشاهد المدرجة والمعطّلة
+grep 'path:.*\.unity' ProjectSettings/EditorBuildSettings.asset
+
+# بوابات البناء الناقصة
+grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
+```
+
+---
+
+## أسئلة مفتوحة (محتاجة إجابة، مش تخمين)
+
+1. **إجمالي الأصول المكسورة ٥ ولا ٦؟** — الخامس `OnShowScreen.asset` مؤكد، لكن بدليل GUID ميت مش `{fileID: 0}`. لو الـgrep بتاع الباني لقى سطر `{fileID: 0}` خامس بره `ScriptableObjects/Events/`، يبقى الإجمالي ٦. **مطلوب: سطور الـgrep بالمسار ورقم السطر.**
+2. **`Arena_01.unity`** — محتاجه من الباني: `stat -c %s` + `sha256sum` + أول ٤٠ سطر. لحد ما يوصل، المشهد و٦ أصول و٢٣ بريفاب كلهم «مرشّح» مش «مؤكد».
+
+**اللي اتجاوب:**
+- `Arena_Test` معطّل **مقصود** (مشهد اختبار) — البند مقفول.
+- `Results` فاضي **عيب يتصلح** — الشاشة تتبني في المشهد، مش بالكود. البند مفتوح بمسؤول: مدير اللعبة.
+- الخامس المكسور اتحدد: `OnShowScreen.asset` — والبند اتحدّث بـ٥.

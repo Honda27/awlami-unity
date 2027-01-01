@@ -1,0 +1,185 @@
+{
+ "root": "/tmp/mirror2",
+ "rows": [
+  {
+   "key": "dup_type",
+   "label": "أسماء أنواع متعارضة",
+   "value": 0,
+   "command": "tools/sweep.py --only dup_type",
+   "info": false
+  },
+  {
+   "key": "dup_member",
+   "label": "أعضاء متعارضين",
+   "value": 0,
+   "command": "tools/sweep.py --only dup_member",
+   "info": false
+  },
+  {
+   "key": "missing_type",
+   "label": "نطاق/نوع مش موجود",
+   "value": 0,
+   "command": "tools/sweep.py --only missing_type",
+   "info": false
+  },
+  {
+   "key": "missing_ref",
+   "label": "مرجع مش موجود",
+   "value": 0,
+   "command": "tools/sweep.py --only missing_ref",
+   "info": false
+  },
+  {
+   "key": "missing_meta",
+   "label": "‎.meta ناقص (ملفات)",
+   "value": 0,
+   "command": "tools/sweep.py --only missing_meta",
+   "info": false
+  },
+  {
+   "key": "dup_guid",
+   "label": "GUID مكرر",
+   "value": 0,
+   "command": "tools/sweep.py --only dup_guid",
+   "info": false
+  },
+  {
+   "key": "missing_script",
+   "label": "Missing Script — كل الملفات",
+   "value": 4,
+   "command": "tools/sweep.py --only missing_script",
+   "info": false
+  },
+  {
+   "key": "dead_code",
+   "label": "كود ميت",
+   "value": 61,
+   "command": "tools/sweep.py --only dead_code",
+   "info": false
+  },
+  {
+   "key": "name_compare",
+   "label": "مقارنة بالاسم",
+   "value": 12,
+   "command": "tools/sweep.py --only name_compare",
+   "info": false
+  },
+  {
+   "key": "null_deref",
+   "label": "مرجع مش متحقق (مرشّح)",
+   "value": 13,
+   "command": "tools/sweep.py --only null_deref",
+   "info": false
+  },
+  {
+   "key": "so_broken",
+   "label": "ScriptableObject بسكربت صفر",
+   "value": 4,
+   "command": "gate/u_assets.py",
+   "info": false
+  },
+  {
+   "key": "so_dead_guid",
+   "label": "ScriptableObject بجِيد ميت",
+   "value": 1,
+   "command": "gate/u_assets.py",
+   "info": false
+  },
+  {
+   "key": "lfs",
+   "label": "أصول LFS بايتر",
+   "value": 9,
+   "command": "gate/u_assets.py",
+   "info": false
+  },
+  {
+   "key": "meta_missing_dir",
+   "label": "مجلد بلا ‎.meta",
+   "value": 44,
+   "command": "gate/u_assets.py",
+   "info": false
+  },
+  {
+   "key": "meta_orphan",
+   "label": "‎.meta يتيم",
+   "value": 3,
+   "command": "gate/u_assets.py",
+   "info": false
+  },
+  {
+   "key": "scene_empty",
+   "label": "مشهد بصفر GameObject",
+   "value": 1,
+   "command": "gate/u_assets.py",
+   "info": false
+  },
+  {
+   "key": "scene_unread",
+   "label": "مشهد مش مقروء/باينري",
+   "value": 4,
+   "command": "gate/u_assets.py",
+   "info": false
+  },
+  {
+   "key": "unused_assets",
+   "label": "أصول مش مستخدمة (مرشّح)",
+   "value": 41,
+   "command": "tools/register_scan.py",
+   "info": false
+  },
+  {
+   "key": "unused_prefabs",
+   "label": "بريفاب مش مستخدم (مرشّح)",
+   "value": 23,
+   "command": "tools/register_scan.py",
+   "info": false
+  },
+  {
+   "key": "net_cmd_no_auth",
+   "label": "‎[Command] بلا فحص سلطة",
+   "value": 1,
+   "command": "tools/register_scan.py",
+   "info": false
+  },
+  {
+   "key": "net_rpc_no_id",
+   "label": "‎[ClientRpc] بلا هوية (مراجعة)",
+   "value": 6,
+   "command": "tools/register_scan.py",
+   "info": false
+  },
+  {
+   "key": "gates_present",
+   "label": "بوابات موجودة في الوركفلو",
+   "value": 26,
+   "command": "grep -ho 'GATE [a-z_0-9]*=' .github/workflows/*.yml | sort -u | wc -l",
+   "info": true
+  },
+  {
+   "key": "gates_missing",
+   "label": "بوابات ناقصة",
+   "value": 3,
+   "command": "قارن قائمة GATE باسمائها في الوركفلو",
+   "info": false
+  },
+  {
+   "key": "lfs_continue",
+   "label": "خطوات بتكمّل بعد فشل LFS",
+   "value": 4,
+   "command": "grep -c failed_continue .github/workflows/*.yml",
+   "info": false
+  }
+ ],
+ "coverage": {
+  "files_swept": 461,
+  "files_found": 461,
+  "files_read": 381,
+  "scenes_read": 6,
+  "asset_gate_status": "UNCERTAIN"
+ },
+ "workflow_missing": [
+  "build_sha",
+  "scene_list",
+  "warning CS"
+ ]
+}

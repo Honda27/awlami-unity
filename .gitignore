@@ -1,3 +1,7 @@
 awlami.keystore
 Library/
 build/
+
+# بيتكتب كل بناء جوه Assets — لو اتكومّت بيكسر مفتاح كاش Library
+Assets/Resources/build_info.txt
+Assets/Resources/build_info.txt.meta

@@ -55,3 +55,30 @@ jobs:
         with:
           name: audit-report
           path: audit.txt
+
+  register:
+    name: سجل العيوب بالأرقام
+    runs-on: ubuntu-latest
+    needs: selftest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: register
+        run: |
+          set +e
+          python3 tools/register.py --root . --workflows .github/workflows \
+            --baseline register/snapshot-2027-01-01.json \
+            --json register/snapshot-$(date +%F).json | tee register-report.txt
+          echo "register_exit=$?"
+          # تقرير بس — مفيش أرقام بتوقف الدمج لحد ما اللقطة الأساسية تتجدد على نسخة كاملة
+          exit 0
+      - name: رفع التقرير واللقطة
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: register-report
+          path: |
+            register-report.txt
+            register/snapshot-*.json

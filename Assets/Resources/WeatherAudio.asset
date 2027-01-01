@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa8e2b14ac7f41aba7e7ade220668752, type: 3}
+  m_Name: WeatherAudio
+  m_EditorClassIdentifier: 
+  rainLight: {fileID: 8300000, guid: 8b45cacdaaa686b1e61e0cbaa1dbdd14, type: 3}
+  rainHeavy: {fileID: 8300000, guid: 253620fccf3e2f4bb9a92db872c5a2fb, type: 3}
+  rainGutter: {fileID: 8300000, guid: 93540862e268bc83507b855fd4ed3234, type: 3}
+  wind: {fileID: 8300000, guid: 7b19bba55b8ad37ad02d075366261fe0, type: 3}
+  windWhoosh: {fileID: 8300000, guid: fbdc1fd7aa0b64261a7e921ba62f30c3, type: 3}
+  thunder01: {fileID: 8300000, guid: 0068b210588c2aa6952efd88b444d37d, type: 3}
+  thunder02Storm: {fileID: 8300000, guid: c9c9e5cf55377eaa7ffbdbf5727c2e8c, type: 3}
+  ambienceVolume: 0.55
+  thunderVolume: 0.75

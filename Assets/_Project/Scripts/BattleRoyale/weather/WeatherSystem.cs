@@ -48,6 +48,14 @@ namespace Awlamy.BattleRoyale.Weather
         [SerializeField] ParticleSystem _rain;
         [SerializeField] ParticleSystem _dust;
 
+        [Header("الصوت")]
+        [Tooltip("مجموعة أصوات الطقس. لو فاضية بتتحمّل من Resources/WeatherAudio")]
+        [SerializeField] WeatherAudioSet _audioSet;
+
+        AudioSource _ambience;
+        AudioSource _thunder;
+        float _thunderTimer;
+
         public Kind Current { get; private set; } = Kind.Clear;
         public float TimeOfDay { get; private set; }   // 0..1
 
@@ -63,7 +71,9 @@ namespace Awlamy.BattleRoyale.Weather
                 foreach (var l in FindObjectsOfType<Light>())
                     if (l.type == LightType.Directional) { _sun = l; break; }
             }
-            Debug.Log($"WEATHER_READY sun={(_sun != null)} rain={(_rain != null)} dust={(_dust != null)}");
+            if (_audioSet == null) _audioSet = Resources.Load<WeatherAudioSet>("WeatherAudio");
+            EnsureAudio();
+            Debug.Log($"WEATHER_READY sun={(_sun != null)} rain={(_rain != null)} dust={(_dust != null)} audio={(_audioSet != null)}");
         }
 
         /// <summary>تتنادى أول الماتش بنفس البذرة عند كل اللاعبين.</summary>
@@ -106,6 +116,8 @@ namespace Awlamy.BattleRoyale.Weather
                 _blend = Mathf.Clamp01(_blend + Time.deltaTime / Mathf.Max(0.1f, _lerpSeconds));
                 Apply(Current, _blend);
             }
+
+            TickThunder(Time.deltaTime);
         }
 
         Kind NextKind(Kind k)
@@ -151,6 +163,81 @@ namespace Awlamy.BattleRoyale.Weather
                 if (on && !_dust.isPlaying) _dust.Play();
                 if (!on && _dust.isPlaying) _dust.Stop();
             }
+
+            ApplyAudio(kind);
+        }
+
+        // ---------- الصوت ----------
+
+        void EnsureAudio()
+        {
+            if (_ambience == null)
+            {
+                var go = new GameObject("WeatherAmbience");
+                go.transform.SetParent(transform, false);
+                _ambience = go.AddComponent<AudioSource>();
+                _ambience.playOnAwake = false;
+                _ambience.loop = true;
+                _ambience.spatialBlend = 0f;      // 2D — الجو مش نقطة في المكان
+                _ambience.volume = _audioSet != null ? _audioSet.ambienceVolume : 0.55f;
+            }
+            if (_thunder == null)
+            {
+                var go = new GameObject("WeatherThunder");
+                go.transform.SetParent(transform, false);
+                _thunder = go.AddComponent<AudioSource>();
+                _thunder.playOnAwake = false;
+                _thunder.loop = false;
+                _thunder.spatialBlend = 0f;
+                _thunder.volume = _audioSet != null ? _audioSet.thunderVolume : 0.75f;
+            }
+        }
+
+        AudioClip ClipFor(Kind k)
+        {
+            if (_audioSet == null) return null;
+            switch (k)
+            {
+                case Kind.Rain:  return _audioSet.rainLight != null ? _audioSet.rainLight : _audioSet.rainHeavy;
+                case Kind.Storm: return _audioSet.rainHeavy != null ? _audioSet.rainHeavy : _audioSet.rainLight;
+                case Kind.Dust:  return _audioSet.wind != null ? _audioSet.wind : _audioSet.windWhoosh;
+                default:         return null;   // صافي = سكوت
+            }
+        }
+
+        void ApplyAudio(Kind kind)
+        {
+            if (_audioSet == null || _ambience == null) return;
+            var clip = ClipFor(kind);
+            if (clip == null)
+            {
+                if (_ambience.isPlaying) _ambience.Stop();
+                return;
+            }
+            if (_ambience.clip != clip)
+            {
+                _ambience.clip = clip;
+                _ambience.loop = true;
+                _ambience.Play();
+                Debug.Log($"WEATHER_AUDIO state={kind.ToString().ToLowerInvariant()} clip={clip.name}");
+            }
+            else if (!_ambience.isPlaying) _ambience.Play();
+            _ambience.volume = _audioSet.ambienceVolume;
+        }
+
+        void TickThunder(float dt)
+        {
+            if (_audioSet == null || _thunder == null) return;
+            if (Current != Kind.Storm) { _thunderTimer = 0f; return; }
+            _thunderTimer -= dt;
+            if (_thunderTimer > 0f) return;
+            var clip = _audioSet.thunder02Storm != null ? _audioSet.thunder02Storm : _audioSet.thunder01;
+            if (clip != null)
+            {
+                _thunder.PlayOneShot(clip, _audioSet.thunderVolume);
+                Debug.Log($"WEATHER_AUDIO thunder={clip.name}");
+            }
+            _thunderTimer = UnityEngine.Random.Range(14f, 26f);
         }
 
         float FogFor(Kind k)

@@ -76,10 +76,19 @@ jobs:
         uses: actions/cache@v6
         with:
           path: Library
-          # المفتاح بيعتمد على الإعدادات والحزم بس. كل .meta كان بيغيّره فيعمل استيراد كامل.
-          key: Library-Android-${{ runner.os }}-${{ hashFiles('ProjectSettings/**', 'Packages/manifest.json', 'Packages/packages-lock.json') }}
+          # مفتاح بالمحتوى + restore-keys: لو المحتوى اتغير بيرجّع أحدث Library بالمطابقة الجزئية
+          # وبعدين يحفظ نسخة جديدة. المفتاح الثابت كان بيجمّد الكاش للأبد.
+          key: Library-Android-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
             Library-Android-${{ runner.os }}-
+      # كاش bee: الكاش التدريجي بتاع البيلد (libIL2CPP وغيره) — برّه مجلد المشروع
+      - name: Cache bee
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/_github_home/.cache/unity3d/bee
+          key: bee-Android-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            bee-Android-${{ runner.os }}-
       # ١-١: الرن 53095927497 قعد ٤٥ دقيقة في الخطوة دي وآخر خرج كان 06:13:58Z وبعدها
       # صمت ١٣ دقيقة = معلّق. سقف واضح بدل انتظار مفتوح.
       - uses: game-ci/unity-builder@v4
