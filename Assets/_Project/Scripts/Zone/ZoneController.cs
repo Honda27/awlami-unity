@@ -1,5 +1,5 @@
 // PATH: Assets/_Project/Scripts/Zone/ZoneController.cs
-// بيتحقق منه: ٥ تقليصات × (٥٠ انتظار + ٤٠ تقليص) = ٤٥٠ ثانية، ضرر 1+2×مرحلة، على اللي على الأرض بس،
+// بيتحقق منه: ٥ تقليصات × (٥٠ انتظار + ٤٠ تقليص) = ٤٥٠ ثانية، ضرر 1+2×مرحلة ×معامل وقت جوه الزون، على اللي على الأرض بس،
 // وبذرة واحدة للماتش هي اللي بتحدد المركز الجديد. السيرفر هو اللي بيحسب، والكلاينت بيستقبل.
 // تركيب: عطّل مكوّن ZoneManager في Arena_01 — الملف ده بياخد مكانه بنفس أحداث EventBus.
 using Mirror;
@@ -21,14 +21,15 @@ public class ZoneController : NetworkBehaviour
     [SerializeField] private float _waitSeconds = 50f;
     [SerializeField] private float _shrinkSeconds = 40f;
 
-    // المصدر (main.gd) عنده خريطة ٥٠٠×٥٠٠، بس Arena_01 عندنا ٨٠٠×٨٠٠:
-    // الـTerrain في المشهد على (-400,-400) بمقياس ١ = بيغطي -400..+400،
-    // وZoneManager القديم كان _mapSize: 800. فالنص = ٤٠٠ مش ٢٥٠.
-    [Header("الخريطة — نص الأرض الفعلي في Arena_01 (٨٠٠×٨٠٠)")]
-    [SerializeField] private float _mapHalf = 400f;
+    [Header("الخريطة — HALF = 250 في المصدر (٥٠٠×٥٠٠)")]
+    [SerializeField] private float _mapHalf = 250f;
 
-    [Header("الضرر — 1 + 2×المرحلة")]
+    [Header("الضرر — 1 + 2×المرحلة (من المصدر، متغيّرش)")]
     [SerializeField] private bool _damageEscalates = true;
+
+    [Header("معامل الوقت جوه الزون — ٣ ثوابت في ZoneDamageMath")]
+    [Tooltip("كل ٥ ثواني جوه الزون الضرر بيزيد ٥٠٪ · سقف ×٤ · بيتصفّر لحظة الدخول")]
+    [SerializeField] private bool _exposureScales = true;
 
     [Header("شرط الأرض — اللي في الطيارة أو المظلة مش بيتأثر")]
     [Tooltip("أعلى من الارتفاع ده = في الهوا")]
@@ -48,6 +49,11 @@ public class ZoneController : NetworkBehaviour
     private bool _running;
     private bool _finalLogged;
     private float _damageTimer;
+    private float _playerExposure;
+    private readonly System.Collections.Generic.Dictionary<GameObject, float> _botExposure
+        = new System.Collections.Generic.Dictionary<GameObject, float>();
+    private readonly System.Collections.Generic.List<GameObject> _prune
+        = new System.Collections.Generic.List<GameObject>();
     private Vector3 _fromCenter;
     private float _fromRadius;
     private Vector3 _toCenter;
@@ -80,13 +86,13 @@ public class ZoneController : NetworkBehaviour
         }
         UpdateWall();
 
-        Debug.Log($"ZONE_READY radii={_radii.Length} r={_radius:F0} wait={_waitSeconds:F0}s shrink={_shrinkSeconds:F0}s seed={_seed}");
+        Debug.Log($"ZONE_READY radii={_radii.Length} r={_radius:F0} wait={_waitSeconds:F0}s shrink={_shrinkSeconds:F0}s seed={_seed} exposure={( _exposureScales ? "on" : "off")} step={ZoneDamageMath.ExposureStepSeconds:F0}s cap=x{ZoneDamageMath.ExposureCap:F0}");
         EventBus.ZonePhaseChanged(0);
     }
 
     private int ResolveSeed()
     {
-        var mbs = Resources.FindObjectsOfTypeAll<Awlamy.Core.MatchBuildSettings>();
+        var mbs = Resources.FindObjectsOfTypeAll<MatchBuildSettings>();
         if (mbs != null && mbs.Length > 0 && mbs[0] != null && mbs[0].seed != 0) return mbs[0].seed;
         if (PhotonNetworkManager.Instance != null && PhotonNetworkManager.Instance.MapSeed != 0)
             return PhotonNetworkManager.Instance.MapSeed;
@@ -173,16 +179,31 @@ public class ZoneController : NetworkBehaviour
     }
 
     // ── الضرر ───────────────────────────────────────────────────────
+    // التعرض بيتعدّ كل فريم (وقت حقيقي)، والضرر بيتطبّق كل ثانية.
+    // الفصل ده مقصود: لو عدّينا التعرض في باكت الثانية كان هيتقرّب ويضيع الفرق.
     [Server]
     private void TickDamage()
     {
+        // ١) عدّاد التعرض — بيزيد بره الدايرة، وبيتصفّر جواها أو في الهوا
+        var player = GameObject.FindWithTag("Player");
+        if (player != null)
+            _playerExposure = StepExposure(_playerExposure, player);
+
+        var bots = GameObject.FindGameObjectsWithTag("Bot");
+        foreach (var bot in bots)
+        {
+            if (bot == null) continue;
+            float e;
+            _botExposure.TryGetValue(bot, out e);
+            _botExposure[bot] = StepExposure(e, bot);
+        }
+        PruneBots();
+
+        // ٢) الضرر — كل ثانية
         _damageTimer += Time.deltaTime;
         if (_damageTimer < 1f) return;
         _damageTimer = 0f;
 
-        int dmg = _damageEscalates ? 1 + 2 * _stage : 1;
-
-        var player = GameObject.FindWithTag("Player");
         if (player != null && Outside(player.transform.position))
         {
             if (InAir(player))
@@ -191,21 +212,51 @@ public class ZoneController : NetworkBehaviour
             }
             else
             {
+                int dmg = DamageFor(_playerExposure);
                 EventBus.ZoneDamageTick(dmg);
-                Debug.Log($"ZONE_DAMAGE who=player dmg={dmg} air=0 stage={_stage} out={DistanceOutside(player.transform.position):F0}");
+                Debug.Log($"ZONE_DAMAGE who=player dmg={dmg} base={ZoneDamageMath.BaseDamage(_stage, _damageEscalates)} " +
+                          $"exp={_playerExposure:F1}s mult={ZoneDamageMath.ExposureMultiplier(_playerExposure):F2} " +
+                          $"stage={_stage} air=0 out={DistanceOutside(player.transform.position):F0}");
             }
         }
 
-        var bots = GameObject.FindGameObjectsWithTag("Bot");
         foreach (var bot in bots)
         {
             if (bot == null || !Outside(bot.transform.position)) continue;
             if (InAir(bot)) { Debug.Log($"ZONE_DAMAGE who=bot dmg=0 air=1 stage={_stage}"); continue; }
             var sm = bot.GetComponent<BotStateMachine>();
             if (sm == null) continue;
+            float e;
+            _botExposure.TryGetValue(bot, out e);
+            int dmg = DamageFor(e);
             sm.TakeDamage(dmg);
-            Debug.Log($"ZONE_DAMAGE who=bot dmg={dmg} air=0 stage={_stage} out={DistanceOutside(bot.transform.position):F0}");
+            Debug.Log($"ZONE_DAMAGE who=bot dmg={dmg} base={ZoneDamageMath.BaseDamage(_stage, _damageEscalates)} " +
+                      $"exp={e:F1}s mult={ZoneDamageMath.ExposureMultiplier(e):F2} " +
+                      $"stage={_stage} air=0 out={DistanceOutside(bot.transform.position):F0}");
         }
+    }
+
+    /// <summary>التعرض = وقت متصل بره الدايرة وعلى الأرض. أي حاجة تانية ⇒ صفر فورًا.</summary>
+    private float StepExposure(float exposure, GameObject who)
+    {
+        bool exposed = Outside(who.transform.position) && !InAir(who);
+        return ZoneDamageMath.Advance(exposure, Time.deltaTime, exposed);
+    }
+
+    private int DamageFor(float exposure)
+    {
+        if (!_exposureScales) return ZoneDamageMath.BaseDamage(_stage, _damageEscalates);
+        return ZoneDamageMath.Damage(_stage, exposure, _damageEscalates);
+    }
+
+    /// <summary>بوت مات = مفتاح ميت في القاموس. بنشيله كل فريم عشان مفيش تسريب.</summary>
+    private void PruneBots()
+    {
+        if (_botExposure.Count == 0) return;
+        _prune.Clear();
+        foreach (var kv in _botExposure)
+            if (kv.Key == null) _prune.Add(kv.Key);
+        foreach (var k in _prune) _botExposure.Remove(k);
     }
 
     /// <summary>في الطيارة أو نازل بالمظلة = مش بيتأثر بالدايرة.</summary>

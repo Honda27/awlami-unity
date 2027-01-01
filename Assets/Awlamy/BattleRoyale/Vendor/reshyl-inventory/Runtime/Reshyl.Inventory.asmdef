@@ -1,5 +1,5 @@
 {
-    "name": "Reshyl.Inventory.AwlamyCopy",
+    "name": "Reshyl.Inventory",
     "rootNamespace": "",
     "references": [
         "GUID:c5b84db04cd0edd4c8757b8a39e3f0f2"
@@ -10,7 +10,9 @@
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": [],
+    "defineConstraints": [
+        "AWLAMI_DISABLE_VENDOR_COPY"
+    ],
     "versionDefines": [],
     "noEngineReferences": false
 }

@@ -1,5 +1,5 @@
 {
-    "name": "VehicleBehaviour.AwlamyCopy",
+    "name": "VehicleBehaviour",
     "references": [],
     "optionalUnityReferences": [],
     "includePlatforms": [],
@@ -8,6 +8,8 @@
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": [],
+    "defineConstraints": [
+        "AWLAMI_DISABLE_VENDOR_COPY"
+    ],
     "versionDefines": []
 }
