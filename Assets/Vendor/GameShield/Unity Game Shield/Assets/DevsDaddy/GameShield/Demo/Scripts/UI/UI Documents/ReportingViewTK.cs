@@ -3,8 +3,10 @@ using DevsDaddy.GameShield.Core.Constants;
 using DevsDaddy.GameShield.Core.Reporter;
 using DevsDaddy.GameShield.Demo.Payloads;
 using DevsDaddy.Shared.EventFramework;
+#if UNITY_EDITOR
 using Mono.Cecil.Cil;
 using UnityEditor.VersionControl;
+#endif
 using UnityEngine;
 using UnityEngine.UIElements;
 
