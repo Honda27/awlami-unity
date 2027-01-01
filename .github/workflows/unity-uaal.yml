@@ -1,0 +1,134 @@
+name: unity-uaal-compose
+# Unity as a Library + Jetpack Compose: يونتي بيصدّر مشروع Gradle، ووحدة الواجهة (Compose)
+# بتبقى هي الـapp فوق unityLibrary. الـAPK بيطلع من Gradle مش من BuildPipeline.
+# الوركفلو ده منفصل تماماً عن unity-build-android — البناء العادي مايقفش.
+on:
+  workflow_dispatch:
+    inputs:
+      androidVersionCode:
+        description: 'رقم النسخة (سيبه فاضي = 300 + رقم الرن)'
+        type: string
+        default: ''
+concurrency:
+  group: unity-uaal
+  cancel-in-progress: false
+
+jobs:
+  uaal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: LFS best-effort
+        run: |
+          set -uo pipefail
+          git lfs install --local
+          git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed_continue"
+          git lfs checkout || echo "GATE lfs_checkout=failed_continue"
+      - name: keystore
+        run: |
+          set -uo pipefail
+          echo "${{ secrets.AWLAMI_KEYSTORE_B64 }}" | base64 -d > awlami.keystore
+          echo "GATE keystore_bytes=$(stat -c %s awlami.keystore)"
+      - name: free disk
+        run: |
+          set -uo pipefail
+          echo "GATE disk_before_mb=$(df -Pm / | awk 'NR==2{print $4}')"
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
+            /usr/local/share/swift /usr/share/swift /usr/local/share/boost \
+            /usr/lib/google-cloud-sdk /opt/microsoft /usr/local/aws-cli \
+            /opt/az /usr/local/share/chromium /usr/share/miniconda \
+            /usr/local/go /usr/lib/mono /usr/local/share/.cache \
+            /usr/local/lib/node_modules /opt/pipx 2>/dev/null || true
+          sudo apt-get -y clean 2>/dev/null || true
+          echo "GATE disk_after_mb=$(df -Pm / | awk 'NR==2{print $4}')"
+      - name: Cache Library
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-Android-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-${{ runner.os }}-
+      - name: Cache bee
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/_github_home/.cache/unity3d/bee
+          key: bee-Android-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            bee-Android-${{ runner.os }}-
+      # ١) تصدير مشروع Gradle من يونتي
+      - uses: game-ci/unity-builder@v4
+        timeout-minutes: 180
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          AWLAMI_VERSION_CODE: ${{ inputs.androidVersionCode }}
+          AWLAMI_KEYSTORE_PATH: /github/workspace/awlami.keystore
+          AWLAMI_KEYSTORE_PASSWORD: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
+          ZONE_KEYSTORE_ALIAS: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
+          ZONE_KEYSTORE_PASS: ${{ secrets.ZONE_KEYSTORE_PASS }}
+        with:
+          targetPlatform: Android
+          unityVersion: 2022.3.62f3
+          buildMethod: BuildScript.BuildAndroid
+          androidExportType: androidStudio
+          androidSymbolType: none
+          buildsPath: build
+      - name: locate export
+        id: loc
+        run: |
+          set -uo pipefail
+          P=$(find build -maxdepth 3 -name settings.gradle -printf '%h\n' | head -1)
+          echo "GATE uaal_project=${P:-none}"
+          [ -n "$P" ] || { echo "::error::يونتي ماصّدرش مشروع Gradle"; exit 1; }
+          echo "path=$P" >> "$GITHUB_OUTPUT"
+      # ٢) تركيب وحدة Compose + بناء الـAPK بـGradle جوه صورة يونتي (فيها SDK وNDK)
+      - name: assemble compose apk
+        timeout-minutes: 90
+        env:
+          AWLAMY_KEYSTORE: /w/awlami.keystore
+          AWLAMY_KEYSTORE_PASS: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
+          AWLAMY_KEY_ALIAS: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
+          AWLAMY_KEY_PASS: ${{ secrets.ZONE_KEYSTORE_PASS }}
+        run: |
+          set -uo pipefail
+          IMG=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -m1 'unityci/editor' || true)
+          echo "GATE img=${IMG:-none}"
+          [ -n "$IMG" ] || { echo "::error::مفيش صورة يونتي"; exit 1; }
+          VCODE="${{ inputs.androidVersionCode }}"
+          [ -n "$VCODE" ] || VCODE=$((300 + ${{ github.run_number }}))
+          echo "GATE version_code=$VCODE"
+          docker run --rm \
+            -e AWLAMY_KEYSTORE -e AWLAMY_KEYSTORE_PASS -e AWLAMY_KEY_ALIAS -e AWLAMY_KEY_PASS \
+            -v "$PWD:/w" -w /w "$IMG" bash -lc "
+              set -uo pipefail
+              export JAVA_HOME=\$(ls -d /opt/java/openjdk 2>/dev/null || echo \$JAVA_HOME)
+              export ANDROID_HOME=/opt/android/sdk
+              export ANDROID_SDK_ROOT=/opt/android/sdk
+              bash tools/uaal_assemble.sh '${{ steps.loc.outputs.path }}' '1.6.0' '$VCODE' '/w/out.apk'
+            " 2>&1 | tail -80
+      - name: gates
+        if: always()
+        run: |
+          set -uo pipefail
+          if [ -f out.apk ]; then
+            B=$(stat -c %s out.apk)
+            echo "GATE uaal_apk=out.apk bytes=$B"
+            echo "GATE uaal_sha256=$(sha256sum out.apk | cut -d' ' -f1)"
+          else
+            echo "GATE uaal_apk=none"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: uaal-compose
+          path: |
+            out.apk
+            build/**/build/outputs/**/*.apk
+          if-no-files-found: warn
