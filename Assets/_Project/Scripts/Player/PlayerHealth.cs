@@ -79,7 +79,7 @@ public class PlayerHealth : NetworkBehaviour, IDamageable
         OnDamaged?.Invoke(info);
         bool zoneHit = string.IsNullOrEmpty(info.AttackerId) || info.AttackerId == "zone";
         OnAnyDamage?.Invoke(netId.ToString(), info.AttackerId, info.Amount, zoneHit);
-        RpcOnHealthChanged(_health, _maxHealth);
+        SendHealthToOwner();
         Debug.Log($"[PlayerHealth] netId={netId} -{info.Amount} → {_health}/{_maxHealth} by={(string.IsNullOrEmpty(info.AttackerId) ? "world" : info.AttackerId)}");
 
         // ضرر المنطقة ما بينزّلش اللاعب — بينزّل صحته وبس
@@ -102,7 +102,7 @@ public class PlayerHealth : NetworkBehaviour, IDamageable
         _alive = false;
         OnAnyDeath?.Invoke(netId.ToString(), killerId);
         OnDied?.Invoke(killerId);
-        RpcOnDied();
+        SendDeathToOwner();
         ReportElimination(killerId);
         Debug.Log($"[PlayerHealth] netId={netId} DEAD killer={(string.IsNullOrEmpty(killerId) ? "world" : killerId)}");
     }
@@ -124,18 +124,34 @@ public class PlayerHealth : NetworkBehaviour, IDamageable
     {
         if (!isServer || !_alive || amount <= 0) return;
         _health = Mathf.Min(_maxHealth, _health + amount);
-        RpcOnHealthChanged(_health, _maxHealth);
+        SendHealthToOwner();
     }
 
-    [ClientRpc]
-    private void RpcOnHealthChanged(int current, int max)
+    // ── الشبكة: للمالك بس ────────────────────────────────────────────────
+    // كان [ClientRpc] = بيتبعت لكل العملاء، فشريط الصحة عند أي عميل كان بيتغيّر لصحة
+    // اللي اتضرب، وأي عميل كان بينزل وضع المراقب لما أي لاعب يموت. [TargetRpc] بيوصل
+    // لصاحب اللاعب بس (connectionToClient)، فكل عميل بيشوف صحته وموته هو.
+    private void SendHealthToOwner()
+    {
+        if (!isServer || connectionToClient == null) return;
+        TargetOnHealthChanged(connectionToClient, _health, _maxHealth);
+    }
+
+    private void SendDeathToOwner()
+    {
+        if (!isServer || connectionToClient == null) return;
+        TargetOnDied(connectionToClient);
+    }
+
+    [TargetRpc]
+    private void TargetOnHealthChanged(NetworkConnectionToClient target, int current, int max)
     {
         OnHealthChanged?.Invoke(current, max);
         EventBus.PlayerHealthChanged(current, max);
     }
 
-    [ClientRpc]
-    private void RpcOnDied()
+    [TargetRpc]
+    private void TargetOnDied(NetworkConnectionToClient target)
     {
         EventBus.PlayerDied();
     }
