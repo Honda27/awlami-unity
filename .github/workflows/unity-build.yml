@@ -92,14 +92,21 @@ jobs:
           # الـSDK على الـhost متمسوح في خطوة free disk، فالتوقيع بيتقرأ من صورة يونتي نفسها.
           IMG=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -m1 'unityci/editor' || true)
           echo "GATE sig_image=${IMG:-none}"
-          if [ -z "$IMG" ]; then echo "GATE signature_ok=unverified"; else
+          if [ -z "$IMG" ]; then echo "GATE signature_ok=unverified"; echo "GATE cleartext=unknown"; else
           docker run --rm -v "$PWD/build:/b" "$IMG" bash -lc '
             BT=$(ls -d /opt/android/sdk/build-tools/* 2>/dev/null | tail -1)
             APK=$(find /b -name "*.apk" | head -1)
             echo "BT=$BT APK=$APK"
             "$BT/apksigner" verify --print-certs "$APK" 2>&1 | head -6
             "$BT/apksigner" verify "$APK" >/dev/null 2>&1 && echo "GATE signature_ok=true" || echo "GATE signature_ok=false"
-          ' 2>&1 | tail -10 || echo "GATE signature_ok=unverified"
+            # المانيفست من جوه الـAPK نفسه، مش من الريبو
+            CT=$("$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" 2>/dev/null | grep -c -i usesCleartextTraffic)
+            if [ "${CT:-0}" -gt 0 ]; then echo "GATE cleartext=1"; else
+              CT2=$("$BT/aapt" dump xmltree "$APK" AndroidManifest.xml 2>/dev/null | grep -c -i usesCleartextTraffic)
+              if [ "${CT2:-0}" -gt 0 ]; then echo "GATE cleartext=1"; else echo "GATE cleartext=0"; fi
+            fi
+            "$BT/aapt2" dump badging "$APK" 2>/dev/null | grep -E "package:|sdkVersion|targetSdkVersion" | head -4
+          ' 2>&1 | tail -14 || echo "GATE signature_ok=unverified"
           fi
       # لو البناء مات تاني: دليل الـOOM من dmesg نفسه، مش استنتاج.
       - name: memory report
