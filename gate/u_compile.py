@@ -184,9 +184,9 @@ def main():
         print("  note: photon_legacy مش بيوقف البوابة (المشروع بيترجم ومكتبة Photon موجودة) — أول ٣:")
         for p in photon[:3]:
             print("    %s:%d · %s" % p)
-    # 0 = نضيف نصياً بس مش تصريف · 1 = فيه مخالفة نصية · 2 = البوابة مش بتشهد على التصريف
-    if not ok: return 1
-    return 2
+    # 0 = نضيف نصياً (STATIC_CLEAN — مش تصريف) · 1 = فيه مخالفة نصية
+    # التصريف الحقيقي هو job الـcompile في unity-build.yml، مش البوابة دي.
+    return 0 if ok else 1
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -1,0 +1,19 @@
+{
+    "name": "ItemManager.Editor",
+    "rootNamespace": "ItemManager.Editor",
+    "references": [
+        "ItemManager.Runtime",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

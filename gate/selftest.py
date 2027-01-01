@@ -177,7 +177,7 @@ def build():
     r = os.path.join(TMP, "u_clean"); unity(r)
     case("unity سليم", "u_input.py", ["--root", r], "PASS")
     case("unity سليم — الجودة", "u_quality.py", ["--root", r], "PASS")
-    case("unity سليم — الكومبايل", "u_compile.py", ["--root", r], "PASS")
+    case("unity سليم — الكومبايل (فحص نصي، مش تصريف)", "u_compile.py", ["--root", r], "PASS")
     case("unity سليم — Gradle (purchasing 5.3.1)", "u_gradle.py", ["--root", r], "PASS")
     case("unity بدون EOS — لازم SKIP", "u_eos.py", ["--root", r], "SKIP")
     r = os.path.join(TMP, "u_gradle_bad"); unity(r, purchasing="5.6.2")
