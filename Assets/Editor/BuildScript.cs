@@ -258,6 +258,7 @@ public static class BuildScript
         // ١-١ (main): تجميع الماتش — NetworkIdentity + تسجيل البوتس + bootstrap + instance اللاعب.
         // إضافي بالكامل، وبيطبع GATE_ASM/GATE_ASSEMBLED في لوج البناء.
         // شخصية فارِس: مقياس ١م + تكستشرات جنب الـFBX + البادج Cutout والباقي Opaque
+        try { Awlamy.EditorTools.CairoFontSetup.Apply(); } catch (System.Exception e) { Debug.Log("GATE_FONT threw=" + e.Message); }
         try { Awlamy.EditorTools.FarisSetup.Apply(); }
         catch (Exception e) { Debug.Log("GATE_FARIS threw=" + e.Message); }
 
