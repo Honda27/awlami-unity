@@ -85,6 +85,7 @@ jobs:
           python3 gate/u_yaml_shell.py --dir .github/workflows
           python3 gates/gate.py .
           python3 gates/gates2.py .
+          python3 gates/gates5.py . --evidence gates/deliverables.csv
 
       # بوابة كود المحرر: أي UnityEditor بره #if UNITY_EDITOR بيموت على أندرويد
       # بعد ما كل حاجة تبان شغالة. الاستثناءين معروفين ومبرَّرين (asmdef Editor-only

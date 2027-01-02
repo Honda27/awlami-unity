@@ -8,6 +8,10 @@ using Awlamy.Net;
 
 public class LobbyManager : MonoBehaviour
 {
+    // 2027-01-02: ألوان ثابتة بدل new Color كل فريم
+    static readonly Color WarnRed = new Color(1f, 0.24f, 0.24f);
+    static readonly Color CalmCyan = new Color(0f, 0.898f, 1f);
+
     private static NetMatchManager NM => NetMatchManager.Instance;
 
     [Header("UI References")]
@@ -66,9 +70,9 @@ public class LobbyManager : MonoBehaviour
         _timerText.text = Mathf.CeilToInt(_timer).ToString();
 
         if (_timer <= 5f)
-            _timerText.color = new Color(1f, 0.24f, 0.24f);
+            _timerText.color = WarnRed;
         else
-            _timerText.color = new Color(0f, 0.898f, 1f);
+            _timerText.color = CalmCyan;
 
         if (_timer <= 0f)
             StartMatch();

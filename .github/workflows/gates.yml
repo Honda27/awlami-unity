@@ -60,6 +60,8 @@ jobs:
           python3 gates/gate.py .
           echo "--- بوابات ٤-٩ (REPORT) ---"
           python3 gates/gates2.py .
+          echo "--- بوابات ٥ الفئات ---"
+          python3 gates/gates5.py . --evidence gates/deliverables.csv
 
       - name: بوابة سكربتات الوركفلو (#٧٣)
         run: |

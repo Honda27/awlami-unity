@@ -42,6 +42,8 @@ namespace Awlamy.UI
         Vector3 _worldPoint;
         int _picked = -1;
         bool _open;
+        Camera _cachedCam;   // 2027-01-02: Camera.main كل فريم كان تخصيص + بحث
+        static readonly Color AlertColor = new Color(1f, 0.24f, 0.24f);
 
         public bool IsOpen => _open;
 
@@ -190,7 +192,8 @@ namespace Awlamy.UI
 
             if (kb.fKey.wasPressedThisFrame)
             {
-                var cam = Camera.main;
+                if (_cachedCam == null) _cachedCam = Camera.main;
+                var cam = _cachedCam;
                 var p = cam != null ? cam.transform.position + cam.transform.forward * 25f : transform.position;
                 HoldOpen(p);
             }
