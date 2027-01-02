@@ -299,6 +299,11 @@ public static class BuildScript
         // إضافي بالكامل، وبيطبع GATE_ASM/GATE_ASSEMBLED في لوج البناء.
         // شخصية فارِس: مقياس ١م + تكستشرات جنب الـFBX + البادج Cutout والباقي Opaque
         try { Awlamy.EditorTools.CairoFontSetup.Apply(); } catch (System.Exception e) { Debug.Log("GATE_FONT threw=" + e.Message); }
+
+        // خطوط Usturah (العناوين والقوايم). **مش إضافي**: من غيرها العناوين بترجع للاتيني
+        // واللعبة تطلع من غير عربي في الواجهة. لو الجلب فشل، البناء يفشل بسبب مكتوب.
+        try { Awlamy.EditorTools.UsturahFonts.RequireForBuild(); }
+        catch (System.Exception e) { Debug.LogError("GATE_FONT usturah_fail=" + e.Message); EditorApplication.Exit(1); return; }
         try { Awlamy.EditorTools.FarisSetup.Apply(); }
         catch (Exception e) { Debug.Log("GATE_FARIS threw=" + e.Message); }
 

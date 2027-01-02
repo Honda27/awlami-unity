@@ -5,3 +5,8 @@ build/
 # بيتكتب كل بناء جوه Assets — لو اتكومّت بيكسر مفتاح كاش Library
 Assets/Resources/build_info.txt
 Assets/Resources/build_info.txt.meta
+
+# Usturah fonts — licence v1.0 forbids re-uploading the font files elsewhere;
+# they are fetched at build time by tools/fetch-usturah.sh and never committed.
+Assets/Vendor/Fonts/Usturah/*.ttf
+Assets/Vendor/Fonts/Usturah/*.ttf.meta
