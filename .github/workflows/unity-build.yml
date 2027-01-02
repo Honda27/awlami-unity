@@ -345,7 +345,12 @@ jobs:
           targetPlatform: Android
           unityVersion: 2022.3.62f3
           buildMethod: BuildScript.BuildAndroid
-          customParameters: -logFile /github/workspace/build/unity-editor.log
+          # رقم النسخة والمعمارية بيتمرروا كأرجومنتس: متغيرات الـenv مش بتعدّي حد الكونتينر.
+          # الفاضي = 300 + رقم الرن (المنشور على تليفونه 306، فـ18 كان بيرفض التحديث).
+          customParameters: >-
+            -logFile /github/workspace/build/unity-editor.log
+            -awlamiVersionCode ${{ inputs.androidVersionCode || 300 + github.run_number }}
+            -awlamiTargetArch ${{ matrix.arch }}
           androidExportType: ${{ inputs.exportType }}
           # رمز التنقيح بيتشال: أرتفاكت أصغر وقرص أرحم (مفيش كود لعبة اتغير)
           androidSymbolType: none
@@ -456,7 +461,8 @@ jobs:
         if: inputs.cleanup_only != true
         with:
           name: build-Android-${{ matrix.arch }}
-          path: build
+          # الـAPK بس. اللوج بيتطبع مخفي في خطوة build errors وبيترفع مخفي في build-fail-log.
+          path: build/**/*.apk
 
       # حكم واحد واضح في آخر اللوج
       - name: verdict

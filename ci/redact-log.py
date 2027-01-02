@@ -21,7 +21,8 @@ SECRET_ENV = (
 
 ARG_PATTERNS = (
     r"(-androidKeystorePass|-androidKeyaliasPass)([= ]+)\S+",
-    r"(?i)(storepass|keypass)([=: ]+)\S+",
+    # True/False دول تشخيص مش أسرار — بنسيبهم
+    r"(?i)(storepass|keypass)([=: ]+)(?!True\b|False\b)\S+",
 )
 
 

@@ -12,6 +12,44 @@ public static class BuildScript
 {
     static string Env(string k) => Environment.GetEnvironmentVariable(k) ?? "";
 
+    // متغيرات الوركفلو مش بتوصل جوه كونتينر game-ci، فبنقرا من سطر الأوامر الأول.
+    // أي حاجة لازم توصل للبناء (نسخة، معمارية، مفتاح) بتتمرر كـcustomParameters.
+    static string Arg(string name)
+    {
+        var a = Environment.GetCommandLineArgs();
+        for (int i = 0; i < a.Length - 1; i++)
+            if (a[i] == name && !a[i + 1].StartsWith("-")) return a[i + 1];
+        return "";
+    }
+    static string ArgOrEnv(string arg, string env) { var x = Arg(arg); return x != "" ? x : Env(env); }
+
+    // بيرجّع false لو أي بيانات توقيع ناقصة. مفيش كلمة سر بتتطبع — بوليان وبس.
+    static bool SetupSigning()
+    {
+        string ks = ArgOrEnv("-androidKeystoreName", "ANDROID_KEYSTORE_NAME");
+        string src = "game_ci";
+        if (ks == "") { ks = Env("AWLAMI_KEYSTORE_PATH"); src = "host_env"; }
+        string storePass = ArgOrEnv("-androidKeystorePass", "ANDROID_KEYSTORE_PASS");
+        if (storePass == "") storePass = Env("AWLAMI_KEYSTORE_PASSWORD");
+        string alias = ArgOrEnv("-androidKeyaliasName", "ANDROID_KEYALIAS_NAME");
+        if (alias == "") alias = Env("ZONE_KEYSTORE_ALIAS");
+        string keyPass = ArgOrEnv("-androidKeyaliasPass", "ANDROID_KEYALIAS_PASS");
+        if (keyPass == "") keyPass = Env("ZONE_KEYSTORE_PASS");
+
+        bool file = ks != "" && File.Exists(ks);
+        Debug.Log("GATE signing source=" + src + " file=" + file + " storePass=" + (storePass != "") +
+                  " alias=" + (alias != "") + " keyPass=" + (keyPass != "") + " path=" + ks);
+        if (!file || storePass == "" || alias == "" || keyPass == "") return false;
+
+        PlayerSettings.Android.useCustomKeystore = true;
+        PlayerSettings.Android.keystoreName = Path.GetFullPath(ks);
+        PlayerSettings.Android.keystorePass = storePass;
+        PlayerSettings.Android.keyaliasName = alias;
+        PlayerSettings.Android.keyaliasPass = keyPass;
+        Debug.Log("GATE keystore=set source=" + src + " path=" + Path.GetFullPath(ks) + " alias=" + alias);
+        return true;
+    }
+
     // ── بوابة التصريف الحقيقية ────────────────────────────────
     // أي -executeMethod في يونتي بيتنادى بعد تصريف ناجح بس. لو فيه error CS،
     // يونتي بيخرج بـ1 والطريقة دي ماتتنفذش أصلاً. يعني مجرد وجود السطر
@@ -80,6 +118,14 @@ public static class BuildScript
 
     public static void BuildAndroid()
     {
+        // التوقيع أول حاجة: لو ناقص نفشل فورًا بدل ما نستنى البناء كله
+        if (!SetupSigning())
+        {
+            Debug.LogError("GATE keystore=missing — البناء اتوقف");
+            EditorApplication.Exit(1);
+            return;
+        }
+
         // الصورة أول: ACES + Bloom + ضباب + FootIK، وبيطبع GATE_GFX
         try { GraphicsSetup.Apply(); } catch (Exception e) { Debug.Log("GATE_GFX threw=" + e.Message); }
 
@@ -107,42 +153,6 @@ public static class BuildScript
         Directory.CreateDirectory(outDir);
         string apk = Path.Combine(outDir, "awlamy-zone.apk");
 
-        // التوقيع بمفتاح b6ae من متغيرات بيئة — مفيش كلمة سر في الكود ولا في الريبو.
-        // مصدرين: AWLAMI_KEYSTORE_* (docker مباشر على المضيف) أو ANDROID_KEYSTORE_*
-        // اللي game-ci/unity-builder بيمررها جوه الكونتينر من إدخالات الـaction.
-        // السبب: متغيرات الـworkflow مش بتعدّي حد الكونتينر، فالمسار الأول لوحده كان
-        // بيرجع فاضي جوه game-ci والبناء بيتوقّع تصحيحي.
-        string ks = Env("AWLAMI_KEYSTORE_PATH");
-        string ksPass = Env("AWLAMI_KEYSTORE_PASSWORD");
-        string aliasName = Env("ZONE_KEYSTORE_ALIAS");
-        string aliasPass = Env("ZONE_KEYSTORE_PASS");
-        string ksSource = "host_env";
-        if (string.IsNullOrEmpty(ks) && !string.IsNullOrEmpty(Env("ANDROID_KEYSTORE_NAME")))
-        {
-            string gcName = Env("ANDROID_KEYSTORE_NAME");
-            ks = Path.IsPathRooted(gcName) ? gcName : Path.GetFullPath(gcName);
-            ksPass = Env("ANDROID_KEYSTORE_PASS");
-            aliasName = Env("ANDROID_KEYALIAS_NAME");
-            aliasPass = Env("ANDROID_KEYALIAS_PASS");
-            ksSource = "game_ci";
-        }
-        if (!string.IsNullOrEmpty(ks) && File.Exists(ks))
-        {
-            PlayerSettings.Android.useCustomKeystore = true;
-            PlayerSettings.Android.keystoreName = ks;
-            PlayerSettings.Android.keystorePass = ksPass;
-            PlayerSettings.Android.keyaliasName = aliasName;
-            PlayerSettings.Android.keyaliasPass = aliasPass;
-            // المفتاح نفسه مش بيتطبع — المسار والاسم بس
-            Debug.Log("GATE keystore=set source=" + ksSource + " path=" + ks + " alias=" + aliasName);
-        }
-        else
-        {
-            Debug.Log("GATE keystore=none (توقيع تصحيح) source=" + ksSource
-                      + " path=" + (ks ?? "") + " exists=" + (!string.IsNullOrEmpty(ks) && File.Exists(ks))
-                      + " android_name=" + (string.IsNullOrEmpty(Env("ANDROID_KEYSTORE_NAME")) ? "empty" : "present"));
-        }
-
         // ARM64 + IL2CPP + minSdk 26 زي ما المشروع متظبط
         // تركيب الأصول على وجهاتها قبل البناء. ممنوع يكسر البناء.
         try { PackageWiring.Run(); }
@@ -163,7 +173,7 @@ public static class BuildScript
 
         // المعمارية: arm64 للجهاز الحقيقي (الافتراضي والمنشور)، وx86_64 لرنر الاختبار
         // على المحاكي — رنر جيتهاب x86_64 ومفيش صورة محاكي arm64 بتشتغل عليه.
-        string archEnv = Env("AWLAMI_TARGET_ARCH").Trim().ToLowerInvariant();
+        string archEnv = ArgOrEnv("-awlamiTargetArch", "AWLAMI_TARGET_ARCH").Trim().ToLowerInvariant();
         PlayerSettings.Android.targetArchitectures = archEnv == "x86_64"
             ? AndroidArchitecture.X86_64
             : AndroidArchitecture.ARM64;
@@ -182,7 +192,7 @@ public static class BuildScript
         // ٣٠٠+١٨ = ٣١٨ > ٣٠٦، وبيزيد مع كل رن.
         // رقم النسخة: مدخل صريح من الوركفلو، وإلا ٣٠٠ + رقم الرن
         int explicitCode = 0;
-        int.TryParse(Env("AWLAMI_VERSION_CODE"), out explicitCode);
+        int.TryParse(ArgOrEnv("-awlamiVersionCode", "AWLAMI_VERSION_CODE"), out explicitCode);
         if (explicitCode > 0) PlayerSettings.Android.bundleVersionCode = explicitCode;
         else if (code > 0) PlayerSettings.Android.bundleVersionCode = 300 + code;
         if (PlayerSettings.bundleVersion == "" || PlayerSettings.bundleVersion == null)
