@@ -27,6 +27,14 @@ namespace StarterAssets
         public float JumpHeight = 1.2f;
         public float Gravity = -15.0f;
 
+        /// <summary>
+        /// 2027-01-02: مفتاح خارجي — لما يبقى true، TPC بيبطّل Move() وJumpAndGravity()
+        /// والكاميرا بتفضل شغالة. StanceController بيشغّله وقت التسلق عشان الجاذبية
+        /// ما تتنافسش مع حركة التسلق. **ده تعديل على مجلد vendor (StarterAssets):
+        /// أي تحديث للـStarterAssets هيمسحه.**
+        /// </summary>
+        public bool ExternalMovementControl = false;
+
         [Space(10)]
         public float JumpTimeout = 0.50f;
         public float FallTimeout = 0.15f;
@@ -175,6 +183,7 @@ namespace StarterAssets
 
         private void Move()
         {
+            if (ExternalMovementControl) return;
             // المشي/الجري على مدى العصا، مش على عتبة ٠٫٥.
             // تحت ٠٫٥٥ = مشي · فوق ٠٫٨٠ = جري · بينهم = تدرّج.
             // الهيستيريسيس (٠٫٥٥ مختلفة عن ٠٫٨٠) بتمنع الرفرفة لما العصا تفضل على الحد.
@@ -258,6 +267,7 @@ namespace StarterAssets
 
         private void JumpAndGravity()
         {
+            if (ExternalMovementControl) return;
             if (Grounded)
             {
                 _fallTimeoutDelta = FallTimeout;
