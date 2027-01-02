@@ -1,3 +1,4 @@
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
 using UnityEngine; using UnityEngine.UI; using UnityEngine.SceneManagement; using TMPro;
 
 public sealed class UIDump : MonoBehaviour
@@ -33,3 +34,4 @@ public sealed class UIDump : MonoBehaviour
         Debug.Log("UIDUMP end");
     }
 }
+#endif
