@@ -58,7 +58,8 @@ public class LeaderboardService : ILeaderboardService
             foreach (var r in records)
             {
                 // الترتيب من السيرفر. العدّاد المحلي احتياطي بس لو السيرفر رجّع صفر.
-                long rank; long.TryParse(r.Rank, out rank);
+                long rank; bool rankOk = long.TryParse(r.Rank, out rank);
+                if (!rankOk) { rank = -1; Debug.Log("GATE lb_bad_rank=" + (r.Rank ?? "null")); }
                 int score; int.TryParse(r.Score, out score);
                 list.Add(new LeaderboardEntry
                 {
@@ -66,7 +67,7 @@ public class LeaderboardService : ILeaderboardService
                     PlayerName = string.IsNullOrEmpty(r.Username) ? "لاعب" : r.Username,
                     Score = score,
                     TotalKills = ReadKills(r.Metadata),
-                    Rank = rank > 0 ? (int)rank : fallback,
+                    Rank = rank > 0 ? (int)rank : (rankOk ? fallback : -1),
                 });
                 fallback++;
             }
