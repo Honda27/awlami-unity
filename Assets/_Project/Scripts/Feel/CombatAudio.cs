@@ -57,7 +57,21 @@ namespace Awlamy.Feel
             return clip;
         }
 
-        public void Shot() { if (_src && _shot) { _src.PlayOneShot(_shot, 0.7f); Log("shot"); } }
+        AudioClip _shotReal;
+        bool _shotLooked;
+
+        /// <summary>المقطع الحقيقي لو موجود في Resources/Audio/Weapons، وإلا المولّد.</summary>
+        AudioClip ShotClip()
+        {
+            if (!_shotLooked)
+            {
+                _shotLooked = true;
+                _shotReal = Awlamy.Audio.AudioLibrary.First("Weapons", "shot_rifle_01", "shot_rifle_02", "shot_pistol_01");
+            }
+            return _shotReal != null ? _shotReal : _shot;
+        }
+
+        public void Shot() { var c = ShotClip(); if (_src && c) { _src.PlayOneShot(c, 0.7f); Log(_shotReal != null ? "shot_real" : "shot"); } }
         public void Whizz() { if (_src && _whizz) { _src.PlayOneShot(_whizz, 0.5f); Log("whizz"); } }
         public void Step() { if (_src && _step) { _src.PlayOneShot(_step, 0.35f); } }
 
