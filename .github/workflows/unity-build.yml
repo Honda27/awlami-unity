@@ -145,10 +145,14 @@ jobs:
                   -logFile /dev/stdout
               }
               echo "GATE license_attempt=1 method=credentials"
-              run_unity
-              rc=$?
+              run_unity 2>&1 | tee /tmp/unity-try1.log
+              rc=${PIPESTATUS[0]}
               echo "GATE unity_exit=$rc method=credentials"
-              if [ "$rc" -ne 0 ] && [ -n "${UNITY_LICENSE:-}" ]; then
+              # المحاولة التانية بالـulf بتشتغل بس لو الفشل بسبب الرخصة.
+              # لو اللوج فيه error CS، المشكلة في الكود مش في الرخصة — والتكرار مش هيفيد.
+              CS1=$(grep -acE 'error CS[0-9]+' /tmp/unity-try1.log 2>/dev/null || true)
+              echo "GATE first_try_cs_errors=$CS1"
+              if [ "$rc" -ne 0 ] && [ "${CS1:-0}" -eq 0 ] && [ -n "${UNITY_LICENSE:-}" ]; then
                 echo "GATE license_attempt=2 method=ulf reason=credentials_failed"
                 printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
                 echo "GATE ulf_written bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"

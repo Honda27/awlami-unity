@@ -90,12 +90,12 @@ public static class LootTable
     /// <summary>المرفقات — ٤٠ صف. المجموع في المصدر ٩٨٫٤٨ / ١٠٥٫٠٤ / ٩٧٫١ — بيتطبّع عند السحب.</summary>
     public static readonly LootRow[] Attachments =
     {
-        new LootRow(LootCategory.Attachment, "1x HCOG "Classic"", 4.8f, 3.2f, 2.93f, 0f),
+        new LootRow(LootCategory.Attachment, "1x HCOG \"Classic\"", 4.8f, 3.2f, 2.93f, 0f),
         new LootRow(LootCategory.Attachment, "1x Holo", 5.6f, 4.8f, 3.66f, 0f),
         new LootRow(LootCategory.Attachment, "1x-2x Variable Holo", 1.6f, 2.4f, 2.19f, 0f),
-        new LootRow(LootCategory.Attachment, "2x HCOG "Bruiser"", 3.2f, 3.2f, 2.19f, 0f),
+        new LootRow(LootCategory.Attachment, "2x HCOG \"Bruiser\"", 3.2f, 3.2f, 2.19f, 0f),
         new LootRow(LootCategory.Attachment, "6x Sniper", 1.6f, 2.4f, 2.19f, 0f),
-        new LootRow(LootCategory.Attachment, "3x HCOG "Ranger"", 2.4f, 2.4f, 1.46f, 0f),
+        new LootRow(LootCategory.Attachment, "3x HCOG \"Ranger\"", 2.4f, 2.4f, 1.46f, 0f),
         new LootRow(LootCategory.Attachment, "2x-4x Variable AOG", 1.6f, 1.6f, 2.19f, 0f),
         new LootRow(LootCategory.Attachment, "4x-8x Variable Sniper", 1.6f, 2.4f, 2.19f, 0f),
         new LootRow(LootCategory.Attachment, "1x Digital Threat", 0.8f, 0.8f, 0.73f, 0f),
