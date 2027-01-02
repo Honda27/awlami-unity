@@ -10,8 +10,8 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 2027-01-02 — بقى MonoBehaviour عشان يتحط كـGameObject في Results.unity
-// (المدقق: الـGUID مش مربوط بأي مشهد). الـInit الثابت شغال زي ما هو.
+// 2027-01-02 (بناء): static class مينفعش يتحط كمكوّن في Results.unity — بقى MonoBehaviour
+// والكود زي ما هو بالحرف. الـInit الثابت شغال عادي.
 public class ResultsBootstrap : MonoBehaviour
 {
     private const string ArenaPrefix = "Arena";
@@ -29,28 +29,29 @@ public class ResultsBootstrap : MonoBehaviour
         string n = scene.name;
 
         // ResultsManager لازم يكون موجود في مشهد الماتش — هو اللي بيسمع EventBus.OnPlayerWon
+        // البحث هنا إجباري: من غيره بيتعمل اتنين وSceneSingleton بيمسح واحد منهم في سكوت.
         if (n.StartsWith(ArenaPrefix))
         {
-            if (Object.FindFirstObjectByType<ResultsManager>() == null)
+            if (Object.FindObjectOfType<ResultsManager>() == null)
             {
                 var go = new GameObject("ResultsManager");
                 go.AddComponent<ResultsManager>();
-                Mark.Line($"RESULTS_BOOT ok=1 scene={n}");
+                Awlamy.Core.Mark.Line($"RESULTS_BOOT ok=1 scene={n}");
             }
             else
             {
-                Mark.Line($"RESULTS_BOOT ok=1 scene={n} source=scene");
+                Awlamy.Core.Mark.Line($"RESULTS_BOOT ok=1 scene={n} source=scene");
             }
         }
 
-        // Results.unity فاضي (٣٬٤٧٨ بايت · صفر GameObject) — الشاشة بتتبني بالكود
+        // Results.unity كان فاضي (٣٬٤٧٨ بايت · صفر GameObject) — الشاشة بتتبني بالكود
         if (n == ResultsManager.RESULTS_SCENE)
         {
-            if (Object.FindFirstObjectByType<ResultsScreen>() == null)
+            if (Object.FindObjectOfType<ResultsScreen>() == null)
             {
                 var go = new GameObject("ResultsScreen");
                 go.AddComponent<ResultsScreen>();
-                Mark.Line($"RESULTS_SCREEN_BOOT ok=1 scene={n} has_result={ResultsManager.HasResult}");
+                Awlamy.Core.Mark.Line($"RESULTS_SCREEN_BOOT ok=1 scene={n} has_result={ResultsManager.HasResult}");
             }
         }
     }

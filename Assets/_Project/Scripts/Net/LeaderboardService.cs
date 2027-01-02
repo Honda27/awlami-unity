@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using Awlamy.Net;
 using Nakama;
 using UnityEngine;
+using Awlamy.Core;
 
 /// <summary>لوحة الترتيب على ناكاما — قراءة بس. الكتابة بتحصل من مسار تقرير الماتش.</summary>
 public class LeaderboardService : ILeaderboardService

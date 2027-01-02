@@ -4,6 +4,7 @@
 
 using DG.Tweening;
 using UnityEngine;
+using Awlamy.Core;
 
 namespace Awlamy.Feel
 {

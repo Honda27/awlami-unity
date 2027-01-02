@@ -3,6 +3,7 @@
 using Mirror;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Awlamy.Core;
 
 /// <summary>
 /// تبديل السلاح — بيتحط على بريفاب اللاعب. بيلقط كل WeaponBase تحت اللاعب

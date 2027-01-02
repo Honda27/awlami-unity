@@ -48,7 +48,7 @@ public static class SurfaceField
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Ready()
     {
-        Mark.Line($"SURFACE_READY sand_threshold={SandThreshold} sand_roughness={SandRoughness} road_width={RoadWidth} road_roughness={RoadRoughness}");
+        Awlamy.Core.Mark.Line($"SURFACE_READY sand_threshold={SandThreshold} sand_roughness={SandRoughness} road_width={RoadWidth} road_roughness={RoadRoughness}");
     }
 
     // ── الرمل ────────────────────────────────────────────────────
@@ -152,6 +152,6 @@ public static class SurfaceField
 
         float pctSand = 100f * sandCells / Mathf.Max(1, total);
         float pctRoad = 100f * roadCells / Mathf.Max(1, total);
-        Mark.Line($"SURFACE_PROBE samples={total} sand={pctSand:F1}% road={pctRoad:F1}%");
+        Awlamy.Core.Mark.Line($"SURFACE_PROBE samples={total} sand={pctSand:F1}% road={pctRoad:F1}%");
     }
 }

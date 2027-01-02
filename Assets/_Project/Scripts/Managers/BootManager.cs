@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Awlamy.Net;
+using Awlamy.Core;
 
 public class BootManager : MonoBehaviour
 {

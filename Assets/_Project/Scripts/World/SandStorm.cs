@@ -7,7 +7,7 @@
 //
 // مبنى من الكود بالكامل: مفيش prefab ومفيش صورة ومفيش شغل فني.
 //
-// سطور التحقق: SAND_READY · SAND_ON · SAND_OFF · SAND_PROBE
+// سطور التحقق: SAND_READY · SAND_ON · SAND_OFF
 
 using UnityEngine;
 
@@ -36,10 +36,13 @@ namespace Awlamy.World
         private float _nextCheck;
         private bool _on;
 
+        private static bool _booted;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
         {
-            if (FindFirstObjectByType<SandStorm>() != null) return;
+            if (_booted) return;      // مرة واحدة — مش محتاجين بحث في المشهد
+            _booted = true;
             var go = new GameObject("SandStorm");
             go.AddComponent<SandStorm>();
             DontDestroyOnLoad(go);
@@ -47,14 +50,18 @@ namespace Awlamy.World
 
         void Awake()
         {
-            Build();
-        }
-
-        void Build()
-        {
             _ps = gameObject.AddComponent<ParticleSystem>();
             _ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
+            BuildParticles();
+            BuildRenderer();
+
+            Awlamy.Core.Mark.Line($"SAND_READY max={_maxParticles} rate={_rateOverSand} wind={_windSpeed}m/s radius={_spawnRadius}m");
+        }
+
+        // ── الجزيئات والحركة ────────────────────────────────────────────
+        void BuildParticles()
+        {
             var main = _ps.main;
             main.loop = true;
             main.startLifetime = _lifetime;
@@ -94,12 +101,14 @@ namespace Awlamy.World
                 new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
                 new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.7f, 0.25f), new GradientAlphaKey(0f, 1f) });
             col.color = new ParticleSystem.MinMaxGradient(g);
+        }
 
+        // ── الرسم ──────────────────────────────────────────────────────
+        void BuildRenderer()
+        {
             var renderer = _ps.GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
             renderer.material = new Material(Shader.Find("Sprites/Default")) { name = "SandMat" };
-
-            Mark.Line($"SAND_READY max={_maxParticles} rate={_rateOverSand} wind={_windSpeed}m/s radius={_spawnRadius}m");
         }
 
         void Update()
@@ -111,8 +120,7 @@ namespace Awlamy.World
             if (_target == null) { SetOn(false); return; }
 
             // الرمل بيشتغل بس فوق أرض رمل فعلية
-            bool sand = SurfaceField.IsSand(_target.position.x, _target.position.z);
-            SetOn(sand);
+            SetOn(SurfaceField.IsSand(_target.position.x, _target.position.z));
             Follow();
         }
 
@@ -130,7 +138,7 @@ namespace Awlamy.World
 
             _emission.rateOverTime = on ? _rateOverSand : 0f;
 
-            Mark.Line(on ? "SAND_ON" : "SAND_OFF");
+            Awlamy.Core.Mark.Line(on ? "SAND_ON" : "SAND_OFF");
         }
 
         void FindTarget()
@@ -142,7 +150,5 @@ namespace Awlamy.World
                 if (psm != null && psm.isLocalPlayer) { _target = psm.transform; return; }
             }
         }
-
-        public bool IsOn { get { return _on; } }
     }
 }

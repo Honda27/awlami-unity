@@ -2,6 +2,7 @@ using System.Collections;
 using Awlamy.Net;
 using Mirror;
 using UnityEngine;
+using Awlamy.Core;
 
 public class MatchManager : SceneSingleton<MatchManager>
 {
@@ -270,8 +271,8 @@ public class MatchManager : SceneSingleton<MatchManager>
 
         // اللوت بيقف مع نهاية الماتش — من غيرها بيفضل يتفرّخ بعد النهاية
         var loot = FindObjectOfType<Awlamy.BattleRoyale.Loot.LootSpawner>();
-        if (loot != null) { loot.EndMatch(); Debug.Log("LOOT_END ok=1"); }
-        else Debug.Log("LOOT_END no_spawner");
+        if (loot != null) { loot.EndMatch(); Mark.Line("LOOT_END ok=1"); }
+        else Mark.Line("LOOT_END no_spawner");
 
         // إعلان بيني بعد نهاية الماتش — وحدة ZoneBetweenMatches من حساب صاحب المشروع
         try { Awlamy.Ads.AdsController.ShowInterstitial("ZoneBetweenMatches"); }

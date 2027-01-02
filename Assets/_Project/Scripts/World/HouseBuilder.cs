@@ -2,6 +2,7 @@
 // بيتحقق منه: ٧٠ بيت على ٤ تجمّعات ببذرة ٢٠٢٦١٢٢١، وكل بيت بيطبع مثلثاته، والـLOD ٩٠/١٥٠/٤٢٠.
 using System.Collections.Generic;
 using UnityEngine;
+using Awlamy.Core;
 
 /// <summary>
 /// البيوت — من world.gd:1026 (_make_houses) وmain.gd:1628 (_pick_house_spots).
@@ -46,7 +47,7 @@ public class HouseBuilder : MonoBehaviour
     {
         _world = GetComponent<WorldBuilder>();
         PickSpots();
-        Debug.Log($"HOUSES_SPOTS count={_spots.Count} seed={_seed} minGap={_minGap:F0} spawnClear={_spawnClear:F0}");
+        Mark.Line($"HOUSES_SPOTS count={_spots.Count} seed={_seed} minGap={_minGap:F0} spawnClear={_spawnClear:F0}");
 
         int totalTris = 0;
         float maxGap = 0f;
