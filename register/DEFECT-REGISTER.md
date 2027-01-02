@@ -753,3 +753,14 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 | إرجاع المقعد | خطوة `return license` بـ`if: always()` آخر الجوب — `Unity -returnlicense` | مثبّت (هذا الكوميت) |
 | التفعيل | `.ulf` في `secrets.UNITY_LICENSE` هو **الأساسي** (`license_attempt=1 method=ulf`)، وبيانات الدخول احتياطي | موجود من قبل |
 | المصدر | GameCI: «every container rebuild looks like a brand new machine to Unity's licensing service» | — |
+
+## رخصة Personal — مفيش .ulf خالص (تصحيح جذري)
+
+> توثيق GameCI: «Personal: UNITY_EMAIL + UNITY_PASSWORD — Online activation. Personal cannot use `.alf` / `.ulf` at all.» · Pro/Plus: `UNITY_SERIAL`.
+
+| البند | التفاصيل |
+|---|---|
+| الغلط | الوركفلو كان **بيبدأ** بالـ`.ulf` (`license_attempt=1 method=ulf`)، والرخصة Personal. طريقة مش مسموحة، وبتسيب حالة بايظة قبل المحاولة الصح |
+| الدليل | `license_attempt=1 method=ulf` → `unity_exit=1` → `attempt=2 method=credentials reason=ulf_failed` → `No valid Unity Editor license found` في ٦ رنز |
+| الرقم | **رن واحد من عشرة** نجح (`53240531073`) — الباقي كان بيحاول بالطريقة الغلط |
+| الإصلاح | مسار `.ulf` اتشال بالكامل (`UNITY_LICENSE` مش بيتقرأ)، التفعيل أونلاين بالإيميل والباسورد بس · `return license` سايب · الطابور سايب |
