@@ -15,6 +15,7 @@
 using System;
 using System.Collections;
 using Nakama;
+using Awlamy.Net;
 using UnityEngine;
 
 namespace Awlamy.Core

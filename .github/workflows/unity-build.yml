@@ -163,7 +163,7 @@ jobs:
                 rc=1
                 echo "GATE ulf_missing=1"
               fi
-              CS1=$(grep -acE 'error CS[0-9]+' /tmp/unity-try1.log 2>/dev/null || true)
+              CS1=$(grep -acE "error CS[0-9]+" /tmp/unity-try1.log 2>/dev/null || true)
               echo "GATE first_try_cs_errors=$CS1"
               # احتياطي: بيانات الدخول — بس لو الـulf فشل والكود مش فيه أخطاء ترجمة
               if [ "$rc" -ne 0 ] && [ "${CS1:-0}" -eq 0 ] && [ -n "${UNITY_EMAIL:-}" ] && [ -n "${UNITY_PASSWORD:-}" ]; then

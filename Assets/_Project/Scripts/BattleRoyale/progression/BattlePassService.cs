@@ -90,7 +90,7 @@ namespace Awlamy.BattleRoyale.Progression
             catch (Exception e) { Debug.LogWarning($"BP_LOAD_FAIL {e.Message}"); }
         }
 
-        void Save()
+        void SaveToDisk()
         {
             try { File.WriteAllText(_path, JsonUtility.ToJson(_save, true)); }
             catch (Exception e) { Debug.LogWarning($"BP_SAVE_FAIL {e.Message}"); }
@@ -125,7 +125,7 @@ namespace Awlamy.BattleRoyale.Progression
                 if (_autoClaimFree) Claim(_save.level, Track.Free, "auto");
             }
 
-            Save();
+            SaveToDisk();
             OnStarsChanged?.Invoke(_save.stars, StarsPerLevel);
         }
 
@@ -140,7 +140,7 @@ namespace Awlamy.BattleRoyale.Progression
                 if (!ok) { Debug.Log($"BP_BUY_REJECT reason=wallet err={err} balance={balance}"); done?.Invoke(false); return; }
 
                 _save.premium = true;
-                Save();
+                SaveToDisk();
                 OnPremiumChanged?.Invoke(true);
 
                 Debug.Log($"BP_BUY kind=pass price={PricePass} balance={balance} coins_back={PremiumCoinsBack} metal_back={PremiumMetalBack} skins={PremiumLegendarySkins}");
@@ -165,7 +165,7 @@ namespace Awlamy.BattleRoyale.Progression
                 int before = _save.level;
                 _save.level = Mathf.Min(MaxLevel, _save.level + BundleLevels);
                 _save.premium = true;          // الحزمة فيها الباس
-                Save();
+                SaveToDisk();
                 OnPremiumChanged?.Invoke(true);
 
                 Debug.Log($"BP_BUY kind=bundle price={PriceBundle} from={before} to={_save.level} stars_kept={_save.stars}");
@@ -189,7 +189,7 @@ namespace Awlamy.BattleRoyale.Progression
 
                 int starsBefore = _save.stars;
                 _save.level++;
-                Save();
+                SaveToDisk();
 
                 // النجوم مبتتصفّرش — ده اللي بيمنع اللاعب يخسر تقدّمه
                 Debug.Log($"BP_BUY kind=level price={PriceLevel} level={_save.level} stars={_save.stars} stars_kept={(starsBefore == _save.stars)}");
@@ -209,7 +209,7 @@ namespace Awlamy.BattleRoyale.Progression
             if (list.Contains(level)) { Debug.Log($"BP_CLAIM reject=already level={level} track={track}"); return false; }
 
             list.Add(level);
-            Save();
+            SaveToDisk();
             Debug.Log($"BP_CLAIM level={level} track={track} via={via}");
             return true;
         }

@@ -19,6 +19,7 @@ using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
 using Awlamy.BattleRoyale.Inventory;
+using Reshyl.Inventory;
 
 namespace Awlamy.BattleRoyale.DeathBox
 {
