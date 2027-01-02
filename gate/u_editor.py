@@ -159,6 +159,18 @@ def is_editor_folder(path):
     return "Editor" in parts
 
 
+# 2027-01-02 (أمر المالك): كود الطرف التالت مش كودنا. أي حاجة تحت المسارات دي
+# بتخرج من الفحص — Mirror بيستخدم UnityEditor جوه CompilerSymbols وده تصميمه،
+# ومش إحنا اللي نصلحه.
+THIRD_PARTY = ("Mirror", "Photon", "PhotonRealtime", "ThirdParty", "_AssetPacks",
+               "StarterAssets", "Vendor", "Plugins", "TextMesh Pro", "BigRookGames")
+
+
+def is_third_party(path):
+    parts = os.path.normpath(path).split(os.sep)
+    return any(p in THIRD_PARTY for p in parts)
+
+
 def run(root, fail_on_violation, verbose):
     total = violations_files = clean = skipped = read_fail = 0
     rows = []
@@ -170,7 +182,7 @@ def run(root, fail_on_violation, verbose):
                 continue
             path = os.path.join(dirpath, fn)
             total += 1
-            if is_editor_folder(path):
+            if is_editor_folder(path) or is_third_party(path):
                 skipped += 1
                 continue
             status, violations = scan_file(path)
