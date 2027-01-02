@@ -80,7 +80,7 @@ namespace Awlamy.EditorTools
                 }
             }
             AssetDatabase.SaveAssets();
-            Debug.Log($"GATE_FONT cairo=ok glyphs={added} atlas=2048 render=SDFAA " +
+            Debug.Log($"GATE_FONT cairo=ok added={(addOk ? 1 : 0)} total={total} atlas=2048 render=SDFAA " +
                       $"range=0600-06FF+0660-0669 default_set={isDefault} settings={(settings != null)}");
         }
     }
