@@ -54,6 +54,12 @@ jobs:
           set -euo pipefail
           python3 gate/u_orphans.py --root Assets --baseline gate/orphans-baseline.json --fail-on-new
 
+      - name: بوابات مدرسة الكود
+        run: |
+          set -euo pipefail
+          python3 gate/u_codeschool.py --root Assets/_Project/Scripts \
+            --baseline gate/codeschool-baseline.json --fail-on-increase
+
       - name: رفع التقرير
         if: always()
         uses: actions/upload-artifact@v7
