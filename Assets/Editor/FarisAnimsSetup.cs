@@ -93,6 +93,71 @@ namespace Awlamy.EditorTools
             Debug.Log($"GATE_FARIS_CLIPS ok={ok} total={Expected.Length} bad={bad.Count} configured={configured} " +
                       $"clips_found={found.Count} first_bad={firstBad}");
             foreach (var b in bad) Debug.Log("GATE_FARIS_CLIPS_BAD " + b);
+
+            MeasureRetarget();
+        }
+
+        /// <summary>
+        /// القياس الحقيقي للـretargeting: نشغّل كليب على الشخصية ونقيس فرق زاوية عظمة
+        /// بين كادرين. صفر = الـretargeting فاشل مهما كانت الإعدادات.
+        /// وكمان: كام عظمة من الـ١٥ الأساسية مربوطة في الـAvatar.
+        /// </summary>
+        public static void MeasureRetarget()
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(CHAR_FBX);
+            if (src == null) { Debug.LogError("GATE_FARIS_RETARGET ok=0 reason=no_character"); return; }
+            var go = Object.Instantiate(src);
+            try
+            {
+                var anim = go.GetComponent<Animator>();
+                if (anim == null) anim = go.AddComponent<Animator>();
+                anim.applyRootMotion = false;
+                bool human = anim.avatar != null && anim.avatar.isHuman;
+
+                var required = new[]
+                {
+                    HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Head,
+                    HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm,
+                    HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm,
+                    HumanBodyBones.LeftHand, HumanBodyBones.RightHand,
+                    HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg,
+                    HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg,
+                    HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot,
+                };
+                int mapped = 0; var missingBones = new List<string>();
+                foreach (var b in required)
+                {
+                    var t = anim.isHuman ? anim.GetBoneTransform(b) : null;
+                    if (t != null) mapped++; else missingBones.Add(b.ToString());
+                }
+
+                var hips = anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.Hips) : null;
+                Transform probe = hips != null ? hips : go.transform;
+
+                int measured = 0;
+                foreach (var name in new[] { "FARIS_Idle", "FARIS_Walk", "FARIS_Run" })
+                {
+                    var path = CLIP_DIR + "/" + name + ".fbx";
+                    var clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
+                                   .FirstOrDefault(c => !c.name.StartsWith("__preview__"));
+                    if (clip == null) { Debug.Log("GATE_FARIS_RETARGET clip=" + name + " deg=none"); continue; }
+                    clip.SampleAnimation(go, 0f);
+                    var q1 = probe.localRotation;
+                    clip.SampleAnimation(go, Mathf.Max(0.05f, clip.length * 0.5f));
+                    var q2 = probe.localRotation;
+                    float deg = Quaternion.Angle(q1, q2);
+                    measured++;
+                    Debug.Log($"GATE_FARIS_RETARGET clip={name} bone={probe.name} deg={deg.ToString("0.###")} len={clip.length.ToString("0.###")}");
+                }
+                Debug.Log($"GATE_FARIS_RETARGET_SUMMARY human={human} bones_mapped={mapped}/15 " +
+                          $"missing={(missingBones.Count == 0 ? "-" : string.Join(",", missingBones))} clips_measured={measured}");
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError("GATE_FARIS_RETARGET ok=0 reason=threw_" + e.GetType().Name + " " + e.Message);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
         }
     }
 }
