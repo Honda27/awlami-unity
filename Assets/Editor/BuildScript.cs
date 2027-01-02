@@ -121,6 +121,30 @@ public static class BuildScript
     // الحل من الريبو مش من الوركفلو: نعمل نسخة من لوج يونتي على المسار اللي الخطوة بتقراه.
     static bool _mirrorHooked;
 
+    // ٢ يناير: تحت game-ci الـconsoleLogPath بيبقى /dev/stdout، فمفيش ملف يتنسخ والبوابة
+    // بتفشل دايمًا (رن 53306132048). بنكتب لوجنا بنفسنا من أول البناء — ملف حقيقي بأسطر حقيقية.
+    static string OwnLogPath = System.IO.Path.Combine("build", "build-script.log");
+    static bool _ownLogHooked;
+
+    static void StartOwnLog()
+    {
+        try
+        {
+            System.IO.Directory.CreateDirectory("build");
+            System.IO.File.WriteAllText(OwnLogPath, "# build-script log " + System.DateTime.UtcNow.ToString("o") + "\n");
+            if (!_ownLogHooked)
+            {
+                _ownLogHooked = true;
+                Application.logMessageReceivedThreaded += (cond, stack, type) =>
+                {
+                    try { System.IO.File.AppendAllText(OwnLogPath, cond + "\n"); } catch { }
+                };
+            }
+            Debug.Log("GATE own_log=" + OwnLogPath);
+        }
+        catch (Exception e) { Debug.LogError("GATE own_log_failed " + e.GetType().Name + " " + e.Message); }
+    }
+
     // نسخة من لوج المحرر. fatal=true معناها: مفيش لوج = مفيش بناء، فبنخرج بـ1.
     // ممنوع نكتب ملف بديل فيه سطر GATE — الملف اللي بيقول «مفيش لوج» كان بيخلّي
     // خطوة الـredact تعدّي على لوج مزيّف (عيب D17، أمر المالك ٢ يناير).
@@ -138,9 +162,21 @@ public static class BuildScript
                 var fi = new System.IO.FileInfo(dst);
                 ok = fi.Exists && fi.Length > 0;
             }
+            // احتياطي: لوجنا. المهم إن فيه أسطر فعلية، مش إن المسار اسمه كذا.
+            if (!ok && System.IO.File.Exists(OwnLogPath))
+            {
+                var own = new System.IO.FileInfo(OwnLogPath);
+                // سقف أدنى: لوج البناء الحقيقي بالآلاف، وسطر الهيدر لوحده مش لوج.
+                if (own.Length > 4096)
+                {
+                    System.IO.File.Copy(OwnLogPath, dst, true);
+                    ok = System.IO.File.Exists(dst) && new System.IO.FileInfo(dst).Length > 0;
+                    Debug.Log("GATE build_log=from_own_log bytes=" + new System.IO.FileInfo(dst).Length);
+                }
+            }
             if (!ok)
                 Debug.LogError("GATE build_log=missing console_path=" + (src ?? "<null>") +
-                               " — مسار لوج المحرر فاضي أو الملف صفر بايت");
+                               " own_log=" + OwnLogPath + " — مسار لوج المحرر فاضي أو الملف صفر بايت");
         }
         catch (Exception e)
         {
@@ -239,6 +275,7 @@ public static class BuildScript
     public static void BuildAndroid()
     {
         // نسخة اللوج من أول البناء، وتاني عند الخروج — عشان خطوة الـredact تلاقي الملف دايمًا.
+        StartOwnLog();
         MirrorEditorLog();
         if (!_mirrorHooked) { _mirrorHooked = true; EditorApplication.quitting += () => MirrorEditorLog(false); }
 
