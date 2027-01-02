@@ -36,6 +36,9 @@ namespace Awlamy.EditorTools
         const string UA = "awlami-unity-build/1.0";
 
         // 190 نقطة عربية لكل خط: 65 أساسي + 125 شكل عرض B. الأطلس ١٠٢٤ بيسعها.
+        const int FETCH_ATTEMPTS = 3;
+        const int FETCH_DELAY_MS = 5000;
+
         const int ATLAS = 1024;
         const int SAMPLING = 90;
         const int PADDING = 9;
@@ -46,7 +49,7 @@ namespace Awlamy.EditorTools
         /// </summary>
         public static void RequireForBuild()
         {
-            if (CountFonts() != EXPECTED_FONTS) Fetch();
+            if (CountFonts() != EXPECTED_FONTS) FetchWithRetries();
 
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
@@ -69,6 +72,36 @@ namespace Awlamy.EditorTools
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             }
             Build(true);
+        }
+
+        /// <summary>
+        /// ٣ محاولات بفاصل ٥ ثواني. كل محاولة بتطبع رقمها ونتيجتها، ولو التلاتة فشلوا
+        /// الاستثناء بيحمل سبب آخر محاولة. عثرة شبكة واحدة مش سبب كافٍ لوقف البناء،
+        /// وثلاث عثرات = سبب حقيقي فالبناء يفشل.
+        /// </summary>
+        static void FetchWithRetries()
+        {
+            string last = null;
+
+            for (int attempt = 1; attempt <= FETCH_ATTEMPTS; attempt++)
+            {
+                try
+                {
+                    Fetch();
+                    Debug.Log("GATE_FONT usturah_attempt=" + attempt + "/" + FETCH_ATTEMPTS
+                              + " result=ok fonts=" + CountFonts());
+                    return;
+                }
+                catch (Exception e)
+                {
+                    last = e.Message;
+                    Debug.LogWarning("GATE_FONT usturah_attempt=" + attempt + "/" + FETCH_ATTEMPTS
+                                     + " result=fail reason=" + last);
+                    if (attempt < FETCH_ATTEMPTS) System.Threading.Thread.Sleep(FETCH_DELAY_MS);
+                }
+            }
+
+            throw new Exception("fetch_failed_after=" + FETCH_ATTEMPTS + " attempts reason=" + last);
         }
 
         static int CountFonts()
