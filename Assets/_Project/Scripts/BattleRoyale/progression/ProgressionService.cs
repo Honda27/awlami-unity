@@ -46,8 +46,8 @@ namespace Awlamy.BattleRoyale.Progression
         public event Action<int> OnCoinsChanged;          // (coins)
 
         [Header("مكافآت المستويات — تتعدل من الإنسبكتور أو تتساب زي ما هي")]
-        [SerializeField] int _coinsPerLevel = 50;
-        [SerializeField] int _coinsEveryFifthLevel = 250;
+        [SerializeField] int _coinsPerLevel = 25;
+        [SerializeField] int _coinsEveryFifthLevel = 100;
         [SerializeField] string _crateItemId = "crate_common";
         [SerializeField] int _crateEveryTenthLevel = 1;
 
@@ -78,7 +78,7 @@ namespace Awlamy.BattleRoyale.Progression
         public static int XpForLevel(int n)
         {
             if (n >= MaxLevel) return 0;
-            return Mathf.RoundToInt(100f * Mathf.Pow(Mathf.Max(1, n), 1.35f));
+            return Mathf.RoundToInt(100f * Mathf.Pow(Mathf.Max(1, n), 0.45f));
         }
 
         void BuildRewards()
