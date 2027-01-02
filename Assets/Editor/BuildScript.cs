@@ -199,7 +199,10 @@ public static class BuildScript
         Debug.Log("GATE arch=" + PlayerSettings.Android.targetArchitectures);
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
-        PlayerSettings.bundleVersion = Env("AWLAMI_VERSION") is var v && !string.IsNullOrEmpty(v) ? v : PlayerSettings.bundleVersion;
+        // 2027-01-02 (أمر المالك): versionName بيتحدد من الوركفلو مع كل بناء، مش من ProjectSettings.
+        string verArg = ArgOrEnv("-awlamiVersion", "AWLAMI_VERSION");
+        if (!string.IsNullOrEmpty(verArg)) PlayerSettings.bundleVersion = verArg;
+        Debug.Log("GATE version_name=" + PlayerSettings.bundleVersion + " source=" + (verArg != "" ? "workflow" : "project_settings"));
 
         // النسخة والكوميت بيتحطوا في البناء أوتوماتيك (قاعدة ثابتة: مفيش بناء من غير رقم)
         string commit = Env("GITHUB_SHA"); if (commit.Length > 8) commit = commit.Substring(0, 8);

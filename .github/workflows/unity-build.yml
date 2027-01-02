@@ -379,7 +379,7 @@ jobs:
           # 2027-01-02 (أمر المالك): arm64 بس. armeabi-v7a اتشال من مسار push
           # لأن تليفونه arm64، والـv7a كان بياخد قفل الرخصة ويسيب arm64 مستني.
           # 2027-01-02 (أمر المالك): كل الأجهزة مطلوبة — arm64 + armeabi-v7a في مسار push.
-          ONLY: ${{ github.event_name == 'push' && 'arm64,armeabi-v7a' || inputs.onlyArch }}
+          ONLY: ${{ github.event_name == 'push' && 'arm64,armeabi-v7a,aab' || inputs.onlyArch }}
           EXPORT: ${{ github.event_name == 'push' && 'androidPackage' || inputs.exportType }}
         run: |
           set -euo pipefail
@@ -523,8 +523,12 @@ jobs:
           set -euo pipefail
           IN="${{ inputs.androidVersionCode }}"
           if [ -n "$IN" ]; then CODE="$IN"; else CODE=$((300 + ${{ github.run_number }})); fi
+          # 2027-01-02 (أمر المالك): versionName بيتغير مع كل بناء — مش 0.1.0 ثابتة.
+          VER="0.1.${{ github.run_number }}"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
           echo "GATE version_code=$CODE source=$([ -n "$IN" ] && echo input || echo run_number)"
+          echo "GATE version_name=$VER"
 
       # فحص مبكر: المفتاح ناقص = فشل في أول دقيقة، مش بعد ٣٤ دقيقة.
       - name: فحص المفتاح قبل البناء
@@ -595,6 +599,7 @@ jobs:
           customParameters: >-
             -logFile /github/workspace/build/unity-editor.log
             -awlamiVersionCode ${{ steps.vc.outputs.code }}
+            -awlamiVersion ${{ steps.vc.outputs.ver }}
             -awlamiTargetArch ${{ matrix.arch }}
           androidExportType: ${{ matrix.export }}
           # رمز التنقيح بيتشال: أرتفاكت أصغر وقرص أرحم (مفيش كود لعبة اتغير)
@@ -607,6 +612,18 @@ jobs:
           androidKeystorePass: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
           androidKeyaliasName: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
           androidKeyaliasPass: ${{ secrets.ZONE_KEYSTORE_PASS }}
+      # 2027-01-02 (أمر المالك): مقاس الـAPK الحقيقي وأكبر ١٥ مدخل جواه.
+      - name: مقاس الـAPK وأكبر ١٥ مدخل
+        if: always()
+        run: |
+          set -u
+          A=$(find "$GITHUB_WORKSPACE/build" \( -name '*.apk' -o -name '*.aab' \) 2>/dev/null | head -1)
+          if [ -z "$A" ]; then echo "GATE artifact_missing"; exit 0; fi
+          echo "GATE artifact_path=$A bytes=$(stat -c %s "$A")"
+          echo "GATE artifact_sha256=$(sha256sum "$A" | cut -d' ' -f1)"
+          echo "::group::أكبر ١٥ مدخل جوه الملف"
+          unzip -l "$A" 2>/dev/null | awk 'NR>3 && NF>=4 {print $1, $4}' | sort -nr | head -15 || true
+          echo "::endgroup::"
       # 2027-01-02 (أمر المالك): لو البناء علّق أو عدّى السقف — اسم الملف اللي بيلف عليه.
       - name: تقرير تعليق ILPP
         if: always()
