@@ -416,7 +416,8 @@ jobs:
       # (رن 53251140466). الـconcurrency فوق بيسلسل بدونه. اتشال بعد قياس، مش باستنتاج.
       # 2027-01-02 (قياس): fromJSON بيرجّع مصفوفة كائنات، وGitHub بيرفضها في matrix مباشرة:
       # «A sequence was not expected» (رنز 53251140466 و53252340241). الصيغة المدعومة للمصفوفة هي include.
-      include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     permissions:
       contents: read
     steps:
