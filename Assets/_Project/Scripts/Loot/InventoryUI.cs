@@ -13,6 +13,7 @@ namespace Awlamy.Loot
     public sealed class InventoryUI : MonoBehaviour
     {
         public static InventoryUI Instance { get; private set; }
+        static bool _destroying;
 
         Canvas _canvas;
         RectTransform _grid;
@@ -31,12 +32,14 @@ namespace Awlamy.Loot
         // مخزن اللوت للماتش بس.
         static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
         {
-            bool arena = scene.name.StartsWith("Arena");
+            bool arena = SceneGate.IsArena(scene.name);
             Debug.Log("UI_GATE lootinv scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (Instance != null ? 1 : 0));
+            if (_destroying) { _destroying = false; return; }   // مفيش إنشاء في نفس فريم الـDestroy
             if (!arena)
             {
                 if (Instance != null)
                 {
+                    _destroying = true;
                     Instance.gameObject.SetActive(false);   // مفيش فريم يظهر فيه
                     Destroy(Instance.gameObject);           // بيتنفّذ آخر الفريم
                     Instance = null;
@@ -47,6 +50,12 @@ namespace Awlamy.Loot
             var go = new GameObject("InventoryUI");
             Instance = go.AddComponent<InventoryUI>();
             DontDestroyOnLoad(go);
+        }
+
+        // الكائن ممكن يموت مع المشهد — لازم Instance يتصفّر معاه.
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
         }
 
         void Awake()

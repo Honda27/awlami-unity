@@ -11,6 +11,7 @@ using UnityEngine.UI;
 public sealed class DamageNumbers : MonoBehaviour
 {
     public static DamageNumbers Instance { get; private set; }
+    static bool _destroying;
 
     [SerializeField] private float _lifeSeconds = 0.9f;
     [SerializeField] private float _risePixels = 120f;
@@ -34,12 +35,14 @@ public sealed class DamageNumbers : MonoBehaviour
     // أرقام الضرر للماتش بس.
     static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
     {
-        bool arena = scene.name.StartsWith("Arena");
+        bool arena = SceneGate.IsArena(scene.name);
         Debug.Log("UI_GATE dmgnum scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (Instance != null ? 1 : 0));
+        if (_destroying) { _destroying = false; return; }   // مفيش إنشاء في نفس فريم الـDestroy
         if (!arena)
         {
             if (Instance != null)
             {
+                _destroying = true;
                 Instance.gameObject.SetActive(false);   // مفيش فريم يظهر فيه
                 Destroy(Instance.gameObject);           // بيتنفّذ آخر الفريم
                 Instance = null;
@@ -50,6 +53,12 @@ public sealed class DamageNumbers : MonoBehaviour
         var go = new GameObject("DamageNumbers");
         Instance = go.AddComponent<DamageNumbers>();
         DontDestroyOnLoad(go);
+    }
+
+    // الكائن ممكن يموت مع المشهد — لازم Instance يتصفّر معاه.
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     void Awake()

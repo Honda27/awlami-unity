@@ -12,6 +12,7 @@ namespace Awlamy.UI
     public sealed class AwlamyCombatHud : MonoBehaviour
     {
         public static AwlamyCombatHud Instance { get; private set; }
+        static bool _destroying;
 
         Image[] _squares;
         PingSystem _ping;
@@ -29,12 +30,14 @@ namespace Awlamy.UI
         // واجهة الماتش بس. اللوبي مش بيستدعيها: العنصر مش بيتعمل أصلًا بره مشهد Arena.
         static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
         {
-            bool arena = scene.name.StartsWith("Arena");
+            bool arena = SceneGate.IsArena(scene.name);
             Debug.Log("UI_GATE hud scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (Instance != null ? 1 : 0));
+            if (_destroying) { _destroying = false; return; }   // مفيش إنشاء في نفس فريم الـDestroy
             if (!arena)
             {
                 if (Instance != null)
                 {
+                    _destroying = true;
                     Instance.gameObject.SetActive(false);   // مفيش فريم يظهر فيه
                     Destroy(Instance.gameObject);           // بيتنفّذ آخر الفريم
                     Instance = null;
@@ -45,6 +48,12 @@ namespace Awlamy.UI
             var go = new GameObject("AwlamyCombatHud");
             Instance = go.AddComponent<AwlamyCombatHud>();
             DontDestroyOnLoad(go);
+        }
+
+        // الكائن ممكن يموت مع المشهد — لازم Instance يتصفّر معاه.
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
         }
 
         void Awake() { Build(); }

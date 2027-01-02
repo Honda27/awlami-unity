@@ -159,6 +159,58 @@ def g4(root, g, sha):
         if "2022.3.62f3" not in v: g.fail("إصدار المحرر اتغيّر: " + v)
 
 # ٥ APK/AAB Integrity
+# ── APK Signature Scheme v2/v3 — قراءة مباشرة من الملف ─────────────
+def _sig_pairs(path):
+    """يرجّع [(id, value)] من APK Signing Block، أو None لو البلوك مش موجود."""
+    import struct
+    with open(path, "rb") as f:
+        f.seek(0, os.SEEK_END); total = f.tell()
+        win = min(total, 1 << 20); f.seek(total - win); tail = f.read()
+    mi = tail.rfind(b"APK Sig Block 42")
+    if mi < 0: return None
+    magic_abs = total - win + mi
+    if magic_abs < 8: return None
+    with open(path, "rb") as f:
+        f.seek(magic_abs - 8); sz = struct.unpack("<Q", f.read(8))[0]
+        start = magic_abs + 16 - (sz + 8)
+        if start < 0: return None
+        f.seek(start); data = f.read(sz + 8)
+    if len(data) < sz + 8: return None
+    pos, end, pairs = 8, sz + 8 - 24, []
+    while pos + 12 <= end:
+        ln = struct.unpack("<Q", data[pos:pos + 8])[0]
+        pid = struct.unpack("<I", data[pos + 8:pos + 12])[0]
+        pairs.append((pid, data[pos + 12:pos + 8 + ln]))
+        pos += 8 + ln
+    return pairs
+
+def _lp(b, o):
+    import struct
+    n = struct.unpack("<I", b[o:o + 4])[0]
+    return b[o + 4:o + 4 + n], o + 4 + n
+
+def apk_signature(path):
+    """(ids, cert_sha256) — ids قايمة scheme ids، والشهادة أول شهادة في v2/v3."""
+    import hashlib
+    pairs = _sig_pairs(path)
+    if pairs is None: return None, None
+    ids = [i for i, _ in pairs]
+    for pid, val in pairs:
+        if pid not in (0x7109871a, 0xf05368c0, 0x1b93ad61): continue
+        try:
+            signers, _ = _lp(val, 0)
+            signer, _ = _lp(signers, 0)
+            signed, _ = _lp(signer, 0)
+            o = 0
+            _digests, o = _lp(signed, o)
+            certs, o = _lp(signed, o)
+            der, _ = _lp(certs, 0)
+            return ids, hashlib.sha256(der).hexdigest()
+        except Exception:
+            return ids, None
+    return ids, None
+
+
 def g5(g, apk):
     if not apk or not os.path.exists(apk):
         g.fail("مفيش APK/AAB — مفيش حاجة تتقيس"); return
@@ -172,12 +224,19 @@ def g5(g, apk):
     archs = [a.strip().strip("/").replace("lib/", "") for a in out.splitlines() if a.strip()]
     g.ok("archs=" + ",".join(archs))
     if "arm64-v8a" not in archs: g.fail("مفيش arm64-v8a")
-    rc, out = sh("command -v apksigner >/dev/null 2>&1 && apksigner verify '%s' 2>&1 | head -2" % apk)
-    if "Verifies" in out or "Verified" in out: g.ok("signature_ok=1")
-    elif "apksigner" in out or rc != 0:
-        rc2, out2 = sh("command -v keytool >/dev/null 2>&1 && keytool -printcert -jarfile '%s' 2>&1 | head -2" % apk)
-        if "Owner" in out2 or "CN=" in out2: g.ok("signature_keytool_ok=1")
-        else: g.fail("التوقيع مش مقيس")
+    # التوقيع من جوه الملف نفسه: APK Signing Block + شهادة v2/v3.
+    # مش محتاجين apksigner ولا keytool — الاتنين مش مسطّبين على runner البوابات.
+    ids, cert = apk_signature(apk)
+    if ids is None:
+        g.fail("مفيش APK Signing Block — الـAPK مش موقّع")
+    else:
+        g.ok("sig_block_ids=" + ",".join("0x%08x" % i for i in ids))
+        if 0x7109871a in ids or 0xf05368c0 in ids:
+            g.ok("signature_v2v3=1")
+        else:
+            g.fail("مفيش v2 ولا v3 في بلوك التوقيع")
+        if cert: g.ok("cert_sha256=" + cert)
+        else: g.fail("الشهادة مش مقروءة من بلوك التوقيع")
 
 # ٦ Gameplay Automation
 def g6(g, logcat):

@@ -17,6 +17,7 @@ using UnityEngine.InputSystem.UI;
 public sealed class OfficialStick : MonoBehaviour
 {
     public static OfficialStick Instance { get; private set; }
+    static bool _destroying;
 
     [SerializeField] private float _size = 260f;
     [SerializeField] private float _handleSize = 110f;
@@ -41,12 +42,14 @@ public sealed class OfficialStick : MonoBehaviour
     // الجويستيك للماتش بس — اللوبي مالوش فيه حاجة.
     static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
     {
-        bool arena = scene.name.StartsWith("Arena");
+        bool arena = SceneGate.IsArena(scene.name);
         Debug.Log("UI_GATE stick scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (Instance != null ? 1 : 0));
+        if (_destroying) { _destroying = false; return; }   // مفيش إنشاء في نفس فريم الـDestroy
         if (!arena)
         {
             if (Instance != null)
             {
+                _destroying = true;
                 Instance.gameObject.SetActive(false);   // مفيش فريم يظهر فيه
                 Destroy(Instance.gameObject);           // بيتنفّذ آخر الفريم
                 Instance = null;
@@ -57,6 +60,12 @@ public sealed class OfficialStick : MonoBehaviour
         var go = new GameObject("OfficialStick");
         Instance = go.AddComponent<OfficialStick>();
         DontDestroyOnLoad(go);
+    }
+
+    // الكائن ممكن يموت مع المشهد — لازم Instance يتصفّر معاه.
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     void Start()

@@ -11,6 +11,7 @@ namespace Awlamy.Feel
     public sealed class HitMarker : MonoBehaviour
     {
         public static HitMarker Instance { get; private set; }
+        static bool _destroying;
 
         [SerializeField] float _flashSeconds = 0.18f;
         [SerializeField] float _size = 34f;
@@ -30,12 +31,14 @@ namespace Awlamy.Feel
         // علامة الإصابة للماتش بس.
         static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
         {
-            bool arena = scene.name.StartsWith("Arena");
+            bool arena = SceneGate.IsArena(scene.name);
             Debug.Log("UI_GATE hitmarker scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (Instance != null ? 1 : 0));
+            if (_destroying) { _destroying = false; return; }   // مفيش إنشاء في نفس فريم الـDestroy
             if (!arena)
             {
                 if (Instance != null)
                 {
+                    _destroying = true;
                     Instance.gameObject.SetActive(false);   // مفيش فريم يظهر فيه
                     Destroy(Instance.gameObject);           // بيتنفّذ آخر الفريم
                     Instance = null;
@@ -46,6 +49,12 @@ namespace Awlamy.Feel
             var go = new GameObject("HitMarker");
             Instance = go.AddComponent<HitMarker>();
             Debug.Log("HITMARKER_READY");
+        }
+
+        // الكائن ممكن يموت مع المشهد — لازم Instance يتصفّر معاه.
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
         }
 
         void Awake()

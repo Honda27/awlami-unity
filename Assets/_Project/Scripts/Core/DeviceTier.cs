@@ -8,6 +8,20 @@ public static class DeviceTier
     public static Tier Current { get; private set; } = Tier.Mid;
     public static int Score { get; private set; }
     public static bool Applied { get; private set; }
+    public static bool FpsApplied { get; private set; }
+
+    /// <summary>
+    /// مرة واحدة بعد أول مشهد: ٦٠ للقادر و٣٠ للضعيف. ما بتلمسش الجودة ولا SettingsManager.
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void ApplyFrameRateOnce()
+    {
+        if (FpsApplied) return;
+        FpsApplied = true;
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = Current == Tier.Low ? 30 : 60;
+        Debug.Log($"DEVICE_FPS tier={Current} targetFps={Application.targetFrameRate} vsync={QualitySettings.vSyncCount}");
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     public static void Detect()

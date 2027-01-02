@@ -22,6 +22,7 @@ namespace Awlamy.UI
     public sealed class PingWheelUI : MonoBehaviour
     {
         public static PingWheelUI Instance { get; private set; }
+        static bool _destroying;
 
         const int Count = 7;
         const float Radius = 190f;
@@ -60,12 +61,14 @@ namespace Awlamy.UI
         // عجلة البينج للماتش بس.
         static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
         {
-            bool arena = scene.name.StartsWith("Arena");
+            bool arena = SceneGate.IsArena(scene.name);
             Debug.Log("UI_GATE pingwheel scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (Instance != null ? 1 : 0));
+            if (_destroying) { _destroying = false; return; }   // مفيش إنشاء في نفس فريم الـDestroy
             if (!arena)
             {
                 if (Instance != null)
                 {
+                    _destroying = true;
                     Instance.gameObject.SetActive(false);   // مفيش فريم يظهر فيه
                     Destroy(Instance.gameObject);           // بيتنفّذ آخر الفريم
                     Instance = null;
@@ -76,6 +79,12 @@ namespace Awlamy.UI
             var go = new GameObject("PingWheelUI");
             Instance = go.AddComponent<PingWheelUI>();
             DontDestroyOnLoad(go);
+        }
+
+        // الكائن ممكن يموت مع المشهد — لازم Instance يتصفّر معاه.
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
         }
 
         void Awake() { Build(); }
