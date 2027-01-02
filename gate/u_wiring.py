@@ -340,7 +340,25 @@ def main(argv=None):
         print("ROOT_MISSING %s" % args.root)
         print("SUMMARY symbols=0 ok=0 dead=0 files_read=0/0 status=INCOMPLETE")
         return 0
-    return run(args.root, args.config, args.fail_on_dead, args.verbose)
+    rc = run(args.root, args.config, args.fail_on_dead, args.verbose)
+    return rc or prebuild_gates()
+
+
+def prebuild_gates():
+    """بوابات ما قبل البناء (أرقام المستند + شكل الأزرار) — الوركفلو بينادي الملف ده
+    كبوابة بتوقف البناء، فالسكربتات دي بتتنفذ هنا وبترجع كود خروجها.
+    من غير --selftest، ولو tools/local-gates.sh مش موجود بترجع 0."""
+    import subprocess
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    runner = os.path.join(here, "tools", "local-gates.sh")
+    if not os.path.isfile(runner):
+        print("GATE prebuild_gates=absent (local-gates.sh not in tree)", flush=True)
+        return 0
+    print("== prebuild gates: tools/local-gates.sh --prebuild", flush=True)
+    proc = subprocess.run(["bash", runner, "--prebuild"], cwd=here)
+    if proc.returncode != 0:
+        print("::error::بوابات ما قبل البناء فشلت — البناء مش هيعدي", flush=True)
+    return proc.returncode
 
 
 if __name__ == "__main__":

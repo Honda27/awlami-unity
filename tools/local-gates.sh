@@ -13,10 +13,7 @@ run() {
   echo "== $*"
   "$@" || { echo "GATE local_failed cmd=$*"; fail=1; }
 }
-run python3 gate/selftest.py
-run python3 gate/u_yaml_shell.py --dir .github/workflows
-run python3 gate/u_codeschool.py --root Assets/_Project/Scripts --baseline gate/codeschool-baseline.json --fail-on-increase
-run python3 gate/u_orphans.py --root Assets --baseline gate/orphans-baseline.json --fail-on-new
+prebuild_gates() {
 # بوابة أرقام المستند (فيزياء/رياضيات): ٦٤ فحص + ٣٧ رقم مقابل المستند.
 # السكربتات دي بتيجي مع الباتش اللي بيغيّر الأرقام؛ لو مش موجودة بنقول absent مش pass.
 if [ -f tools/verify-numbers.sh ]; then
@@ -36,6 +33,18 @@ if [ -f gate/u_button_skin.py ]; then
 else
   echo "GATE button_skin=absent (script_not_in_tree)"
 fi
+}
+
+if [ "${1:-}" = "--prebuild" ]; then
+  prebuild_gates
+  echo "GATE prebuild_gates fail=$fail"
+  exit $fail
+fi
+
+run python3 gate/selftest.py
+run python3 gate/u_yaml_shell.py --dir .github/workflows
+run python3 gate/u_codeschool.py --root Assets/_Project/Scripts --baseline gate/codeschool-baseline.json --fail-on-increase
+run python3 gate/u_orphans.py --root Assets --baseline gate/orphans-baseline.json --fail-on-new
 # نفس منطق CI بالحرف: البوابات اللي فشلها مقبول مؤقتًا متسجلة بالاسم، وأي فشل جديد يوقف.
 echo "== python3 gate/audit.py --root ."
 set +e

@@ -811,3 +811,13 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 | 53264161692 | 66e54b5 | نجح — `build-farm` | تجميع حالة، مش بناء |
 
 **إصلاح 8ffab16:** `Mark.I` بدل `Debug.Log` المتفرق (Core/Mark.cs) · `FindFirstObjectByType` بدل `FindObjectOfType` · خصائص بدل الحقول العامة في IapService · تقسيم `PlayMarkers.Start` لـ٣ دوال · `ResultsBootstrap` بقى MonoBehaviour ومربوط في `Results.unity` بـGUID a2b6f4a7e7814bf59e206ce8c0c32ba9. الأساس ما اترفعش ومفيش ملف اتمسح.
+
+## بوابة ما قبل البناء (٢ يناير ٢٠٢٧)
+
+| العنصر | المكان | القياس |
+|---|---|---|
+| أرقام المستند (فيزياء/رياضيات) | `tools/verify-numbers.sh` + `.py` | `GATE PASS` للاتنين على `ff51d15` |
+| شكل الأزرار | `gate/u_button_skin.py` | `GATE btn_total=19 real=19 builtin=0 no_sprite=0` |
+| التوصيل | `gate/u_wiring.py` → `tools/local-gates.sh --prebuild` | pass → exit 0 · سكربت مكسور → `GATE prebuild_gates fail=1` وexit 1 |
+
+`unity-build.yml` بينادي `gate/u_wiring.py` كبوابة بتوقف البناء، فالبوابتين بقوا جوه المسار ده من غير أي تعديل على ملف وركفلو.
