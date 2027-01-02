@@ -153,6 +153,86 @@ public static class BuildScript
         }
     }
 
+    // ── إعادة التوقيع v1+v2+v3 ────────────────────────────────
+    static void ResignApk(string apk)
+    {
+        try
+        {
+            if (!File.Exists(apk)) { Debug.LogError("GATE resign=no_apk " + apk); return; }
+            string sdk = UnityEditor.Android.AndroidExternalToolsSettings.sdkRootPath;
+            if (string.IsNullOrEmpty(sdk) || !Directory.Exists(sdk))
+            { Debug.LogError("GATE resign=no_sdk sdk=" + sdk); return; }
+
+            string apksigner = null; string buildToolsVer = "";
+            var bt = Path.Combine(sdk, "build-tools");
+            if (Directory.Exists(bt))
+            {
+                foreach (var d in Directory.GetDirectories(bt))
+                {
+                    var cand = Path.Combine(d, "apksigner");
+                    if (File.Exists(cand))
+                    {
+                        var v = Path.GetFileName(d);
+                        if (string.CompareOrdinal(v, buildToolsVer) > 0) { buildToolsVer = v; apksigner = cand; }
+                    }
+                }
+            }
+            if (apksigner == null) { Debug.LogError("GATE resign=no_apksigner sdk=" + sdk); return; }
+
+            string ks = PlayerSettings.Android.keystoreName;
+            string alias = PlayerSettings.Android.keyaliasName;
+            if (string.IsNullOrEmpty(ks) || !File.Exists(ks) || string.IsNullOrEmpty(alias))
+            { Debug.LogError("GATE resign=no_keystore path=" + ks); return; }
+
+            var env = new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "AWLAMI_KS_PASS", PlayerSettings.Android.keystorePass },
+                { "AWLAMI_KEY_PASS", PlayerSettings.Android.keyaliasPass },
+            };
+            string args = "sign --ks \"" + ks + "\" --ks-key-alias \"" + alias + "\"" +
+                          " --ks-pass env:AWLAMI_KS_PASS --key-pass env:AWLAMI_KEY_PASS" +
+                          " --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true" +
+                          " \"" + apk + "\"";
+            int rc = RunTool(apksigner, args, env, out string out1);
+            Debug.Log("GATE resign_sign rc=" + rc + " build_tools=" + buildToolsVer);
+            if (rc != 0) { Debug.LogError("GATE resign_sign_failed " + FirstLines(out1)); return; }
+
+            int rc2 = RunTool(apksigner, "verify -v \"" + apk + "\"", null, out string out2);
+            bool v1 = out2.Contains("Verified using v1 scheme (JAR signing): true");
+            bool v2 = out2.Contains("Verified using v2 scheme (APK Signature Scheme v2): true");
+            bool v3 = out2.Contains("Verified using v3 scheme (APK Signature Scheme v3): true");
+            Debug.Log("GATE resign_verify rc=" + rc2 + " v1=" + v1 + " v2=" + v2 + " v3=" + v3);
+            if (!(v1 && v2)) Debug.LogError("GATE resign_verify_failed v1=" + v1 + " v2=" + v2 + " v3=" + v3);
+        }
+        catch (Exception e) { Debug.LogError("GATE resign=threw " + e.GetType().Name + " " + e.Message); }
+    }
+
+    static int RunTool(string exe, string args, System.Collections.Generic.Dictionary<string, string> env, out string output)
+    {
+        var psi = new System.Diagnostics.ProcessStartInfo(exe, args)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        if (env != null) foreach (var kv in env) psi.EnvironmentVariables[kv.Key] = kv.Value ?? "";
+        using (var p = System.Diagnostics.Process.Start(psi))
+        {
+            string so = p.StandardOutput.ReadToEnd();
+            string se = p.StandardError.ReadToEnd();
+            p.WaitForExit();
+            output = so + se;
+            return p.ExitCode;
+        }
+    }
+
+    static string FirstLines(string s)
+    {
+        if (string.IsNullOrEmpty(s)) return "-";
+        var lines = s.Split('\n');
+        return lines.Length > 3 ? string.Join(" | ", lines, 0, 3) : s.Replace("\n", " | ");
+    }
+
     public static void BuildAndroid()
     {
         // نسخة اللوج من أول البناء، وتاني عند الخروج — عشان خطوة الـredact تلاقي الملف دايمًا.
@@ -235,7 +315,9 @@ public static class BuildScript
                     AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64 |
                     AndroidArchitecture.X86 | AndroidArchitecture.X86_64;
                 break;
-            default:           PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; break;
+            // ٢ يناير (أمر المالك): APK واحد فيه arm64-v8a + armeabi-v7a عشان ملف واحد يشتغل على أي جهاز.
+            case "arm64":
+            case "default":    PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64; break;
         }
         Debug.Log("GATE arch=" + PlayerSettings.Android.targetArchitectures);
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
@@ -284,6 +366,11 @@ public static class BuildScript
                   " errors=" + s.totalErrors + " warnings=" + s.totalWarnings +
                   " unity=" + Application.unityVersion);
         if (s.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+
+        // ٢ يناير: إعادة توقيع بـv1+v2+v3. توقيع يونتي الافتراضي مع minSdk 26 بيدي v2 بس،
+        // وده بيرفضه مثبّتات/أجهزة كتير برسالة «problem parsing». التوقيع بيتقاس بعدين، مش بيتفترض.
+        ResignApk(apk);
+
         // بناء ناجح بلا لوج = بناء مرفوض: الخطوة اللي بعدها بتتحقق من اللوج.
         MirrorEditorLog(true);
     }
