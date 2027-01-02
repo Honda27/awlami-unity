@@ -13,6 +13,8 @@ namespace Awlamy.UI
 {
     public sealed class AwlamyDownedHud : MonoBehaviour
     {
+    public static AwlamyDownedHud Instance { get; private set; }
+
         DownedHud _hud;
         GameObject _root;
         Image _bar;
@@ -34,16 +36,20 @@ namespace Awlamy.UI
         static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
         {
             bool arena = scene.name.StartsWith("Arena");
-            var existing = FindObjectOfType<AwlamyDownedHud>();
-            Debug.Log("UI_GATE downed scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (existing != null ? 1 : 0));
+            Debug.Log("UI_GATE downed scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (Instance != null ? 1 : 0));
             if (!arena)
             {
-                if (existing != null) existing.gameObject.SetActive(false);
+                if (Instance != null)
+                {
+                    Instance.gameObject.SetActive(false);   // مفيش فريم يظهر فيه
+                    Destroy(Instance.gameObject);           // بيتنفّذ آخر الفريم
+                    Instance = null;
+                }
                 return;
             }
-            if (existing != null) { existing.gameObject.SetActive(true); return; }
+            if (Instance != null) { Instance.gameObject.SetActive(true); return; }
             var go = new GameObject("AwlamyDownedHud");
-            go.AddComponent<AwlamyDownedHud>();
+            Instance = go.AddComponent<AwlamyDownedHud>();
             DontDestroyOnLoad(go);
         }
 

@@ -21,6 +21,8 @@ namespace Awlamy.UI
 {
     public sealed class PingWheelUI : MonoBehaviour
     {
+        public static PingWheelUI Instance { get; private set; }
+
         const int Count = 7;
         const float Radius = 190f;
         const float DeadZone = 55f;   // تحت كده = مفيش اختيار
@@ -59,16 +61,20 @@ namespace Awlamy.UI
         static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
         {
             bool arena = scene.name.StartsWith("Arena");
-            var existing = FindObjectOfType<PingWheelUI>();
-            Debug.Log("UI_GATE pingwheel scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (existing != null ? 1 : 0));
+            Debug.Log("UI_GATE pingwheel scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (Instance != null ? 1 : 0));
             if (!arena)
             {
-                if (existing != null) existing.gameObject.SetActive(false);
+                if (Instance != null)
+                {
+                    Instance.gameObject.SetActive(false);   // مفيش فريم يظهر فيه
+                    Destroy(Instance.gameObject);           // بيتنفّذ آخر الفريم
+                    Instance = null;
+                }
                 return;
             }
-            if (existing != null) { existing.gameObject.SetActive(true); return; }
+            if (Instance != null) { Instance.gameObject.SetActive(true); return; }
             var go = new GameObject("PingWheelUI");
-            go.AddComponent<PingWheelUI>();
+            Instance = go.AddComponent<PingWheelUI>();
             DontDestroyOnLoad(go);
         }
 

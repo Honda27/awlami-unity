@@ -38,14 +38,18 @@ public sealed class DamageNumbers : MonoBehaviour
         Debug.Log("UI_GATE dmgnum scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (Instance != null ? 1 : 0));
         if (!arena)
         {
-            if (Instance != null) Instance.gameObject.SetActive(false);
+            if (Instance != null)
+            {
+                Instance.gameObject.SetActive(false);   // مفيش فريم يظهر فيه
+                Destroy(Instance.gameObject);           // بيتنفّذ آخر الفريم
+                Instance = null;
+            }
             return;
         }
         if (Instance != null) { Instance.gameObject.SetActive(true); return; }
         var go = new GameObject("DamageNumbers");
         Instance = go.AddComponent<DamageNumbers>();
         DontDestroyOnLoad(go);
-        Debug.Log("DAMAGENUM_READY");
     }
 
     void Awake()

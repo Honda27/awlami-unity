@@ -19,6 +19,18 @@ namespace Awlamy.BattleRoyale.Lobby
 
         readonly LobbyFlow _flow = new LobbyFlow();
 
+        // شاشة الإعدادات — بتتعمل أول مرة تتفتح بس، مش في المشهد.
+        public void OpenSettings()
+        {
+            if (SettingsScreen.Instance == null)
+            {
+                var go = new GameObject("SettingsScreen");
+                go.AddComponent<SettingsScreen>();
+            }
+            SettingsScreen.Instance.Open();
+            Debug.Log("LOBBY_SETTINGS_OPEN");
+        }
+
         void Awake()
         {
             _flow.OnStateChanged += _ => Refresh();

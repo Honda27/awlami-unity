@@ -35,7 +35,12 @@ namespace Awlamy.Loot
             Debug.Log("UI_GATE lootinv scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (Instance != null ? 1 : 0));
             if (!arena)
             {
-                if (Instance != null) Instance.gameObject.SetActive(false);
+                if (Instance != null)
+                {
+                    Instance.gameObject.SetActive(false);   // مفيش فريم يظهر فيه
+                    Destroy(Instance.gameObject);           // بيتنفّذ آخر الفريم
+                    Instance = null;
+                }
                 return;
             }
             if (Instance != null) { Instance.gameObject.SetActive(true); return; }

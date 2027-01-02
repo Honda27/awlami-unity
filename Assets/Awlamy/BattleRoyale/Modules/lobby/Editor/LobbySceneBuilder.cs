@@ -79,6 +79,9 @@ namespace Awlamy.BattleRoyale.Lobby.EditorTools
             var balance = MakeText(balanceChip, "Balance", "…", 18, Text);
             Stretch(balance.rectTransform);
 
+            // زرار الإعدادات — جنب الرصيد، بيفتح SettingsScreen (بتتبني أول مرة تتفتح)
+            var settingsBtn = MakeButton(root, "SettingsButton", "SET", new Vector2(240, 165), new Vector2(56, 40), Surface, Disabled);
+
             // خانة العنوان
             var address = MakeInput(root, "Address", "127.0.0.1", new Vector2(0, 40), new Vector2(260, TOUCH_MIN));
 
@@ -103,6 +106,8 @@ namespace Awlamy.BattleRoyale.Lobby.EditorTools
             so.FindProperty("_startButton").objectReferenceValue = start;
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(settingsBtn.onClick, controller.OpenSettings);
+
             // شاشة الإعدادات مش بتتحط في المشهد — بتتفتح لما المستخدم يطلبها بس.
 
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath) ?? "Assets/_Project/Scenes");
@@ -111,7 +116,7 @@ namespace Awlamy.BattleRoyale.Lobby.EditorTools
 
             Debug.Log($"[LobbySceneBuilder] GATE_LOBBY scene={ScenePath} canvas=844x390 match=1 " +
                       $"start={START_W}x{START_H} touch_min={TOUCH_MIN} states=4 balance=1 " +
-                      $"start_button={start != null} host={host != null} join={join != null} address={address != null}");
+                      $"start_button={start != null} host={host != null} join={join != null} address={address != null} settings={settingsBtn != null}");
         }
 
         // شكل: ضوء شمس بظلال ناعمة + Global Volume (bloom · vignette · tonemapping · contrast) +
