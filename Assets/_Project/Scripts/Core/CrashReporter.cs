@@ -113,7 +113,7 @@ namespace Awlamy.Core
                 var prev = CrashReport.reports;
                 if (prev == null || prev.Length == 0) return;
                 var r = prev[prev.Length - 1];
-                Save("CrashReport", r.text ?? "crash", r.stackTrace ?? "");
+                Save("CrashReport", r.text ?? "crash", "");
                 Debug.Log("CRASH_PREV found=" + prev.Length);
             }
             catch (Exception e) { Debug.Log("CRASH_FAIL prev :: " + e.GetType().Name); }
