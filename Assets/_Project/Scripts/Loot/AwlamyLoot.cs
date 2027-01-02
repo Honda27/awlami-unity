@@ -100,12 +100,15 @@ namespace Awlamy.Loot
             // «A scripted object has a different serialization layout» ويوقف BuildTable كلها.
             // بنحمي القراءة: الأصل المكسور يتسجل باسمه ويتخطى، والباقي يتحمّل.
             Reshyl.Inventory.Item[] found;
-            try { found = Resources.LoadAll<Reshyl.Inventory.Item>(""); }
+            const string LOOT_ROOT = "";   // جذر Resources — ده الوسيط اللي LoadAll بياخده
+            Debug.Log($"LOOT_TABLE path='{LOOT_ROOT}' type=Reshyl.Inventory.Item");
+            try { found = Resources.LoadAll<Reshyl.Inventory.Item>(LOOT_ROOT); }
             catch (System.Exception e)
             {
                 Debug.LogError("LOOT_TABLE_BAD_ASSET load_all_failed " + e.Message);
                 found = new Reshyl.Inventory.Item[0];
             }
+            Debug.Log($"LOOT_TABLE loaded path='{LOOT_ROOT}' n={found.Length}");
             int added = 0;
             foreach (var it in found)
             {
