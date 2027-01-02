@@ -1,0 +1,20 @@
+Low Poly Forest Tree Pack — licence and attribution
+=====================================================
+Title:   Low Poly Forest Tree Pack
+Author:  99.Miles
+Source:  https://sketchfab.com/3d-models/low-poly-forest-tree-pack-5ff5a51e74324845a4e4905f182dfb2b
+Licence: CC BY 4.0 (Creative Commons Attribution 4.0 International)
+Deed:    https://creativecommons.org/licenses/by/4.0/
+Verified: 2027-01-02 via the Sketchfab API record for this model
+          (name "Low Poly Forest Tree Pack", user "99.Miles", license "CC Attribution", 3,752 faces).
+
+Attribution text to show in-game (credits screen):
+    "Low Poly Forest Tree Pack" by 99.Miles — CC BY 4.0 — via Sketchfab.
+
+Changes made in this project:
+- The pack's meshes and the "Background_Tree_Atlas" textures are used to build the tree and bush
+  prefabs under Assets/_Project/Prefabs/Trees and Assets/_Project/Prefabs/bushes.
+- Materials were re-assigned to the project's own material set; no geometry was edited.
+
+CC BY 4.0 requires the credit above to be visible to users of the build. It is carried on the
+credits screen through ASSET-LICENSES.md -> data/credits.json in the awlami-zone repo.
