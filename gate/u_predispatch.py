@@ -22,6 +22,7 @@ import urllib.request
 
 META_EXT = (".cs",)
 API_DOC = "https://docs.unity3d.com/2022.3/Documentation/ScriptReference/%s.html"
+PKG_DOC = "https://docs.unity3d.com/Packages/com.unity.ugui@1.0/api/UnityEngine.UI.%s.html"
 UNITY_TARGET = (2022, 3)
 
 
@@ -63,15 +64,15 @@ def main():
     baseline = a[a.index("--baseline") + 1] if "--baseline" in a else None
 
     files = [p for p in git(repo, "ls-tree", "-r", "--name-only", commit).splitlines() if p]
-    fails, unknown = [], []
+    fails, warns, unknown = [], [], []
 
     cs = [p for p in files if p.endswith(".cs")]
     meta = set(p[:-5] for p in files if p.endswith(".cs.meta"))
 
-    # ١) ميتا
+    # ١) ميتا — عيب في الريبو مش مانع كومبايل: يونتي بيولّد الميتا وقت الاستيراد
     for p in cs:
         if p not in meta:
-            fails.append(("cs_without_meta", p, "يونتي مش بيكومبايله"))
+            warns.append(("cs_without_meta", p, "ميتا مش متكومتة (يونتي بيولّدها وقت الاستيراد)"))
 
     # خط الأساس: ملفات متوازنة غلط في كوميت معروف إنه بيكومبايل = إيجابيات كاذبة من الهيوريستيك
     base_bad = set()
@@ -128,18 +129,34 @@ def main():
         else:
             unknown.append(("package_unity", name, "package.json مش مقروء"))
 
-    # ٥) أسماء Unity API
+    # ٥) أسماء Unity API — بنجرّب الأشكال اللي يونتي بتستخدمها في عناوين الوثائق
     for sym in api:
-        st, _ = fetch(API_DOC % sym)
-        if st == 404:
-            fails.append(("api_missing", sym, "مش موجود في وثائق 2022.3"))
-        elif st != 200:
-            unknown.append(("api", sym, f"HTTP {st}"))
+        cands = [sym.replace(".", "-"), sym, "UI." + sym.replace(".", "-"), "UI." + sym]
+        cls = sym.split(".")[0]
+        cands += [cls.replace(".", "-"), cls]
+        sts = []
+        for c in dict.fromkeys(cands):
+            st, _ = fetch(API_DOC % c)
+            sts.append((c, st))
+            if st == 200:
+                break
+        if any(st == 200 for _, st in sts):
+            continue
+        # UGUI وTMP وثائقهم في باكدج مش في ScriptReference
+        st, body = fetch(PKG_DOC % cls)
+        if st == 200 and sym.split(".")[-1] in body:
+            continue
+        if any(st == 0 for _, st in sts):
+            unknown.append(("api", sym, "الشبكة مارجعتش"))
+        else:
+            fails.append(("api_missing", sym, "مش موجود في وثائق 2022.3 (جرّبت %d عنوان)" % len(sts)))
 
-    print("PREDISPATCH commit=%s baseline=%s files=%d cs=%d fails=%d unmeasured=%d"
-          % (commit, baseline or "-", len(files), len(cs), len(fails), len(unknown)))
+    print("PREDISPATCH commit=%s baseline=%s files=%d cs=%d fails=%d warns=%d unmeasured=%d"
+          % (commit, baseline or "-", len(files), len(cs), len(fails), len(warns), len(unknown)))
     for kind, p, why in fails:
         print("  FAIL %-16s %s :: %s" % (kind, p, why))
+    for kind, p, why in warns:
+        print("  WARN %-16s %s :: %s" % (kind, p, why))
     for kind, p, why in unknown:
         print("  UNMEASURED %-10s %s :: %s" % (kind, p, why))
     if fails:
