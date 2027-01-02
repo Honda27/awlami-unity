@@ -1,0 +1,186 @@
+{
+ "version": 1,
+ "source": "quaternius house_interior_pack (CC0 1.0)",
+ "items": [
+  {
+   "file": "Bed_Single.glb",
+   "tris": 536,
+   "native_m": [
+    1.979,
+    1.355,
+    3.94
+   ],
+   "real_h_m": 0.55,
+   "scale": 0.406,
+   "kb": 23
+  },
+  {
+   "file": "Bed_King.glb",
+   "tris": 676,
+   "native_m": [
+    3.064,
+    1.215,
+    3.953
+   ],
+   "real_h_m": 0.6,
+   "scale": 0.494,
+   "kb": 25
+  },
+  {
+   "file": "Couch_Medium1.glb",
+   "tris": 1012,
+   "native_m": [
+    4.688,
+    1.91,
+    2.203
+   ],
+   "real_h_m": 0.85,
+   "scale": 0.445,
+   "kb": 22
+  },
+  {
+   "file": "Couch_Large1.glb",
+   "tris": 1460,
+   "native_m": [
+    5.475,
+    2.106,
+    1.992
+   ],
+   "real_h_m": 0.85,
+   "scale": 0.404,
+   "kb": 30
+  },
+  {
+   "file": "Table_RoundLarge.glb",
+   "tris": 592,
+   "native_m": [
+    3.713,
+    1.121,
+    1.941
+   ],
+   "real_h_m": 0.75,
+   "scale": 0.669,
+   "kb": 22
+  },
+  {
+   "file": "Drawer_1.glb",
+   "tris": 404,
+   "native_m": [
+    2.794,
+    1.353,
+    1.119
+   ],
+   "real_h_m": 0.9,
+   "scale": 0.665,
+   "kb": 15
+  },
+  {
+   "file": "Kitchen_2Drawers.glb",
+   "tris": 148,
+   "native_m": [
+    1.011,
+    1.625,
+    1.12
+   ],
+   "real_h_m": 0.9,
+   "scale": 0.554,
+   "kb": 10
+  },
+  {
+   "file": "Chair_1.glb",
+   "tris": 216,
+   "native_m": [
+    0.762,
+    1.768,
+    0.825
+   ],
+   "real_h_m": 0.9,
+   "scale": 0.509,
+   "kb": 13
+  },
+  {
+   "file": "Bookshelf.glb",
+   "tris": 120,
+   "native_m": [
+    2.318,
+    4.438,
+    0.756
+   ],
+   "real_h_m": 1.8,
+   "scale": 0.406,
+   "kb": 8
+  },
+  {
+   "file": "Kitchen_Fridge.glb",
+   "tris": 404,
+   "native_m": [
+    1.298,
+    3.308,
+    1.302
+   ],
+   "real_h_m": 1.8,
+   "scale": 0.544,
+   "kb": 17
+  },
+  {
+   "file": "Kitchen_Oven.glb",
+   "tris": 524,
+   "native_m": [
+    1.011,
+    1.617,
+    1.12
+   ],
+   "real_h_m": 0.9,
+   "scale": 0.557,
+   "kb": 29
+  },
+  {
+   "file": "Kitchen_Sink.glb",
+   "tris": 444,
+   "native_m": [
+    1.011,
+    1.924,
+    1.12
+   ],
+   "real_h_m": 0.9,
+   "scale": 0.468,
+   "kb": 27
+  },
+  {
+   "file": "Bathroom_Toilet.glb",
+   "tris": 402,
+   "native_m": [
+    1.197,
+    1.901,
+    1.691
+   ],
+   "real_h_m": 0.78,
+   "scale": 0.41,
+   "kb": 14
+  },
+  {
+   "file": "Bathroom_Bathtub.glb",
+   "tris": 248,
+   "native_m": [
+    1.608,
+    1.26,
+    3.9
+   ],
+   "real_h_m": 0.55,
+   "scale": 0.437,
+   "kb": 11
+  },
+  {
+   "file": "Door_1.glb",
+   "tris": 456,
+   "native_m": [
+    1.736,
+    4.188,
+    0.42
+   ],
+   "real_h_m": 2.05,
+   "scale": 0.489,
+   "kb": 24
+  }
+ ]
+}
