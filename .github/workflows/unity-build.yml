@@ -639,6 +639,16 @@ jobs:
             fi
             APK=$(find /b \( -name "*.apk" -o -name "*.aab" \) | head -1)
             echo "BT=${BT:-none} ART=$APK"
+            # 2027-01-02 (تدقيق): مسارين منفصلين. الـAAB بيتقرا بـkeytool ومش محتاج
+            # apksigner — فشرط وجود apksigner ما يمنعوش. الـAPK هو اللي محتاج apksigner.
+            case "$APK" in
+              *.aab)
+                KT=$(command -v keytool || true)
+                if [ -z "$KT" ]; then echo "GATE signature_aab=unverified reason=no_keytool"; else
+                  if "$KT" -printcert -jarfile "$APK" > /dev/null 2>&1; then echo "GATE signature_aab=ok"; else echo "GATE signature_aab=unverified reason=keytool_failed"; fi
+                fi
+                ;;
+            esac
             if [ -z "$BT" ] || [ ! -x "$BT/apksigner" ]; then
               echo "GATE apksigner=missing searched=/opt/android/sdk/build-tools /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/build-tools PATH"
               echo "GATE signature_ok=unverified"
@@ -857,6 +867,15 @@ jobs:
           echo "=================================================="
           if [ "$F" -eq 0 ]; then echo "VERDICT BLOCKED no_frame"; exit 1; fi
           if [ "$BLACK" -ge "$F" ]; then echo "VERDICT FAIL all_frames_black"; exit 1; fi
+          # 2027-01-02 (أمر المالك): لقطة مش سودة مش دليل إن اللعبة بتلعب.
+          # لازم علامات اللعب نفسها من logcat.
+          LC=device/logcat.txt
+          BOOT=$(grep -ac "AWLAMI_BOOT_OK" "$LC" 2>/dev/null || true)
+          PLAYER=$(grep -ac "AWLAMI_PLAYER_OK" "$LC" 2>/dev/null || true)
+          NET=$(grep -acE "AWLAMI_NET_OK|AWLAMI_NET_SKIP" "$LC" 2>/dev/null || true)
+          echo "MARKERS boot=$BOOT player=$PLAYER net=$NET"
+          if [ "${BOOT:-0}" -eq 0 ]; then echo "VERDICT FAIL no_boot_marker"; exit 1; fi
+          if [ "${PLAYER:-0}" -eq 0 ]; then echo "VERDICT FAIL no_player_marker"; exit 1; fi
 
       - uses: actions/upload-artifact@v7
         if: always()

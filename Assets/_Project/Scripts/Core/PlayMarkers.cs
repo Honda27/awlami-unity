@@ -1,0 +1,58 @@
+// PlayMarkers.cs — علامات اللعب اللي اختبار الجهاز بيقراها من logcat.
+// 2027-01-02 (أمر المالك): لقطة مش سودة + عدد فريمات مش دليل إن اللعبة بتلعب.
+// التلاتة دول هما الدليل: AWLAMI_BOOT_OK · AWLAMI_PLAYER_OK · AWLAMI_NET_OK/AWLAMI_NET_SKIP.
+using System.Collections;
+using Mirror;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Awlamy.Core
+{
+    public class PlayMarkers : MonoBehaviour
+    {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (FindObjectOfType<PlayMarkers>() != null) return;
+            var go = new GameObject("PlayMarkers");
+            DontDestroyOnLoad(go);
+            go.AddComponent<PlayMarkers>();
+        }
+
+        IEnumerator Start()
+        {
+            // أول فريم كامل بعد تحميل المشهد.
+            yield return new WaitForEndOfFrame();
+            Debug.Log("AWLAMI_BOOT_OK scene=" + SceneManager.GetActiveScene().name);
+
+            // اللاعب لازم يتحرك أكتر من متر — مش مجرد إنه موجود.
+            Vector3 start = Vector3.zero;
+            bool haveStart = false;
+            float t = 0f;
+            while (t < 60f)
+            {
+                var p = NetworkClient.localPlayer;
+                if (p != null)
+                {
+                    if (!haveStart) { start = p.transform.position; haveStart = true; }
+                    else
+                    {
+                        float d = Vector3.Distance(start, p.transform.position);
+                        if (d > 1f) { Debug.Log("AWLAMI_PLAYER_OK moved=" + d.ToString("F2")); break; }
+                    }
+                }
+                t += Time.deltaTime;
+                yield return null;
+            }
+
+            float n = 0f;
+            while (n < 20f)
+            {
+                if (NetworkClient.isConnected) { Debug.Log("AWLAMI_NET_OK"); yield break; }
+                n += Time.deltaTime;
+                yield return null;
+            }
+            Debug.Log("AWLAMI_NET_SKIP offline");
+        }
+    }
+}
