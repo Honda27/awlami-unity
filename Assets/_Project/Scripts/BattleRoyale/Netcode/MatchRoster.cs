@@ -98,6 +98,9 @@ namespace Awlamy.BattleRoyale.Netcode
                 Debug.Log("ROSTER_ASSIGN conn=" + connectionId + " team=" + team);
             }
 
+            // ١.٥) الفريق اللي اتحسب قبل ما اللاعب يتعمل — بيتكتب دلوقتي
+            manager.ServerReapplyTeams();
+
             // ٢) نضّف اللي مشي (المدير مش بينضّف لوحده — ده اللي بيسرّب الـdictionary)
             if (_assigned.Count > 0)
             {

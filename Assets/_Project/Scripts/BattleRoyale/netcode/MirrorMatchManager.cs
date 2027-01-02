@@ -99,8 +99,53 @@ namespace Awlamy.BattleRoyale.Netcode
 
             string team = _squads.Assign(conn.connectionId.ToString(), _maxPlayers);
             if (team != null) _teamByConnection[conn.connectionId] = team;
+            if (team != null) ApplyTeamToConnection(conn, team);   // ٢ يناير: الفريق كان بيتحسب ومش بيتكتب على اللاعب
             SyncPlayerCount();
             return team;
+        }
+
+        /// <summary>
+        /// ٢ يناير: AssignTeam كانت بتحفظ الفريق في القاموس بس، وMirrorTeamMember.ServerSetTeam
+        /// كان صفر مستدعي — يعني TeamId على اللاعب بيفضل null وIsSameTeamAs بترجع false دايمًا
+        /// والضرر على الفريق بيعدّي. الدالة دي بتكتب الفريق على جسم اللاعب فعلًا.
+        /// لو اللاعب لسه ما اتعملش (identity = null) بتطبع TEAM_APPLY_DEFERRED وسيبها للدورة الجاية.
+        /// </summary>
+        [Server]
+        public bool ApplyTeamToConnection(NetworkConnectionToClient conn, string team)
+        {
+            if (conn == null || string.IsNullOrEmpty(team)) return false;
+            var identity = conn.identity;
+            if (identity == null)
+            {
+                Debug.Log($"TEAM_APPLY_DEFERRED conn={conn.connectionId} team={team} reason=no_identity");
+                return false;
+            }
+
+            var member = identity.GetComponent<Awlamy.BattleRoyale.Teams.MirrorTeamMember>();
+            if (member == null)
+            {
+                if (identity.GetComponent<NetworkTeam>() == null) identity.gameObject.AddComponent<NetworkTeam>();
+                member = identity.gameObject.AddComponent<Awlamy.BattleRoyale.Teams.MirrorTeamMember>();
+                Debug.Log($"TEAM_COMPONENT_ADDED conn={conn.connectionId} netId={identity.netId}");
+            }
+
+            if (member.TeamId == team) return true;
+            member.ServerSetTeam(team);
+            Debug.Log($"TEAM_APPLIED conn={conn.connectionId} netId={identity.netId} team={team}");
+            return true;
+        }
+
+        /// <summary>بيعيد المحاولة للاتصالات اللي اتأجلت (اللاعب لسه ما اتعملش وقت التعيين).</summary>
+        [Server]
+        public void ServerReapplyTeams()
+        {
+            if (!NetworkServer.active) return;
+            foreach (var kv in _teamByConnection)
+            {
+                NetworkConnectionToClient conn;
+                if (!NetworkServer.connections.TryGetValue(kv.Key, out conn) || conn == null) continue;
+                ApplyTeamToConnection(conn, kv.Value);
+            }
         }
 
         [Server]
