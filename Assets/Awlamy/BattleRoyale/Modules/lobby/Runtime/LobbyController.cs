@@ -22,6 +22,12 @@ namespace Awlamy.BattleRoyale.Lobby
         // شاشة الإعدادات — بتتعمل أول مرة تتفتح بس، مش في المشهد.
         public void OpenSettings()
         {
+            // المدير مش موجود في اللوبي (كان في Boot بس) — بنعمله قبل أي شاشة إعدادات
+            if (SettingsManager.Instance == null)
+            {
+                new GameObject("SettingsManager").AddComponent<SettingsManager>();
+                Debug.Log("LOBBY_SETTINGS_MANAGER created");
+            }
             if (SettingsScreen.Instance == null)
             {
                 var go = new GameObject("SettingsScreen");
