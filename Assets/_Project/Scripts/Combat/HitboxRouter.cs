@@ -87,12 +87,23 @@ public class HitboxRouter : NetworkBehaviour
     // سقف ضرر السيرفر: المسار الاحتياطي ده بياخد رقم من العميل، فبيتقصّ هنا
     [SerializeField] private float _serverMaxDamage = 40f;
 
+    /// <summary>
+    /// ٢ يناير: **الباب اتقفل**. السيرفر بقى بيعمل Raycast بنفسه في `NetworkWeaponFire.ServerResolve`،
+    /// فأي مسار بياخد ضرر جاهز من العميل بقى سطح غش. الكود سايب كمرجع (مفيش مسح)
+    /// بس بيرفض ويرجع من غير ما ياخد أي ضرر من العميل.
+    /// </summary>
     [Command]
     public void CmdReportHit(float amount, string attackerId, string weaponId, Vector3 point, Vector3 normal, bool head)
     {
+        Debug.Log($"CHEAT_REPORT_REJECTED netId={netId} amount={amount:F1} attacker={attackerId ?? "-"} weapon={weaponId ?? "-"} head={(head ? 1 : 0)}");
+        return;
+
+        // ── المسار القديم (معطّل عن قصد — مرجع فقط) ──────────────────────
+#pragma warning disable CS0162
         var target = _owner != null ? _owner : GetComponentInParent<IDamageable>();
         if (target == null || !target.IsAlive) return;
         float safe = Mathf.Clamp(amount, 0f, _serverMaxDamage);
         target.ApplyDamage(new DamageInfo(safe, attackerId, weaponId, point, normal, head));
+#pragma warning restore CS0162
     }
 }

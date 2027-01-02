@@ -109,6 +109,12 @@ namespace Awlamy.Loot
             return all ?? new List<InventoryCore.Slot>();
         }
 
+        /// <summary>
+        /// ٢ يناير: **مش مستخدمة** — مسح الكود الميت لقاها صفر ذكر في المشروع كله.
+        /// سايبها مبنية عن قصد (قاعدة: مفيش حاجة تتمسح). البديل المستخدم حاليًا:
+        /// `PlayerInventory._core.CountOf(itemId)` مباشرة جوه نفس الملف.
+        /// لو احتجتها من برّه، ناديها هي بدل ما تفتح `_core`.
+        /// </summary>
         [Server]
         public int ServerCountOf(string itemId) => _core == null ? 0 : _core.CountOf(itemId);
 
