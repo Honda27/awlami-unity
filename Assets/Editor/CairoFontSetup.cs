@@ -46,7 +46,7 @@ namespace Awlamy.EditorTools
             for (uint c = 0x0660; c <= 0x0669; c++) ranges.Add(c);
             int added = 0;
             if (existing.atlasPopulationMode == AtlasPopulationMode.Dynamic)
-                existing.TryAddCharacters(System.Array.ConvertAll(ranges.ToArray(), x => (char)x), out string missing);
+                existing.TryAddCharacters(ranges.ToArray(), out string missing);
             added = existing.characterTable != null ? existing.characterTable.Count : 0;
 
             var settings = AssetDatabase.LoadAssetAtPath<TMP_Settings>(SETTINGS);
