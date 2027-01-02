@@ -45,13 +45,13 @@ jobs:
           lfs: false
       - name: LFS best-effort
         run: |
-          set -uo pipefail
+          set -euo pipefail
           git lfs install --local
           git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed"
           git lfs checkout || echo "GATE lfs_checkout=failed"
       - name: free disk
         run: |
-          set -uo pipefail
+          set -euo pipefail
           echo "GATE disk_before_mb=$(df -Pm / | awk 'NR==2{print $4}')"
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
             /usr/local/share/swift /usr/share/swift /usr/local/share/boost \
@@ -78,7 +78,7 @@ jobs:
       # REPORT افتراضيًا في الأداة، وهنا بنشددها لـ--fail-on-dead بعد ما الـ١٣ اتوصلوا.
       - name: wiring gate
         run: |
-          set -uo pipefail
+          set -euo pipefail
           python3 gate/u_wiring.py --root Assets --config gate/wiring_required.json --fail-on-dead
           python3 gate/u_orphans.py --root Assets --baseline gate/orphans-baseline.json --fail-on-new
           python3 gate/u_codeschool.py --root Assets/_Project/Scripts --baseline gate/codeschool-baseline.json --fail-on-increase
@@ -88,7 +88,7 @@ jobs:
       # و#if !PHOTON_UNITY_NETWORKING)، وأي واحد جديد بيفشّل البناء.
       - name: editor-only gate
         run: |
-          set -uo pipefail
+          set -euo pipefail
           if ! python3 gate/u_editor.py --root Assets > /tmp/editor_gate.txt 2>&1; then
             echo "::error::u_editor.py وقع — البوابة مش بتقرا حاجة، والنتيجة مش pass"
             tail -20 /tmp/editor_gate.txt || true
@@ -118,7 +118,7 @@ jobs:
           # والـ.ulf القديم (٢٤٢٥ بايت) كان بيترفض ويعطّل البناء. السر نفسه متلمسش.
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
         run: |
-          set -uo pipefail
+          set -euo pipefail
           mkdir -p build
           free -h || true
           echo "GATE mem_total_mb=$(free -m | awk '/Mem:/{print $2}')"
@@ -133,6 +133,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:/github/workspace" \
             unityci/editor:ubuntu-2022.3.62f3-android-3 \
             /bin/bash -c '
+              # بلا -e عن قصد: لازم نكمل لمحاولة الـulf التانية لو الأولى فشلت.
               set -uo pipefail
               mkdir -p /root/.local/share/unity3d/Unity
               run_unity() {
@@ -186,7 +187,7 @@ jobs:
       - name: اجمع لوجات يونتي
         if: always()
         run: |
-          set -uo pipefail
+          set -euo pipefail
           mkdir -p ci-logs
           for d in "$GITHUB_WORKSPACE/build" "$GITHUB_WORKSPACE/Library/Bee" "$GITHUB_WORKSPACE/Library"; do
             [ -d "$d" ] || continue
@@ -250,7 +251,7 @@ jobs:
 
       - name: compile verdict
         run: |
-          set -uo pipefail
+          set -euo pipefail
           echo "GATE compile_ok=$([ -f build/compile-ok.txt ] && echo 1 || echo 0)"
 
   # 2027-01-02: مصفوفة البناء بقت محسوبة في جوب لوحده، عشان نقدر نبني معمارية
@@ -304,7 +305,7 @@ jobs:
       - name: LFS best-effort
         run: |
           echo "::group::LFS"
-          set -uo pipefail
+          set -euo pipefail
           git lfs install --local
           git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed"
           git lfs checkout || echo "GATE lfs_checkout=failed"
@@ -334,7 +335,7 @@ jobs:
       - name: keystore
         run: |
           echo "::group::keystore + بصمة"
-          set -uo pipefail
+          set -euo pipefail
           echo "${{ secrets.AWLAMI_KEYSTORE_B64 }}" | base64 -d > awlami.keystore
           echo "GATE keystore_bytes=$(stat -c %s awlami.keystore)"
           echo "::endgroup::"
@@ -344,7 +345,7 @@ jobs:
       - name: free disk
         run: |
           echo "::group::تفريغ المساحة"
-          set -uo pipefail
+          set -euo pipefail
           echo "GATE disk_before_mb=$(df -Pm / | awk 'NR==2{print $4}')"
           df -h /
           echo "== أكبر ١٠ مجلدات قبل =="
@@ -387,7 +388,7 @@ jobs:
         id: vc
         if: inputs.cleanup_only != true
         run: |
-          set -uo pipefail
+          set -euo pipefail
           IN="${{ inputs.androidVersionCode }}"
           if [ -n "$IN" ]; then CODE="$IN"; else CODE=$((300 + ${{ github.run_number }})); fi
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
@@ -402,7 +403,7 @@ jobs:
           KS_ALIAS: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
           KS_ALIAS_PASS: ${{ secrets.ZONE_KEYSTORE_PASS }}
         run: |
-          set -uo pipefail
+          set -euo pipefail
           MISSING=""
           [ -n "$KS_B64" ]        || MISSING="$MISSING AWLAMI_KEYSTORE_B64"
           [ -n "$KS_PASS" ]       || MISSING="$MISSING AWLAMI_KEYSTORE_PASSWORD"
@@ -446,7 +447,8 @@ jobs:
           buildMethod: BuildScript.BuildAndroid
           # رقم النسخة بيتمرر كأرجومنت: متغيرات الـenv مش بتعدّي حد الكونتينر.
           # الفاضي = 300 + رقم الرن (المنشور على تليفونه 306، فـ18 كان بيرفض التحديث).
-          # المعمارية arm64 بس — دي نسخة التليفون. x86_64 في يونتي 2022.3 لـChromeOS فقط.
+          # المعمارية بتيجي من matrix (٦ معماريات، كل واحدة artifact لوحدها) —
+          # مش arm64 بس. x86_64 في يونتي 2022.3 لـChromeOS فقط.
           customParameters: >-
             -logFile /github/workspace/build/unity-editor.log
             -awlamiVersionCode ${{ steps.vc.outputs.code }}
@@ -472,18 +474,19 @@ jobs:
           ZONE_KEYSTORE_ALIAS: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
           AWLAMI_KEYSTORE_B64: ${{ secrets.AWLAMI_KEYSTORE_B64 }}
         run: |
-          set -uo pipefail
+          set -euo pipefail
           echo "ok=false" >> "$GITHUB_OUTPUT"
           LOG=build/unity-editor.log
           SAFE=build/unity-editor.redacted.log
           rm -f "$SAFE" 2>/dev/null || sudo rm -f "$SAFE" 2>/dev/null || true
-          if [ ! -f "$LOG" ]; then echo "GATE build_log=missing path=$LOG"; df -h /; exit 0; fi
+          if [ ! -f "$LOG" ]; then echo "GATE build_log=missing path=$LOG"; df -h /; echo "::error::لوج البناء مش موجود — مفيش دليل على اللي حصل، والخطوة بتفشل"; exit 1; fi
           # المسح الأول — ولو فشل مفيش رفع خالص
           if ! sudo -E python3 ci/redact-log.py "$LOG" "$SAFE"; then
             echo "::error::إخفاء الأسرار فشل — اللوج مش هيترفع"
             sudo rm -f "$SAFE" 2>/dev/null || true
             df -h /
-            exit 0
+            echo "::error::إخفاء الأسرار فشل — اللوج مش هيترفع والخطوة بتفشل"
+            exit 1
           fi
           sudo chown "$(id -u):$(id -g)" "$SAFE" 2>/dev/null || true
           echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -507,7 +510,7 @@ jobs:
         if: inputs.cleanup_only != true
         run: |
           echo "::group::بوابات البناء"
-          set -uo pipefail
+          set -euo pipefail
           APK=$(find build \( -name '*.apk' -o -name '*.aab' \) | head -1)
           echo "GATE cache_hit=${{ steps.cache.outputs.cache-hit }}"
           if [ -z "$APK" ] || [ ! -f "$APK" ]; then
@@ -582,7 +585,11 @@ jobs:
           echo "GATE cert_sha256_got=${GOT:-none}"
           if [ "${GOT:-none}" != "$EXPECTED" ]; then
             echo "GATE cert_fingerprint_match=0"
-            echo "::error::توقيع الـAPK مش b6ae — البناء مرفوض (expected $EXPECTED got ${GOT:-none})"
+            if [ "${GOT:-none}" = "none" ]; then
+              echo "::error::مقدرتش أقرا بصمة الشهادة من اللوج — التوقيع مش متحقق، والبناء مرفوض (expected $EXPECTED)"
+            else
+              echo "::error::توقيع الـAPK مش b6ae — البناء مرفوض (expected $EXPECTED got $GOT)"
+            fi
             exit 1
           fi
           echo "GATE cert_fingerprint_match=1"
@@ -592,7 +599,7 @@ jobs:
       - name: امسح المفتاح
         if: always()
         run: |
-          set -uo pipefail
+          set -euo pipefail
           rm -f awlami.keystore awlami.keystore.* 2>/dev/null || sudo rm -f awlami.keystore 2>/dev/null || true
           if [ -e awlami.keystore ]; then echo "GATE keystore_cleanup=FAIL"; exit 1; else echo "GATE keystore_cleanup=ok"; fi
           echo "GATE keystore_in_build=$(find build -name '*.keystore' 2>/dev/null | wc -l)"
@@ -621,7 +628,7 @@ jobs:
       - name: verdict
         if: always()
         run: |
-          set -uo pipefail
+          set -euo pipefail
           APK=$(find build -name '*.apk' 2>/dev/null | head -1)
           B=$([ -n "$APK" ] && stat -c %s "$APK" || echo 0)
           echo "=================================================="
@@ -738,7 +745,7 @@ jobs:
       - name: الحكم
         if: always()
         run: |
-          set -uo pipefail
+          set -euo pipefail
           F=$(ls device/frame*.png 2>/dev/null | wc -l)
           BLACK=0
           for f in device/frame*.png; do
