@@ -27,6 +27,7 @@ namespace Awlamy.Feel
             if (Instance != null) return;
             var go = new GameObject("WeaponRecoil");
             Instance = go.AddComponent<WeaponRecoil>();
+            DontDestroyOnLoad(go);          // R89.2 — من غيرها بيتعمل في أول مشهد وبيضيع في اللي بعده
             Debug.Log("RECOIL_READY");
         }
 
