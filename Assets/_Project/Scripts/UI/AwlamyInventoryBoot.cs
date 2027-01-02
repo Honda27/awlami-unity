@@ -24,7 +24,8 @@ namespace Awlamy.UI
             if (ui != null) ui.Bind(Core, KnownItems());
 
             // الموت بيسقّط اللي في الجيب — من غيرها الغرض بيختفي مع اللاعب
-            EventBus.OnPlayerDied += OnDied;
+            // 2027-01-02: اتشال — EventBus.OnPlayerDied بقى [ClientRpc] بينطلق على كل جهاز.
+            // لو سايبه، كل جهاز بيفرّغ الحقيبة والصندوق يتولد فاضي. التفريغ بقى مسؤولية DeathBoxSpawner على السيرفر.
 
             Debug.Log("INVENTORY_CORE_OK capacity=" + Core.Capacity + " bound=" + (ui != null ? 1 : 0));
         }

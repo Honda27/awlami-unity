@@ -85,28 +85,22 @@ namespace Awlamy.Net
         }
 
         // الضرر بيخص مالك الضحية بس — فبيروح له لوحده بدل ما يتبعت لكل العملاء
+        // الضرر بيتطبق على السيرفر — العميل بيستقبل النتيجة من الـSyncVar
         private void SendTakeDamage(uint victimNetId, int damage, string attackerId)
         {
             if (!isServer) return;
             if (!NetworkServer.spawned.TryGetValue(victimNetId, out var identity)) return;
-            if (identity.connectionToClient == null) return;
-            TargetTakeDamage(identity.connectionToClient, victimNetId, damage, attackerId);
+
+            var psm = identity.GetComponent<PlayerStateMachine>();
+            if (psm == null) return;
+
+            psm.ServerApplyDamage(damage, attackerId);
         }
 
         [Command(requiresAuthority = false)]
         private void CmdRequestDamage(uint victimNetId, int damage, string attackerId)
         {
             SendTakeDamage(victimNetId, damage, attackerId);
-        }
-
-        [TargetRpc]
-        private void TargetTakeDamage(NetworkConnectionToClient target, uint victimNetId, int damage, string attackerId)
-        {
-            var id = Find(victimNetId);
-            if (id == null) return;
-            var psm = id.GetComponent<PlayerStateMachine>();
-            if (psm == null || !psm.isOwned) return;
-            psm.ApplyDamage(damage, attackerId);
         }
 
         public void ReportDeath(uint playerNetId, string killerId)
