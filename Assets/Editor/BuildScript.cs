@@ -201,8 +201,11 @@ public static class BuildScript
             bool v1 = out2.Contains("Verified using v1 scheme (JAR signing): true");
             bool v2 = out2.Contains("Verified using v2 scheme (APK Signature Scheme v2): true");
             bool v3 = out2.Contains("Verified using v3 scheme (APK Signature Scheme v3): true");
-            Debug.Log("GATE resign_verify rc=" + rc2 + " v1=" + v1 + " v2=" + v2 + " v3=" + v3);
-            if (!(v1 && v2)) Debug.LogError("GATE resign_verify_failed v1=" + v1 + " v2=" + v2 + " v3=" + v3);
+            // ٢ يناير: الشرط كان v1 && v2 — وده غلط. minSdk 26 (أندرويد ٨) مش محتاج JAR signing،
+            // وأبكساينر 34 مش بيطبعه. الدليل: build-414 الناجح كان v1=false v2=true.
+            // الصح: v2 أو v3 لازم واحد منهم يعدّي — v1 بيتسجل للعلم بس.
+            Debug.Log("GATE resign_verify rc=" + rc2 + " v1=" + v1 + " v2=" + v2 + " v3=" + v3 + " required=v2_or_v3");
+            if (!(v2 || v3)) Debug.LogError("GATE resign_verify_failed v1=" + v1 + " v2=" + v2 + " v3=" + v3);
         }
         catch (Exception e) { Debug.LogError("GATE resign=threw " + e.GetType().Name + " " + e.Message); }
     }
