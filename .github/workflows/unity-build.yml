@@ -222,6 +222,12 @@ jobs:
     runs-on: ubuntu-latest
     # سقف على الجوب كله. الخطوة لوحدها ١٨٠، فالجوب لازم يبقى أوسع منها.
     timeout-minutes: 200
+    # 2027-01-02 (أمر المشرف): الاتنين رجعوا — مفيش شيل لأي مسار.
+    # نسختين من نفس الكوميت: arm64 للجهاز الحقيقي (المنشور)، وx86_64 لرنر الاختبار.
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
     permissions:
       contents: read
     steps:
@@ -346,6 +352,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           AWLAMI_VERSION_CODE: ${{ inputs.androidVersionCode }}
+          AWLAMI_TARGET_ARCH: ${{ matrix.arch }}
           AWLAMI_KEYSTORE_PATH: /github/workspace/awlami.keystore
           AWLAMI_KEYSTORE_PASSWORD: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
           ZONE_KEYSTORE_ALIAS: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
@@ -360,6 +367,7 @@ jobs:
           customParameters: >-
             -logFile /github/workspace/build/unity-editor.log
             -awlamiVersionCode ${{ steps.vc.outputs.code }}
+            -awlamiTargetArch ${{ matrix.arch }}
           androidExportType: ${{ inputs.exportType }}
           # رمز التنقيح بيتشال: أرتفاكت أصغر وقرص أرحم (مفيش كود لعبة اتغير)
           androidSymbolType: none
@@ -407,7 +415,7 @@ jobs:
         if: failure() && steps.redact.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: build-fail-log
+          name: build-fail-log-${{ matrix.arch }}
           path: build/unity-editor.redacted.log
           if-no-files-found: warn
           retention-days: 14
@@ -498,7 +506,7 @@ jobs:
         # بس الملف بيترفع في كل الحالات.
         if: always()
         with:
-          name: build-Android
+          name: build-Android-${{ matrix.arch }}
           if-no-files-found: warn
           # الـAPK بس. اللوج بيتطبع مخفي في خطوة build errors وبيترفع مخفي في build-fail-log.
           path: build/**/*.apk
@@ -539,7 +547,7 @@ jobs:
       - name: نزّل الـAPK من جوب البناء
         uses: actions/download-artifact@v4
         with:
-          name: build-Android
+          name: build-Android-x86_64
           path: apk
       - name: حدد الـAPK وطبع بصمته
         id: apk
@@ -561,7 +569,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
-          arch: arm64-v8a
+          arch: x86_64
           target: google_apis
           profile: pixel_5
           disable-animations: true
