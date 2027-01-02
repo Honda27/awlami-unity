@@ -1,4 +1,5 @@
 using System.Collections;
+using Awlamy.Net;
 using Mirror;
 using UnityEngine;
 
@@ -7,6 +8,82 @@ public class MatchManager : SceneSingleton<MatchManager>
     public bool IsMatchActive { get; private set; }
     public float MatchStartTime { get; private set; }
     public int PlayersAlive { get; private set; }
+
+    // ── 2027-01-02: تقرير الماتش — المدة والمركز ──────────────────────
+    // المركز من نفس مصدر Placement (PlayersAlive + 1)، والمدة من MatchStartTime.
+    int _localPlacement;          // ٠ = لسه مش معروف
+    bool _matchReported;
+    string _matchId;
+    IDataService _data;
+
+    /// <summary>ثواني من بداية الماتش. صفر قبل ما يبدأ.</summary>
+    public int MatchSeconds => MatchStartTime <= 0f ? 0 : Mathf.Max(0, Mathf.RoundToInt(Time.time - MatchStartTime));
+
+    /// <summary>دقايق الماتش — السيرفر بيرفض أي حاجة فوق ٣٠.</summary>
+    public int MatchMinutes => Mathf.Clamp(MatchSeconds / 60, 0, 30);
+
+    /// <summary>مركز اللاعب المحلي وقت ما خرج. صفر لو لسه بيلعب.</summary>
+    public int LocalPlacement => _localPlacement;
+
+    IDataService Data
+    {
+        get
+        {
+            if (_data == null)
+            {
+                var provider = FindObjectOfType<NakamaLobbyProvider>();
+                if (provider != null) _data = new DataService(provider);
+            }
+            return _data;
+        }
+    }
+
+    string LocalPlayerKey
+    {
+        get
+        {
+            var lp = NetworkClient.localPlayer;
+            if (lp == null) return null;
+            string raw = lp.netId.ToString();
+            var sm = ScoreManager.Instance;
+            return sm != null ? sm.ResolveKey(raw) : raw;
+        }
+    }
+
+    void ReportMatchResult(string why)
+    {
+        if (_matchReported) return;
+
+        string key = LocalPlayerKey;
+        if (string.IsNullOrEmpty(key)) { Debug.Log($"MATCH_REPORT_SKIP reason=no_local_player why={why}"); return; }
+
+        var data = Data;
+        if (data == null) { Debug.Log($"MATCH_REPORT_SKIP reason=no_data_service why={why}"); return; }
+
+        int place = _localPlacement > 0 ? _localPlacement : Mathf.Max(1, PlayersAlive + 1);
+        int minutes = MatchMinutes;
+        int kills = 0, deaths = 0, score = 0;
+        bool won = false;
+
+        var sm = ScoreManager.Instance;
+        if (sm != null)
+        {
+            var all = sm.GetSortedScores();
+            for (int i = 0; i < all.Count; i++)
+            {
+                var e = all[i];
+                if (e == null || e.PlayerId != key) continue;
+                kills = e.Kills; deaths = e.Deaths; score = e.Score; won = e.IsWinner;
+                break;
+            }
+        }
+
+        _matchReported = true;
+        Debug.Log($"MATCH_REPORT_SEND place={place} minutes={minutes} kills={kills} deaths={deaths} score={score} won={won} why={why}");
+        data.UpdateScoreAfterMatch(key, _matchId, kills, deaths, score, won, place, minutes,
+            () => Debug.Log($"MATCH_REPORT_OK place={place} minutes={minutes}"),
+            () => Debug.Log($"MATCH_REPORT_FAIL place={place} minutes={minutes}"));
+    }
 
     void Start()
     {
@@ -36,6 +113,10 @@ public class MatchManager : SceneSingleton<MatchManager>
     {
         IsMatchActive = true;
         MatchStartTime = Time.time;
+        _matchId = System.Guid.NewGuid().ToString("N");
+        _localPlacement = 0;
+        _matchReported = false;
+        Debug.Log($"[MatchManager] MATCH_ID {_matchId}");
         EventBus.MatchStarted(PlayersAlive);
         Debug.Log("[MatchManager] Match Started!");
     }
@@ -63,6 +144,15 @@ public class MatchManager : SceneSingleton<MatchManager>
 
         
         Guard.Or(EliminationManager.Instance, "EliminationManager")?.SyncPlacement(eliminatedId, actualPlacement, PlayersAlive, killerId);
+
+        // اللاعب المحلي خرج قبل النهاية → التقرير بيتبعت بالمركز الحالي
+        string localKey = LocalPlayerKey;
+        if (!string.IsNullOrEmpty(localKey) && eliminatedId == localKey)
+        {
+            _localPlacement = actualPlacement;
+            ReportMatchResult("eliminated");
+        }
+
         CheckWinCondition();
     }
 
@@ -92,11 +182,16 @@ public class MatchManager : SceneSingleton<MatchManager>
             string winnerId = ScoreManager.Instance != null ? ScoreManager.Instance.ResolveKey(rawId) : rawId;
             Guard.Or(EliminationManager.Instance, "EliminationManager")?.BroadcastWinner(winnerId);
             Debug.Log($"[MatchManager] Winner: {winnerId}");
+
+            string localKey = LocalPlayerKey;
+            if (!string.IsNullOrEmpty(localKey) && winnerId == localKey) _localPlacement = 1;
+            ReportMatchResult("match_end");
         }
         else
         {
             // no players alive — last bot won or edge case
             Guard.Or(EliminationManager.Instance, "EliminationManager")?.BroadcastWinner("Unknown");
+            ReportMatchResult("match_end_no_survivor");
         }
     }
 
