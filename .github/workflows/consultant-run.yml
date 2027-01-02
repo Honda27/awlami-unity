@@ -1,0 +1,58 @@
+name: consultant-run
+# مفتاح دائم للمستشار: بيشغّل أمر على رانر جيت هب بدل جهازه (١ معالج · ٢ جيجا).
+# صفر صلاحيات كتابة: contents: read بس، ومفيش أي سر من أسرار البناء هنا.
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: 'الأمر اللي يتنفذ (bash)'
+        required: true
+        type: string
+      timeout_minutes:
+        description: 'سقف زمن الأمر بالدقايق'
+        required: false
+        default: '15'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: consultant-run
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: ensure build dir
+        run: mkdir -p build
+      - name: تنفيذ الأمر
+        # الأمر بيتحط في متغير بيئة، مش في نص السكربت — عشان التنصيص ما يتكسرش.
+        env:
+          CONSULTANT_CMD: ${{ inputs.command }}
+          CONSULTANT_TIMEOUT: ${{ inputs.timeout_minutes }}
+        timeout-minutes: ${{ fromJSON(inputs.timeout_minutes || '15') }}
+        run: |
+          set -uo pipefail
+          echo "CONSULTANT start=$(date -u +%FT%TZ) timeout_min=${CONSULTANT_TIMEOUT}m" | tee -a build/consultant-out.log
+          echo "--- command ---" | tee -a build/consultant-out.log
+          printf '%s\n' "$CONSULTANT_CMD" | tee -a build/consultant-out.log
+          echo "--- output ---" | tee -a build/consultant-out.log
+          RC=0
+          bash -c "$CONSULTANT_CMD" 2>&1 | tee -a build/consultant-out.log || RC=$?
+          echo "--- end ---" | tee -a build/consultant-out.log
+          echo "CONSULTANT exit=$RC" | tee -a build/consultant-out.log
+          exit "$RC"
+      - name: ارفع المخرجات
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: consultant-out
+          path: build/consultant-out.log
+          if-no-files-found: warn
+          retention-days: 7
