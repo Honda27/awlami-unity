@@ -1,0 +1,56 @@
+FARIS pose checkpoints — measured 2027-01-02 12:26 EET from the 11 FBX in FARIS_anims.zip
+command: blender -b --python /tmp/angles.py  (imports each FBX, sets the frame, prints the angle between
+thigh and shin, between upper arm and forearm, and the torso lean in degrees)
+
+WHY ANGLES AND NOT POSITIONS: after Unity Humanoid retargeting the bone POSITIONS change with the
+character's proportions, but joint ANGLES do not. These are the numbers a retargeted clip must reproduce.
+
+clip        frame   kneeL kneeR elbowL elbowR lean
+Aim         1       156   147   115    82     -10
+Aim         47      158   147   116    81      -8
+Aim         94      156   147   115    82      -9
+Crouch      1        80    76   120   132     -22
+Crouch      26       83    79   118   136     -23
+Crouch      51       80    76   120   132     -22
+Death       1       156   147   115    82      -9
+Death       46       93   157   122    76      84
+Death       92      166   168   144    75      86
+Fire        1       102   128   120    83      -7
+Fire        21      142    97   119    83      -5
+Fire        42      102   128   120    83      -7
+Idle        1       168   156    91    82      -1
+Idle        160     165   153    86    82      -1
+Idle        320     168   156    91    82      -1
+Jump        1       156   147   115    82      -9
+Jump        35       62    61    71    63      -6
+Jump        69      156   147   115    82      -9
+Land        1       159    55    66    67     -11
+Land        14      112   102    87    70     -30
+Land        28      157   147   115    82      -9
+Prone       1       152   148   132    70     -66
+Prone       75      152   148   133    70     -66
+Prone       149     152   148   132    70     -66
+Reload      1       173   163    99    77      -6
+Reload      56      161   161    62    74       0
+Reload      111     173   163    99    77      -6
+Run         1        76   132    83    88     -34
+Run         11      139    75    75    89     -33
+Run         21       76   132    83    88     -34
+Walk        1       117   161    99    74      -3
+Walk        20      159   113   102    73      -3
+Walk        40      117   162    99    74      -3
+
+Loop behaviour (first frame vs last frame, degrees, max over all bones):
+  Idle 0.1 · Walk 2.2 · Run 0.0 · Fire 0.0 · Reload 0.0 · Aim 0.2 · Crouch 0.0 · Prone 0.0 · Jump 0.1
+  -> these loop cleanly. Set Loop Time on Idle, Walk, Run only.
+  Land 92.1 · Death 150.6 -> these are NOT loops and must not be looped.
+Hips drift over every clip: 0.0 mm (in-place, no root motion).
+
+Unity setup required for these clips to bind (bone names do not match the character rig):
+  1. FARIS_tex31.fbx -> Rig -> Animation Type = Humanoid.
+  2. Each FARIS_*.fbx -> Rig -> Animation Type = Humanoid, Avatar Definition = Copy From Other Avatar,
+     source = the avatar made from FARIS_tex31.fbx.
+  3. On the character's Rig tab: Configure -> Pose -> Enforce T-Pose -> Apply -> Done.
+  4. Each animation FBX -> Animation tab: Import Animation on; Loop Time on for Idle/Walk/Run only.
+Reason: the character rig has 66 bones named clavicle.L / upperarm01.L / ... and the clips have 65 bones
+named mixamorig:LeftArm / ... — zero names in common, so a Generic binding plays nothing.
