@@ -1,0 +1,11 @@
+AssaultRifle_CC0.fbx — أسلحة Quaternius / low-poly guns pack
+================================================================
+المصدر: https://opengameart.org/content/low-poly-guns-pack
+الرخصة: CC0 1.0 Universal (Public Domain Dedication) — https://creativecommons.org/publicdomain/zero/1.0/
+الإسناد: مش مطلوب.
+التحقق: ٢ يناير ٢٠٢٧.
+
+القياس (من الملف نفسه، Blender 4.2.9):
+  قبل: 5.422 × 0.196 × 1.601 وحدة · 1306 مثلث
+  بعد: 0.904 × 0.033 × 0.267 متر · 1306 مثلث
+  المقياس مطبّق جوه الملف (×0.1667 = 1÷6) — يستورد ١:١ في يونيتي، مش محتاج Import Scale.
