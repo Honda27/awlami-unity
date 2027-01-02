@@ -16,6 +16,24 @@ local nk = require("nakama")
 local COLLECTION = "player"
 local KEY_PROFILE = "profile"
 local COLLECTION_MATCH = "match_log"
+
+-- 2027-01-02: الـxp بيتحسب على السيرفر من النتيجة اللي السيرفر سجّلها بنفسه.
+-- العميل مش بيبعت xp ولا ليفل — بيبعت نفس اللي كان بيبعته (score/kills/won).
+-- الأرقام دي مطابقة لـFeel/ProgressionHooks.cs في العميل: ٢٥ للقتلة، ٣٠٠ للفوز.
+local wallet_ok, wallet = pcall(require, "awlamy_wallet")
+if not wallet_ok then
+    nk.logger_info("score warn: awlamy_wallet مش محمّل :: " .. tostring(wallet))
+    wallet = nil
+end
+
+local KILL_XP = 25
+local WIN_XP = 300
+
+local function xp_for_match(kills, won)
+    local xp = kills * KILL_XP
+    if won then xp = xp + WIN_XP end
+    return xp
+end
 local LEADERBOARD_ID = "awlamy_global"
 
 -- سقوف التحقق. مش أرقام توازن — دي حدود فيزيائية.
@@ -154,6 +172,17 @@ local function score_report(context, payload)
             metadata = nk.json_encode({ kills = total_kills }),
         } })
     end)
+
+    -- منح الـxp بعد ما النتيجة اتسجلت — السيرفر بيحسب الليفل والعملات بنفسه
+    local xp = xp_for_match(kills, won)
+    if wallet ~= nil and xp > 0 then
+        local balance, werr, granted = wallet.apply_delta(uid, 0, { last_xp_at = now }, xp)
+        if balance == nil then
+            nk.logger_info(string.format("score xp_fail user=%s err=%s", uid, tostring(werr)))
+        else
+            nk.logger_info(string.format("score xp user=%s xp=%d granted=%d balance=%d", uid, xp, granted or 0, balance))
+        end
+    end
 
     nk.logger_info(string.format(
         "score ok user=%s match=%s kills=%d deaths=%d score=%d total=%d matches=%d won=%s",

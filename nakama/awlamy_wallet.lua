@@ -194,9 +194,14 @@ local function wallet_spend(context, payload)
     return nk.json_encode({ ok = true, balance = next_balance })
 end
 
-nk.register_rpc(wallet_get, "awlamy_wallet_get")
-nk.register_rpc(wallet_ad_reward, "awlamy_wallet_ad_reward")
-nk.register_rpc(wallet_spend, "awlamy_wallet_spend")
+-- التسجيل مرة واحدة بس: الموديول بيتحمّل من ناكاما، وبيتحمّل تاني بـrequire من
+-- awlamy_score.lua — تسجيل مكرر بيرمي «rpc already registered» ويوقف الموديول.
+if _G.__awlamy_wallet_registered ~= true then
+    _G.__awlamy_wallet_registered = true
+    nk.register_rpc(wallet_get, "awlamy_wallet_get")
+    nk.register_rpc(wallet_ad_reward, "awlamy_wallet_ad_reward")
+    nk.register_rpc(wallet_spend, "awlamy_wallet_spend")
+end
 
 -- ── إحياء بالإعلان ───────────────────────────────────────────────────
 -- إحياء واحد لكل ماتش، وبعد ٣٠ ثانية على الأقل من آخر إحياء.
@@ -236,4 +241,10 @@ local function revive_ad(context, payload)
     return nk.json_encode({ ok = true })
 end
 
-nk.register_rpc(revive_ad, "awlamy_revive_ad")
+if _G.__awlamy_wallet_revive_registered ~= true then
+    _G.__awlamy_wallet_revive_registered = true
+    nk.register_rpc(revive_ad, "awlamy_revive_ad")
+end
+
+-- للاستخدام من موديولات تانية على السيرفر (awlamy_score). مفيش RPC بيوصل هنا.
+return { apply_delta = apply_delta, level_for_total_xp = level_for_total_xp }
