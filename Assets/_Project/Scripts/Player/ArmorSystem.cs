@@ -86,7 +86,7 @@ public sealed class ArmorSystem : NetworkBehaviour
     {
         if (amount <= 0) return;
         _armor = Mathf.Clamp(_armor + amount, 0, _maxArmor);
-        Debug.Log($"ARMOR_ADD amount={amount} now={_armor}/{_maxArmor}");
+        Debug.Log($"ARMOR_ADD netId={netId} amount={amount} now={_armor}/{_maxArmor}");
     }
 
 

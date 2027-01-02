@@ -342,8 +342,8 @@ public class PlayerStateMachine : NetworkBehaviour
         if (amount <= 0 || IsDead) return;
         int before = CurrentHP;
         CurrentHP = Mathf.Min(MaxHP, CurrentHP + amount);
-        if (CurrentHP != before)
-            EventBus.PlayerHealthChanged(CurrentHP, MaxHP);
-        Debug.Log($"HP_HEAL before={before} after={CurrentHP} amount={amount}");
+        if (CurrentHP == before) return;
+        EventBus.PlayerHealthChanged(CurrentHP, MaxHP);
+        Debug.Log($"HP_HEAL netId={netId} before={before} after={CurrentHP} amount={amount}");
     }
 }

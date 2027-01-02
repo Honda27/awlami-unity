@@ -3,50 +3,46 @@
 //   خلية الدرع   25 في 2.5 ثانية
 //   بطارية الدرع  كامل (100) في 5 ثواني
 //
-// نفس الـHealingController — الفرق في الأرقام بس. عشان كده استراتيچي منفصل مش كود منفصل.
+// نفس الـHealingController — الفرق في الأرقام بس.
 
 using UnityEngine;
 using Reshyl.Inventory;
 
-namespace Awlamy.Inventory
+[CreateAssetMenu(menuName = "Awlamy/Inventory/Shield Recharge", fileName = "ShieldRechargeStrategy")]
+public class ShieldRechargeStrategy : UsageStrategy
 {
-    [CreateAssetMenu(menuName = "Awlamy/Inventory/Shield Recharge", fileName = "ShieldRechargeStrategy")]
-    public class ShieldRechargeStrategy : UsageStrategy
+    [Tooltip("كام درع بيرجّع. 0 = يرجّع للكامل (البطارية)")]
+    public int shieldAmount = 25;
+
+    [Tooltip("ثواني الشحن. الخلية 2.5 · البطارية 5")]
+    public float castSeconds = 2.5f;
+
+    public override bool CanUse(GameObject user, Item item)
     {
-        [Tooltip("كام درع بيرجّع. 0 = يرجّع للكامل (البطارية)")]
-        public int shieldAmount = 25;
+        if (user == null) return false;
 
-        [Tooltip("ثواني الشحن. الخلية 2.5 · البطارية 5")]
-        public float castSeconds = 2.5f;
+        var heal = user.GetComponent<HealingController>();
+        if (heal == null || heal.IsHealing) return false;
 
-        public override bool CanUse(GameObject user, Item item)
-        {
-            if (user == null) return false;
+        var state = user.GetComponent<PlayerStateMachine>();
+        if (state == null || state.IsDead || state.IsDowned) return false;
 
-            var heal = user.GetComponent<Player.HealingController>();
-            if (heal == null || heal.IsHealing) return false;
+        var armor = user.GetComponent<ArmorSystem>();
+        if (armor == null) return false;
 
-            var state = user.GetComponent<PlayerStateMachine>();
-            if (state == null || state.IsDead || state.IsDowned) return false;
+        return armor.Armor < armor.MaxArmor;
+    }
 
-            var armor = user.GetComponent<ArmorSystem>();
-            if (armor == null) return false;
+    public override void Use(GameObject user, Item item)
+    {
+        if (!CanUse(user, item)) return;
 
-            int amount = shieldAmount > 0 ? shieldAmount : armor.MaxArmor;
-            return armor.Armor < armor.MaxArmor && (armor.MaxArmor - armor.Armor) >= Mathf.Min(amount, 1);
-        }
+        var armor = user.GetComponent<ArmorSystem>();
+        int amount = shieldAmount > 0 ? shieldAmount : armor.MaxArmor;
 
-        public override void Use(GameObject user, Item item)
-        {
-            if (!CanUse(user, item)) return;
+        var heal = user.GetComponent<HealingController>();
+        heal.CmdStartHeal(item.id, 0, castSeconds, 0, amount);
 
-            var armor = user.GetComponent<ArmorSystem>();
-            int amount = shieldAmount > 0 ? shieldAmount : armor.MaxArmor;
-
-            var heal = user.GetComponent<Player.HealingController>();
-            heal.CmdStartHeal(item.id, 0, castSeconds, 0, amount);
-
-            Debug.Log($"SHIELD_USE item={item.id} amount={amount} seconds={castSeconds:F1} armor={armor.Armor}/{armor.MaxArmor}");
-        }
+        Debug.Log($"SHIELD_USE item={item.id} amount={amount} seconds={castSeconds:F1} armor={armor.Armor}/{armor.MaxArmor}");
     }
 }
