@@ -618,3 +618,22 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 لو النتيجة فاضية → البند مفتوح، مهما كان الكود سليم.
 
 اتطبق على ٧ ملفات: `AnalyticsService` · `AppUpdateGate` · `PingWheelUI` · `DeathBoxSpawner` · `MovementTuning` · `HealStrategy` · `ShieldRechargeStrategy`.
+
+## أوبجكتات LFS ناقصة — قرار ٢٠٢٧-٠١-٠٢
+
+٨ ملفات مؤشراتهم في الريبو ومحتواهم **مش موجود لا محليًا ولا على السيرفر** (`git lfs push --all origin` بيرجّعهم `(missing)`، و`git lfs fsck --pointers` بيقول OK). الملفات على القرص ١٣٠–١٣١ بايت = مؤشرات، مش أصول.
+
+| الملف | الحجم (بايت) | الوظيفة | السبب |
+|---|---|---|---|
+| `Photon/…/Stylized city/Models/car_1.FBX` | ٣٥٩٬٤٨٩ | عربية ديمو `DemoSlotRacer` | حزمة Photon PUN demo — المحتوى مش موجود |
+| `…/car_3.FBX` | ٣٣١٬٣٧٨ | نفسها | نفسها |
+| `…/car_4.FBX` | ٣١١٬٤٤٠ | نفسها | نفسها |
+| `…/hamvee.FBX` | ٣٢٠٬٧٩٦ | نفسها | نفسها |
+| `…/tree_1.FBX` | ١١٣٬٣٨٦ | شجرة ديمو | نفسها |
+| `…/tree_6.FBX` | ١١٢٬٢٦٤ | شجرة ديمو | نفسها |
+| `…/bush1.FBX` | ٣٩٬٢٩٥ | شجيرة ديمو | نفسها |
+| `StarterAssets/TutorialInfo/Icons/ReadMeImg.PNG` | ٢٣٠٬٣١٣ | أيقونة شاشة تعليمية | حزمة StarterAssets |
+
+**الإجمالي ١٬٨١٨٬٣٦١ بايت (~١٫٧٣ ميجا).** ولا واحد منهم داخل في بناء اللعبة — كلهم ديمو/تعليمي.
+
+**القرار:** بوابة LFS في `unity-build.yml` بتتخطاهم **بالاسم الكامل** بس، وبأي أوبجكت ناقص جديد البناء بيقف. البوابة **مش متشالة**، ومفيش ملف اتمسح. لو رجع الأصل من kenney.nl، التخطي يتشال والبوابة تتشدد تاني.

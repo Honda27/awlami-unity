@@ -284,12 +284,26 @@ jobs:
           git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed"
           git lfs checkout || echo "GATE lfs_checkout=failed"
           echo "GATE lfs_objects=$(find .git/lfs/objects -type f 2>/dev/null | wc -l)"
-          MISSING=$(git lfs ls-files 2>/dev/null | grep -c '^-' || true)
-          echo "GATE lfs_missing=$MISSING"
+          # 2027-01-02: التمانية دول ديمو Photon/StarterAssets، مؤشراتهم في الريبو ومحتواهم
+          # مش موجود لا محليًا ولا على السيرفر. متسجلين في register/DEFECT-REGISTER.md.
+          # التخطي بالاسم الكامل بس — أي أوبجكت ناقص جديد بيوقف البناء.
+          : > /tmp/known_missing.txt
+          printf '%s\n' 'Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/tree_1.FBX' >> /tmp/known_missing.txt
+          printf '%s\n' 'Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/tree_6.FBX' >> /tmp/known_missing.txt
+          printf '%s\n' 'Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/bush1.FBX' >> /tmp/known_missing.txt
+          printf '%s\n' 'Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/car_1.FBX' >> /tmp/known_missing.txt
+          printf '%s\n' 'Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/car_3.FBX' >> /tmp/known_missing.txt
+          printf '%s\n' 'Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/car_4.FBX' >> /tmp/known_missing.txt
+          printf '%s\n' 'Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/hamvee.FBX' >> /tmp/known_missing.txt
+          printf '%s\n' 'Assets/StarterAssets/TutorialInfo/Icons/ReadMeImg.PNG' >> /tmp/known_missing.txt
+          MISSING_LIST=$(git lfs ls-files 2>/dev/null | grep '^-' | sed -E 's/^-[0-9a-f]* - //; s/^-[0-9a-f]* \* //; s/^- //' || true)
+          TOTAL=$(printf '%s\n' "$MISSING_LIST" | grep -c . || true)
+          NEW=$(printf '%s\n' "$MISSING_LIST" | grep -v -F -x -f /tmp/known_missing.txt | grep -c . || true)
+          echo "GATE lfs_missing_total=$TOTAL known=$((TOTAL-NEW)) new=$NEW"
           echo "::endgroup::"
-          if [ "${MISSING:-0}" -gt 0 ]; then
-            echo "::error::فيه $MISSING أوبجكت LFS ناقص — الأصول مش كاملة والبناء مش هيعكس الريبو"
-            git lfs ls-files 2>/dev/null | grep '^-' | head -20 || true
+          if [ "${NEW:-0}" -gt 0 ]; then
+            echo "::error::فيه $NEW أوبجكت LFS ناقص جديد (مش من التمانية المعروفة) — البناء بيقف"
+            printf '%s\n' "$MISSING_LIST" | grep -v -F -x -f /tmp/known_missing.txt | head -20 || true
             exit 1
           fi
       - name: keystore
