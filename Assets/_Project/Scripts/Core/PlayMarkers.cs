@@ -45,6 +45,25 @@ namespace Awlamy.Core
                 yield return null;
             }
 
+            // بوابة الأداء (٨) بتقرا السطر ده من logcat.
+            float perfT = 0f;
+            int frames = 0;
+            float fpsT = 0f;
+            while (true)
+            {
+                frames++;
+                fpsT += Time.unscaledDeltaTime;
+                perfT += Time.unscaledDeltaTime;
+                if (perfT >= 5f)
+                {
+                    float fps = fpsT > 0f ? frames / fpsT : 0f;
+                    long mem = System.GC.GetTotalMemory(false) / (1024 * 1024);
+                    Debug.Log("PERF fps=" + fps.ToString("F1") + " mem=" + mem + "MB scene=" + SceneManager.GetActiveScene().name);
+                    perfT = 0f; frames = 0; fpsT = 0f;
+                }
+                yield return null;
+            }
+
             float n = 0f;
             while (n < 20f)
             {

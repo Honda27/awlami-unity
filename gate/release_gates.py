@@ -87,7 +87,10 @@ def g3(root, g, base=None):
     dup = sum(1 for k, v in names.items() if len(v) > 1 and k.lower().endswith((".png", ".jpg", ".mat")))
     db = (base or {}).get("duplicates")
     if db is not None and dup > db: g.fail("أسماء مكررة زادت: %d > %d" % (dup, db))
-    elif dup: g.ok("duplicates=%d (أساس %d)" % (dup, db))
+    elif dup:
+        g.ok("duplicates=%d (أساس %d)" % (dup, db))
+        note = (base or {}).get("_note")
+        if note: g.ok(note)
     else: g.ok("duplicates=0")
 
 # ٤ Build Reproducibility
