@@ -85,6 +85,52 @@ public static class ServerValidation
     }
 
     // ── ٣. الذخيرة ───────────────────────────────────────────────
+    // 2027-01-02: عدّاد على السيرفر لكل connection+سلاح. مش SyncVar ومش تحويل —
+    // بيمنع الذخيرة اللانهائية: الطلقة المقبولة بتنقص، والـreload بيظبط العدّاد.
+    static readonly Dictionary<string, int> _ammoLeft = new Dictionary<string, int>();
+    static readonly Dictionary<string, int> _ammoMag = new Dictionary<string, int>();
+
+    static string AmmoKey(NetworkConnectionToClient conn, string weaponId) => conn.connectionId + "|" + weaponId;
+
+    /// <summary>بيتنادى من السيرفر لما اللاعب يخلّص reload — العدّاد بيرجع للمخزن كامل.</summary>
+    public static void NotifyReload(NetworkConnectionToClient conn, string weaponId)
+    {
+        if (conn == null || string.IsNullOrEmpty(weaponId)) return;
+        string key = AmmoKey(conn, weaponId);
+        _ammoMag.TryGetValue(key, out int mag);
+        _ammoLeft[key] = mag;
+        Debug.Log($"SV_AMMO_RELOAD conn={conn.connectionId} weapon={weaponId} left={mag}");
+    }
+
+    public static bool ValidateAmmo(NetworkConnectionToClient conn, string weaponId)
+    {
+        if (conn == null || string.IsNullOrEmpty(weaponId)) return true;
+
+        string key = AmmoKey(conn, weaponId);
+
+        if (!_ammoMag.TryGetValue(key, out int mag) || mag <= 0)
+        {
+            // المخزن من الكتالوج — بيانات ثابتة موجودة على السيرفر زي الكلاينت
+            var spec = WeaponCatalog.Get(weaponId);
+            mag = spec != null ? Mathf.Max(1, spec.Mag) : 30;
+            _ammoMag[key] = mag;
+            if (!_ammoLeft.ContainsKey(key)) _ammoLeft[key] = mag;
+        }
+
+        int left;
+        if (!_ammoLeft.TryGetValue(key, out left)) left = mag;
+
+        if (left <= 0)
+        {
+            Violation(conn, "ammo", $"weapon={weaponId} left=0 mag={mag}");
+            return false;
+        }
+
+        _ammoLeft[key] = left - 1;
+        return true;
+    }
+
+    /// <summary>الاحتياطي — السلاح كمكوّن لو كان موجود على السيرفر.</summary>
     public static bool ValidateAmmo(NetworkConnectionToClient conn, WeaponBase weapon)
     {
         if (weapon == null) return true;

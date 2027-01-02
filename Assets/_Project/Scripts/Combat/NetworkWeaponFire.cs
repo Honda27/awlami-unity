@@ -56,6 +56,7 @@ public class NetworkWeaponFire : NetworkBehaviour
         // 2027-01-02: فحصين قبل التنفيذ — معدل النار والضرر. اللي يفشل بيترفض قبل أي أثر.
         if (!ServerValidation.ValidateFireRate(connectionToClient, weaponId)) return;
         if (!ServerValidation.ValidateDamage(connectionToClient, weaponId, amount)) return;
+        if (!ServerValidation.ValidateAmmo(connectionToClient, weaponId)) return;
 
         double now = NetworkTime.time;
         double minInterval = 1.0 / Mathf.Max(1f, _fireRate);
