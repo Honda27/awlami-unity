@@ -25,8 +25,11 @@ namespace Awlamy.Feel
 
         void Awake()
         {
+            // مصدر واحد للحركة (R24.7): القيم تجي من MovementTuning مش من الحقول المحفوظة
+            _walkSpeed = Awlamy.Player.MovementTuning.WalkSpeed;
+            _runSpeed = Awlamy.Player.MovementTuning.SprintSpeed;
             _cc = GetComponent<CharacterController>();
-            Debug.Log("RUNFEEL_READY cc=" + (_cc != null));
+            Debug.Log("RUNFEEL_READY cc=" + (_cc != null) + " walk=" + _walkSpeed.ToString("F2") + " run=" + _runSpeed.ToString("F2"));
         }
 
         public float CurrentSpeed => _current;

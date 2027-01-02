@@ -24,13 +24,26 @@ public class WeaponSwitcher : NetworkBehaviour
     public WeaponBase Active =>
         (_weapons != null && _slot >= 0 && _slot < _weapons.Length) ? _weapons[_slot] : null;
 
+    /// <summary>القايمة لازم تتملى على السيرفر كمان — OnStartClient مش بيتنفذ على سيرفر مش مستضيف،
+    /// فكانت القايمة فاضية والسلاح الشغال null (وبالتالي فحص الذخيرة ما بيشتغلش).</summary>
+    public override void OnStartServer()
+    {
+        EnsureWeapons();
+        Debug.Log($"WEAPON_SERVER_READY count={Count}");
+    }
+
     public override void OnStartClient()
     {
-        if (_weapons == null || _weapons.Length == 0)
-            _weapons = GetComponentsInChildren<WeaponBase>(true);
+        EnsureWeapons();
 
         ApplyLocal(_slot);
         Debug.Log($"WEAPON_READY count={Count} slot={_slot}");
+    }
+
+    void EnsureWeapons()
+    {
+        if (_weapons == null || _weapons.Length == 0)
+            _weapons = GetComponentsInChildren<WeaponBase>(true);
     }
 
     private void Update()
