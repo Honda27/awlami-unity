@@ -1,0 +1,67 @@
+name: build-farm
+# مزرعة بناء: أكتر من معمارية في نفس الرن، وكل وظيفة بتسيب أثر.
+# الرقم الوحيد اللي بيتكلم هو build/farm-status.json + build/farm.html.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  farm:
+    name: build-${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+    uses: ./.github/workflows/unity-build.yml
+    with:
+      onlyArch: ${{ matrix.arch }}
+      exportType: androidPackage
+
+  farm-status:
+    name: farm-status
+    needs: [farm]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+          sparse-checkout: ci
+      - name: نزّل مخرجات كل وظيفة
+        if: always()
+        uses: actions/download-artifact@v5
+        with:
+          path: build/artifacts
+      - name: اجمع الحالة
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -uo pipefail
+          mkdir -p build
+          curl -s -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" > build/jobs.json || echo '{"jobs":[]}' > build/jobs.json
+          curl -s -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/actions/runs/$RUN_ID/artifacts?per_page=100" > build/arts.json || echo '{"artifacts":[]}' > build/arts.json
+          python3 ci/farm_status.py --jobs build/jobs.json --arts build/arts.json \
+            --repo "$REPO" --run "$RUN_ID" --sha "$SHA" --artifacts-dir build/artifacts --out build
+          echo "FARM apk_count=$(python3 -c "import json;print(json.load(open('build/farm-status.json'))['apk_count'])")"
+      - name: ارفع أثر المزرعة
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: farm-status
+          path: |
+            build/farm-status.json
+            build/farm.html
+          if-no-files-found: warn
+          retention-days: 30

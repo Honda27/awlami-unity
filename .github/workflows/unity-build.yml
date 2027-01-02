@@ -1,5 +1,27 @@
 name: unity-build-android
 on:
+  # 2027-01-02 (أمر المالك): كل كوميت على main يتبني لوحده.
+  # السبب: الرنز كانت كلها workflow_dispatch، فكوميتات كتير اتدفعت ومحدش بناها.
+  push:
+    branches: [main]
+  # استدعاء من مزرعة البناء: نفس الملف، مدخلات أقل.
+  workflow_call:
+    inputs:
+      cleanup_only:
+        type: boolean
+        default: false
+      androidVersionCode:
+        type: string
+        default: ''
+      exportType:
+        type: string
+        default: androidPackage
+      onlyArch:
+        type: string
+        default: ''
+      deviceTest:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       cleanup_only:
@@ -292,8 +314,9 @@ jobs:
     steps:
       - id: m
         env:
-          ONLY: ${{ inputs.onlyArch }}
-          EXPORT: ${{ inputs.exportType }}
+          # push مالوش مدخلات: يمشي arm64 (جهاز اللاعب) بدل الستة كلهم.
+          ONLY: ${{ github.event_name == 'push' && 'arm64' || inputs.onlyArch }}
+          EXPORT: ${{ github.event_name == 'push' && 'androidPackage' || inputs.exportType }}
         run: |
           set -euo pipefail
           ALL='[{"arch":"arm64","export":"androidPackage","label":"arm64"},{"arch":"x86_64","export":"androidPackage","label":"x86_64"},{"arch":"armeabi-v7a","export":"androidPackage","label":"armeabi-v7a"},{"arch":"x86","export":"androidPackage","label":"x86"},{"arch":"universal","export":"androidPackage","label":"universal"},{"arch":"arm64","export":"androidAppBundle","label":"aab"}]'
