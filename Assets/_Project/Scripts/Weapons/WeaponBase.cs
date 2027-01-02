@@ -1,3 +1,13 @@
+// PATH: Assets/_Project/Scripts/Weapons/WeaponBase.cs
+// أساس كل سلاح. إصلاح ٢ يناير: الحقول السبعة اللي كانت بتتحسب في الكتالوج ومحدش بيقراها بقت هنا،
+// وعدد الطلقات في الضغطة بقى حقل، وتناقص الضرر بيتبعت بالمسافة مش برقم جاهز.
+//
+// اللي اتضاف:
+//   Spread · RecoilKick · Automatic · AimFov · BarrelLength · PrimeMeters · EndMeters · ProjectilesPerShot
+// وكلهم بيتطبّقوا من WeaponCatalog.Apply (شوف WEAPON-CATALOG-APPLY.md).
+//
+// سطور التحقق: WEAPON_CATALOG_APPLY · WEAPON_CATALOG_MISS · WEAPON_STATS_APPLIED
+
 using UnityEngine;
 
 public abstract class WeaponBase : MonoBehaviour
@@ -9,6 +19,31 @@ public abstract class WeaponBase : MonoBehaviour
     public float ReloadTime = 1.5f;
     public float Range = 100f;
 
+    [Header("Stats — كانت بتتحسب في الكتالوج ومحدش بيقراها")]
+    [Tooltip("انتشار الطلقة بالدرجات. ٠ = دقيق تمامًا")]
+    public float Spread = 0f;
+
+    [Tooltip("ارتداد الكاميرا لكل طلقة")]
+    public float RecoilKick = 0f;
+
+    [Tooltip("يضرب لوحده طول ما الزرار ماسك")]
+    public bool Automatic = false;
+
+    [Tooltip("زاوية النظر وقت التصويب — ٠ = مفيش تصويب")]
+    public float AimFov = 0f;
+
+    [Tooltip("طول الماسورة — بيحدد مكان الطلقة من الجسم")]
+    public float BarrelLength = 1f;
+
+    [Tooltip("ضرر كامل لحد المسافة دي")]
+    public float PrimeMeters = 0f;
+
+    [Tooltip("أقل ضرر عند المسافة دي. ٠ = من غير تناقص")]
+    public float EndMeters = 0f;
+
+    [Tooltip("عدد الطلقات في الضغطة الواحدة — الشوزن ٨، الرصاصة العادية ١")]
+    public int ProjectilesPerShot = 1;
+
     [Tooltip("معرّف السلاح في WeaponCatalog (akm · m416 · sniper …). سيب فاضي = أرقام مكتوبة بالإيد.")]
     public string catalogId = "";
 
@@ -16,26 +51,7 @@ public abstract class WeaponBase : MonoBehaviour
     [SerializeField] protected Transform _firePoint;
     [SerializeField] protected ParticleSystem _muzzleFlash;
 
-    // ١-١: مسار الطلقة السيرفر-سلطة. لو فيه NetworkWeaponFire على نفس الكائن، الطلقة بتروح للسيرفر
-    // وهو اللي بيحسب الضرر — العميل مابيكتبش صحة حد.
     protected NetworkWeaponFire _netFire;
-    // الإحساس: ارتداد + صوت إطلاق (بيتنادوا من نفس المكان اللي الطلقة بتخرج منه)
-    protected void FeelShot()
-    {
-        if (Awlamy.Feel.WeaponRecoil.Instance != null) Awlamy.Feel.WeaponRecoil.Instance.Kick();
-        if (Awlamy.Feel.CombatAudio.Instance != null) Awlamy.Feel.CombatAudio.Instance.Shot();
-        if (Awlamy.Feel.CameraImpulse.Instance != null) Awlamy.Feel.CameraImpulse.Instance.Shot();
-    }
-
-    protected bool TryNetworkFire(Vector3 origin, Vector3 direction)
-    {
-        FeelShot();
-        if (_netFire == null) _netFire = GetComponent<NetworkWeaponFire>();
-        if (_netFire == null) _netFire = GetComponentInParent<NetworkWeaponFire>();
-        if (_netFire == null) return false;
-        _netFire.Fire(origin, direction, Range, Damage, GetType().Name, null);
-        return true;
-    }
 
     protected int _currentAmmo;
     protected float _nextFireTime;
@@ -44,10 +60,39 @@ public abstract class WeaponBase : MonoBehaviour
     public int CurrentAmmo => _currentAmmo;
     public bool IsReloading => _isReloading;
 
+    /// <summary>معرّف السلاح اللي السيرفر بيستخدمه للكتالوج — مش اسم الكلاس.</summary>
+    public string CatalogId => !string.IsNullOrEmpty(catalogId) ? catalogId : GetType().Name;
+
+    /// <summary>الضرر عند مسافة — من الكتالوج لو موجود، وإلا الرقم الثابت.</summary>
+    public int DamageAtMeters(float meters)
+    {
+        var spec = WeaponCatalog.Get(CatalogId);
+        if (spec != null) return Mathf.RoundToInt(WeaponCatalog.DamageAt(spec, meters));
+        return Damage;
+    }
+
+    protected void FeelShot()
+    {
+        if (Awlamy.Feel.WeaponRecoil.Instance != null) Awlamy.Feel.WeaponRecoil.Instance.Kick();
+        if (Awlamy.Feel.CombatAudio.Instance != null) Awlamy.Feel.CombatAudio.Instance.Shot();
+        if (Awlamy.Feel.CameraImpulse.Instance != null) Awlamy.Feel.CameraImpulse.Instance.Shot();
+    }
+
+    /// <summary>بيبعث الطلقة للسيرفر. السيرفر هو اللي بيحسب الضرر من المسافة.</summary>
+    protected bool TryNetworkFire(Vector3 origin, Vector3 direction)
+    {
+        FeelShot();
+        if (_netFire == null) _netFire = GetComponent<NetworkWeaponFire>();
+        if (_netFire == null) _netFire = GetComponentInParent<NetworkWeaponFire>();
+        if (_netFire == null) return false;
+
+        // الضرر المبعوت رقم احتياطي بس — السيرفر بيحسبه من الكتالوج والمسافة.
+        _netFire.Fire(origin, direction, Range, Damage, CatalogId, null, ProjectilesPerShot, Spread);
+        return true;
+    }
+
     protected virtual void Start()
     {
-        // الكتالوج بيطبّق من الحقل الصريح catalogId — مش من الاسم.
-        // لازم قبل _currentAmmo عشان المخزن ياخد رقم الكتالوج.
         if (!string.IsNullOrEmpty(catalogId))
         {
             var spec = WeaponCatalog.Get(catalogId);
@@ -55,7 +100,8 @@ public abstract class WeaponBase : MonoBehaviour
             {
                 WeaponCatalog.Apply(spec, this);
                 Debug.Log($"WEAPON_CATALOG_APPLY id={catalogId} dmg={Damage} rate={FireRate:F2}/s mag={MagSize} " +
-                          $"reload={ReloadTime:F2}s range={Range:F0}m source={spec.Source} object={name}");
+                          $"reload={ReloadTime:F2}s range={Range:F0}m proj={ProjectilesPerShot} " +
+                          $"spread={Spread:F2} kick={RecoilKick:F3} auto={(Automatic ? 1 : 0)} source={spec.Source} object={name}");
             }
             else Debug.Log($"WEAPON_CATALOG_MISS id={catalogId} object={name}");
         }
@@ -68,15 +114,24 @@ public abstract class WeaponBase : MonoBehaviour
         if (_currentAmmo <= 0) { StartReload(); return; }
         if (Time.time < _nextFireTime) return;
 
-        _nextFireTime = Time.time + 1f / FireRate;
+        _nextFireTime = Time.time + 1f / Mathf.Max(0.01f, FireRate);
         _currentAmmo--;
 
         Shoot();
 
-        if (_muzzleFlash != null)
-            _muzzleFlash.Play();
-
+        if (_muzzleFlash != null) _muzzleFlash.Play();
         EventBus.AmmoChanged(_currentAmmo, MagSize);
+    }
+
+    /// <summary>بيرمي طلقة مع الانتشار. بيستخدمها السلاح بدل ما يرمي ray واحدة.</summary>
+    protected Vector3 ApplySpread(Vector3 direction)
+    {
+        if (Spread <= 0.01f) return direction;
+        float half = Spread * 0.5f * Mathf.Deg2Rad;
+        float yaw = Random.Range(-half, half);
+        float pitch = Random.Range(-half, half);
+        var rot = Quaternion.Euler(pitch * Mathf.Rad2Deg, yaw * Mathf.Rad2Deg, 0f);
+        return rot * direction;
     }
 
     protected abstract void Shoot();

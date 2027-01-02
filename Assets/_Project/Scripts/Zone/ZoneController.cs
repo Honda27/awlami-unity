@@ -2,6 +2,9 @@
 // بيتحقق منه: ٥ تقليصات × (٥٠ انتظار + ٤٠ تقليص) = ٤٥٠ ثانية، ضرر 1+2×مرحلة ×معامل وقت جوه الزون، على اللي على الأرض بس،
 // وبذرة واحدة للماتش هي اللي بتحدد المركز الجديد. السيرفر هو اللي بيحسب، والكلاينت بيستقبل.
 // تركيب: عطّل مكوّن ZoneManager في Arena_01 — الملف ده بياخد مكانه بنفس أحداث EventBus.
+//
+// تعديل ٢ يناير (عيب ٤): `_mapHalf` بقى بيقرا من `Awlamy.World.MapBounds` — مصدر واحد للخريطة.
+// كان ٢٥٠ (خريطة ٥٠٠ من مصدر Godot) والخريطة الحقيقية ٨٠٠، فالزون كان بيغطي ٢٨٪ بدل ٧٢٪.
 using Mirror;
 using UnityEngine;
 
@@ -21,8 +24,9 @@ public class ZoneController : NetworkBehaviour
     [SerializeField] private float _waitSeconds = 50f;
     [SerializeField] private float _shrinkSeconds = 40f;
 
-    [Header("الخريطة — HALF = 250 في المصدر (٥٠٠×٥٠٠)")]
-    [SerializeField] private float _mapHalf = 250f;
+    [Header("الخريطة — من MapBounds، مفيش رقم مكتوب بالإيد")]
+    [Tooltip("٤٠٠ = خريطة ٨٠٠×٨٠٠. لو اتغيّرت في MapBounds، القيمة دي بتتزامن معاها في OnStartServer.")]
+    [SerializeField] private float _mapHalf = Awlamy.World.MapBounds.Half;
 
     [Header("الضرر — 1 + 2×المرحلة (من المصدر، متغيّرش)")]
     [SerializeField] private bool _damageEscalates = true;
@@ -76,6 +80,9 @@ public class ZoneController : NetworkBehaviour
 
     public override void OnStartServer()
     {
+        // الخريطة من مصدر واحد — مش رقم مدفون في المشهد
+        _mapHalf = Awlamy.World.MapBounds.Half;
+
         _seed = ResolveSeed();
         _radius = _radii[0];
         _center = Vector3.zero;
@@ -315,6 +322,10 @@ public class ZoneController : NetworkBehaviour
 
         float ratio = _playerWalkSpeed <= 0.01f ? 99f : worst / _playerWalkSpeed;
         string verdict = ratio <= _maxWallSpeedRatio ? "ok" : "WARN";
+
+        float firstCoverage = Awlamy.World.MapBounds.CircleCoverage(_radii[0]);
+        Debug.Log($"ZONE_MAP half={_mapHalf:F0} first_radius={_radii[0]:F0} coverage={firstCoverage:P0} " +
+                  $"map_area_m2={Awlamy.World.MapBounds.Area:F0}");
 
         Debug.Log($"ZONE_SPEED {verdict} wall_max={worst:F2}m/s stage={worstStage} " +
                   $"player_walk={_playerWalkSpeed:F2} ratio={ratio:P0} limit={_maxWallSpeedRatio:P0}");

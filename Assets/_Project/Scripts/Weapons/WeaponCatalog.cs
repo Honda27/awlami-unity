@@ -26,6 +26,9 @@ public static class WeaponCatalog
         public float PrimeMeters;    // ضرر كامل لحد هنا
         public float EndMeters;      // أقل ضرر عند هنا (0 = مش موجود في المصدر)
 
+        /// <summary>عدد الطلقات في الضغطة الواحدة. ١ للرصاصة، ٨ للشوزن.</summary>
+        public int ProjectilesPerShot = 1;
+
         public float FireRatePerSecond => SecondsPerShot <= 0f ? 1f : 1f / SecondsPerShot;
         public float Range => EndMeters > 0f ? EndMeters : PrimeMeters * 4f;
     }
@@ -82,5 +85,15 @@ public static class WeaponCatalog
         weapon.MagSize = spec.Mag;
         weapon.ReloadTime = spec.ReloadSeconds;
         weapon.Range = spec.Range;
+
+        // الـ٧ اللي كانوا بيتحسبوا ومحدش بيقراهم
+        weapon.Spread = spec.Spread;
+        weapon.RecoilKick = spec.Kick;
+        weapon.Automatic = spec.Automatic;
+        weapon.AimFov = spec.AimFov;
+        weapon.BarrelLength = spec.BarrelLength;
+        weapon.PrimeMeters = spec.PrimeMeters;
+        weapon.EndMeters = spec.EndMeters;
+        weapon.ProjectilesPerShot = spec.ProjectilesPerShot;
     }
 }
