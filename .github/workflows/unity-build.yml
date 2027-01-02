@@ -164,7 +164,6 @@ jobs:
           echo "GATE cgroup_limit=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null || echo unknown)"
           echo "GATE license_names UNITY_EMAIL=${UNITY_EMAIL:+present} UNITY_PASSWORD=${UNITY_PASSWORD:+present} UNITY_SERIAL=${UNITY_SERIAL:+present}"
           if [ -n "${UNITY_SERIAL:-}" ]; then echo "GATE serial_bytes=${#UNITY_SERIAL}"; fi
-          # محاولة ١: الإيميل والباسورد (الأساسي). محاولة ٢: الـ.ulf (احتياطي) لو الأولى فشلت.
           docker run --rm --workdir /github/workspace \
             -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_SERIAL \
             -e HOME=/root \
