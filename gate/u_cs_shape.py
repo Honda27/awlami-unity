@@ -34,6 +34,7 @@ def main():
     for dp, dn, fn in os.walk(os.path.join(root, "Assets")):
         for f in fn:
             if not f.endswith(".cs"): continue
+            if os.sep + "Vendor" + os.sep in dp + os.sep: continue   # كود جاهز مش بتاعنا
             p = os.path.join(dp, f); total += 1
             hard, soft = check(p)
             if hard:
