@@ -378,7 +378,8 @@ jobs:
           # مسار التليفون arm64 (+ ARMv7 للأجهزة القديمة).
           # 2027-01-02 (أمر المالك): arm64 بس. armeabi-v7a اتشال من مسار push
           # لأن تليفونه arm64، والـv7a كان بياخد قفل الرخصة ويسيب arm64 مستني.
-          ONLY: ${{ github.event_name == 'push' && 'arm64' || inputs.onlyArch }}
+          # 2027-01-02 (أمر المالك): كل الأجهزة مطلوبة — arm64 + armeabi-v7a في مسار push.
+          ONLY: ${{ github.event_name == 'push' && 'arm64,armeabi-v7a' || inputs.onlyArch }}
           EXPORT: ${{ github.event_name == 'push' && 'androidPackage' || inputs.exportType }}
         run: |
           set -euo pipefail
@@ -401,10 +402,11 @@ jobs:
   build:
     needs: [compile, plan]
     runs-on: ubuntu-latest
-    # 2027-01-02 (تدقيق): البناء بيفتح يونتي كمان، و٦ معماريات بتشتغل متوازي.
-    # نفس قفل الرخصة على الجوب ده — وإلا الاتنين بيتنافسوا على مقعد واحد.
+    # 2027-01-02 (أمر المالك): قفل خاص بالبناء، مش مشترك مع compile.
+    # المشترك كان بيخلي المعماريات تتزاحم على نفس القفل والمنتظر الأقدم يتلغي؛
+    # دلوقتي الترتيب جوّه الجوب بـmax-parallel: 1، والقفل بيمنع تراكب رنّين.
     concurrency:
-      group: unity-license
+      group: unity-license-build
       cancel-in-progress: false
     # سقف على الجوب كله. الخطوة لوحدها ١٨٠، فالجوب لازم يبقى أوسع منها.
     timeout-minutes: 200
@@ -418,6 +420,8 @@ jobs:
       # (رن 53251140466). الـconcurrency فوق بيسلسل بدونه. اتشال بعد قياس، مش باستنتاج.
       # 2027-01-02 (قياس): fromJSON بيرجّع مصفوفة كائنات، وGitHub بيرفضها في matrix مباشرة:
       # «A sequence was not expected» (رنز 53251140466 و53252340241). الصيغة المدعومة للمصفوفة هي include.
+      # 2027-01-02: max-parallel مع matrix.include — مش مع fromJSON مباشرة (دي اللي كانت بتكسر).
+      max-parallel: 1
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     permissions:
@@ -569,7 +573,8 @@ jobs:
       # صمت ١٣ دقيقة = معلّق. سقف واضح بدل انتظار مفتوح.
       - uses: game-ci/unity-builder@v6
         if: inputs.cleanup_only != true
-        timeout-minutes: 180
+        # 2027-01-02 (أمر المالك): سقف ٦٠ دقيقة. التعليق في ILPP قعد ٣٨ دقيقة بلا سطر.
+        timeout-minutes: 60
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
@@ -602,6 +607,21 @@ jobs:
           androidKeystorePass: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
           androidKeyaliasName: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
           androidKeyaliasPass: ${{ secrets.ZONE_KEYSTORE_PASS }}
+      # 2027-01-02 (أمر المالك): لو البناء علّق أو عدّى السقف — اسم الملف اللي بيلف عليه.
+      - name: تقرير تعليق ILPP
+        if: always()
+        run: |
+          set -u
+          L="$GITHUB_WORKSPACE/build/unity-editor.log"
+          if [ ! -f "$L" ]; then echo "GATE ilpp_log_missing"; exit 0; fi
+          echo "GATE ilpp_log_bytes=$(stat -c %s "$L")"
+          echo "GATE ilpp_last_line_ts=$(tail -1 "$L" | cut -c1-30)"
+          echo "::group::أكتر ٥ سطور متكررة في آخر ٤٠٠ سطر"
+          tail -400 "$L" | sed 's/^[0-9T:.Z-]* //' | sort | uniq -c | sort -rn | head -5 || true
+          echo "::endgroup::"
+          echo "::group::آخر ٢٠ سطر"
+          tail -20 "$L" || true
+          echo "::endgroup::"
       # لو البناء مات: الخطأ الحرفي من لوج يونتي نفسه، مش استنتاج.
       - name: build errors + redact
         id: redact
