@@ -308,9 +308,33 @@ jobs:
           done < /tmp/logs.txt
 
       - name: compile verdict
+        if: always()
         run: |
           set -euo pipefail
           echo "GATE compile_ok=$([ -f build/compile-ok.txt ] && echo 1 || echo 0)"
+
+      # 2027-01-02 (أمر المالك): إرجاع مقعد الرخصة بعد كل بناء، حتى لو فشل.
+      # رخصة Personal مقعد واحد، وكل حاوية بتبان كجهاز جديد — من غير الإرجاع
+      # الرن اللي بعده بيلاقي المقعد مشغول.
+      - name: return license
+        if: always()
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          set -uo pipefail
+          IMG=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -m1 'unityci/editor' || true)
+          echo "GATE return_license_image=${IMG:-none}"
+          if [ -z "${IMG:-}" ]; then echo "GATE return_license=skipped_no_image"; exit 0; fi
+          if [ -n "${UNITY_SERIAL:-}" ]; then
+            docker run --rm "$IMG" /opt/unity/Editor/Unity -batchmode -nographics -quit -logFile - \
+              -returnlicense -serial "$UNITY_SERIAL" -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" 2>&1 | tail -5 || true
+          else
+            docker run --rm "$IMG" /opt/unity/Editor/Unity -batchmode -nographics -quit -logFile - \
+              -returnlicense -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" 2>&1 | tail -5 || true
+          fi
+          echo "GATE return_license=done"
 
   # 2027-01-02: مصفوفة البناء بقت محسوبة في جوب لوحده، عشان نقدر نبني معمارية
   # واحدة كمسبار ترجمة من غير ما نعدّل الوركفلو. الفاضي = الستة زي ما هي.

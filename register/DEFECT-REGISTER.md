@@ -742,3 +742,14 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 | المقابل | `53240531073` بنفس الـ`ulf` **نجح** في الرخصة وترجم — الفرق إنه كان الرن الوحيد الشغال |
 | الحل | `concurrency: {group: unity-license, cancel-in-progress: false}` على **جوب** `compile` — الجوبات بتصطف، مفيش إلغاء |
 | اللي اتساب | مجموعة الوركفلو `unity-build-${{ github.run_id }}` زي ما هي — مفيش إلغاء على مستوى الرن |
+
+## رخصة يونتي — القاعدة الكاملة (أمر المالك)
+
+> رخصة يونتي: مقعد واحد + كل حاوية = جهاز جديد. لازم طابور + إرجاع الرخصة + `.ulf`.
+
+| الطبقة | الحل | الحالة |
+|---|---|---|
+| التزامن | `concurrency: {group: unity-license, cancel-in-progress: false}` على جوب `compile` | مثبّت (`96245c6`) |
+| إرجاع المقعد | خطوة `return license` بـ`if: always()` آخر الجوب — `Unity -returnlicense` | مثبّت (هذا الكوميت) |
+| التفعيل | `.ulf` في `secrets.UNITY_LICENSE` هو **الأساسي** (`license_attempt=1 method=ulf`)، وبيانات الدخول احتياطي | موجود من قبل |
+| المصدر | GameCI: «every container rebuild looks like a brand new machine to Unity's licensing service» | — |
