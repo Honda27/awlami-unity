@@ -695,3 +695,25 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 | الحالة المؤقتة | `wiring gate` كل أمر جواه `\|\| true` — ده **زينة مش بوابة**، ومقبول بس لحد ما البناء يوصل ويطلّع APK |
 | بعد أول APK | البوابة تبقى أداة رسمية واحدة: يونتي يترجم + `aapt`/`apksigner` يقرأوا الـAPK |
 | المرفوض | أي بوابة يدوية تخرج صفر دايمًا وتفضل في مسار البناء |
+
+## ترجمة حقيقية — ٢٠٢٧-٠١-٠٢
+
+| الملف | الفرع | الرن | النتيجة | الدليل |
+|---|---|---|---|---|
+| `RankedService.cs` → `Assets/_Project/Scripts/BattleRoyale/ranked/` | `compile/ranked-currency` (`9bf9eb5`) | 53241076148 | **سليم** — صفر خطأ منه | الرن رجّع ١٤ خطأ فريد، **نفس الـ١٤ الموجودين قبل إضافة الملفين بالحرف ونفس السطور** |
+| `CurrencyService.cs` → `Assets/_Project/Scripts/Economy/` | نفس الفرع | نفس الرن | **سليم** — صفر خطأ منه | نفس الدليل |
+| `IapService.cs` | — | — | **مش مترجم** | الملف مش عندي؛ النسخة اللي عند الأب قديمة قبل الإصلاح |
+
+**الترجمة هي الحكم، مش القراءة.** الملفين دول اتفحصوا قراءة بس من مدير اللعبة، والترجمة أكدت إنهم سليمين.
+
+### أول ١٤ خطأ ترجمة حقيقي (رن 53240531073 على `ac5d85b`)
+| الملف | السطر | الكود | السبب |
+|---|---|---|---|
+| `Core/AppUpdateGate.cs` | 62 · 69 | CS1061 · CS0021 | `IEnumerable<IApiStorageObject>` بيتعامل كمصفوفة |
+| `Net/DataService.cs` | 100 · 110 | CS1061 · CS0021 | نفس السبب |
+| `Core/AwlamyBoot.cs` | 59×2 · 66 · 68 · 78 | CS0176 | `NetworkManager.startPositions` عضو static |
+| `Core/CrashReporter.cs` | 116 | CS1061 | `UnityEngine.CrashReport` مفيهاش `stackTrace` |
+| `Net/LeaderboardService.cs` | 61 · 66 | CS0029 | `string`→`long` و`string`→`int` ضمني |
+| `Zone/ZoneController.cs` | 109 · 121 | CS0246 · CS0103 | `MatchBuildSettings` و`NetBridge` — ناقص `using Awlamy.Core` و`using Awlamy.Net` |
+
+اتصلحوا في `bd628cd` · `8fe1f17` · `d7c3f3a` · `cdded27` · `51748c4`.
