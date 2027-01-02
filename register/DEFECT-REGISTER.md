@@ -827,3 +827,6 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 `unity-build.yml:68-70` فيه `concurrency` على مستوى الجوب باسم `unity-license`. GitHub بيسمح بجوب **واحد pending** في المجموعة، فأول ما جوب جديد يدخلها بيلغي اللي مستني.
 **الدليل:** عدد خطوات الجوب هو الحكم — الجوب اللي `steps=0` مات قبل أول خطوة (كان مستني)، واللي شغال بيعرض خطواته.
 **القاعدة:** مفيش تعديل على الوركفلو. التشغيل = **رن واحد في المرة**. والريبو public فمفيش سقف دفع.
+| 53279361303 | a0413ff (feat/furniture) | **فشل — build(arm64) الخطوة ١٢** | compile success · build فشل عند `game-ci/unity-builder@v6`: الرخصة رجعت (`Successfully returned the entitlement license`) وبعدها `Docker run exited with code 1` من غير سطر `error CS` ولا `No space`. السبب لسه مش مسمّى. |
+| 53284107043 | 8fa6874 | شغال | ٢٠ خطوة في compile |
+| 53284219839 · 53284351266 | af2bd49 · 79f5cef | **اتلغوا** | `steps=0` — كانوا مستنيين على مجموعة `unity-license`، والجوب الأحدث دخل فشالهم |
