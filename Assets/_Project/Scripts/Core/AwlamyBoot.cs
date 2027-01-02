@@ -5,6 +5,8 @@
 using System.Collections;
 using Awlamy.Net;
 using Awlamy.Player;
+using Awlamy.BattleRoyale.DeathBox;
+using Mirror;
 using UnityEngine;
 
 namespace Awlamy.Core
@@ -28,6 +30,9 @@ namespace Awlamy.Core
 
             // ٢. فحص التحديث — بيتنادى مرة واحدة، ولما الاتصال يبقى جاهز
             StartCoroutine(UpdateGateRoutine());
+
+            // ٤. صندوق الموت — لازم instance على السيرفر، ومحدش كان بيعمله
+            StartCoroutine(DeathBoxRoutine());
         }
 
         void Start()
@@ -35,6 +40,27 @@ namespace Awlamy.Core
             // ٣. ضبط الحركة — الحركة بتتقاس على اللي في المشهد، فلازم بعد ما المشهد يجهز
             MovementTuning.ApplyToAll();
             Debug.Log("BOOT movement_tuning applied=1");
+        }
+
+        IEnumerator DeathBoxRoutine()
+        {
+            // الصندوق بيشتغل على السيرفر بس. بنستنى الـserver يبدأ.
+            float waited = 0f;
+            while (waited < 60f)
+            {
+                if (NetworkServer.active) break;
+                waited += 1f;
+                yield return new WaitForSeconds(1f);
+            }
+
+            if (!NetworkServer.active) { Debug.Log("BOOT deathbox SKIP :: مفيش سيرفر"); yield break; }
+            if (DeathBoxSpawner.Instance != null) { Debug.Log("BOOT deathbox already=1"); yield break; }
+
+            var go = new GameObject("DeathBoxSpawner");
+            go.AddComponent<NetworkIdentity>();
+            go.AddComponent<DeathBoxSpawner>();
+            NetworkServer.Spawn(go);
+            Debug.Log("BOOT deathbox spawned=1");
         }
 
         IEnumerator UpdateGateRoutine()
