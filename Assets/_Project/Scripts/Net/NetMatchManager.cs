@@ -158,10 +158,48 @@ namespace Awlamy.Net
         }
 
         // ── النقل ──────────────────────────────────────────────────────
+        [Header("عنوان الهوست")]
+        [Tooltip("عنوان يبدأ منه الهوست. فاضي = عنوان الغرفة، وبعده أول IPv4 في الشبكة المحلية.")]
+        [SerializeField] private string _hostAddressOverride;
+
+        /// <summary>ترتيب الحل: الإعداد ← عنوان الغرفة ← أول IPv4 محلي. مفيش عنوان = فشل مكتوب.</summary>
+        private string ResolveHostAddress(string roomAddress)
+        {
+            if (!string.IsNullOrWhiteSpace(_hostAddressOverride)) return _hostAddressOverride.Trim();
+            if (!string.IsNullOrWhiteSpace(roomAddress)) return roomAddress.Trim();
+            try
+            {
+                foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
+                    if (ni.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Loopback) continue;
+                    foreach (var ua in ni.GetIPProperties().UnicastAddresses)
+                    {
+                        var ip = ua.Address;
+                        if (ip.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) continue;
+                        if (System.Net.IPAddress.IsLoopback(ip)) continue;
+                        return ip.ToString();
+                    }
+                }
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning($"[NetMatchManager] HOST_ADDRESS_SCAN_FAILED {e.GetType().Name}: {e.Message}");
+            }
+            return null;
+        }
+
         private void StartHost(LobbyRoom room)
         {
             var nm = NetworkManager.singleton;
-            nm.networkAddress = "localhost";
+            var addr = ResolveHostAddress(room != null ? room.address : null);
+            if (string.IsNullOrEmpty(addr))
+            {
+                Debug.LogError("[NetMatchManager] HOST_ADDRESS_MISSING — مفيش _hostAddressOverride ولا عنوان في الغرفة ولا IPv4 في الشبكة المحلية. الهوست مبدأش.");
+                return;
+            }
+            nm.networkAddress = addr;
+            Debug.Log($"[NetMatchManager] HOST_ADDRESS={addr}");
             nm.StartHost();
             // البذرة بيتولدها الهوست وبتوصل للباقي من الريلاي
             MapSeed = Random.Range(1, int.MaxValue);
