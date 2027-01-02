@@ -58,6 +58,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 gates/gate.py .
+          echo "--- بوابات ٤-٩ (REPORT) ---"
+          python3 gates/gates2.py .
 
       - name: بوابة سكربتات الوركفلو (#٧٣)
         run: |
