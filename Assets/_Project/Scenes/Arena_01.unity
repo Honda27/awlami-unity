@@ -67207,7 +67207,6 @@ GameObject:
   - component: {fileID: 837796049}
   - component: {fileID: 837796048}
   - component: {fileID: 837796051}
-  - component: {fileID: 837796052}
   - component: {fileID: 837796053}
   - component: {fileID: 837796054}
   m_Layer: 5
@@ -67311,20 +67310,6 @@ MonoBehaviour:
   _playerArrowFull: {fileID: 1519663644}
   _currentZoneRingFull: {fileID: 565035040}
   _nextZoneRingFull: {fileID: 63671190}
---- !u!114 &837796052
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 837796046}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Padding: {x: 0, y: 0, z: 0, w: 0}
-  m_Softness: {x: 0, y: 0}
 --- !u!114 &837796053
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -80536,7 +80521,7 @@ Terrain:
   m_StaticShadowCaster: 0
   m_IgnoreQualitySettings: 0
   m_ReflectionProbeUsage: 0
-  m_MaterialTemplate: {fileID: 2100000, guid: 594ea882c5a793440b60ff72d896021e, type: 2}
+  m_MaterialTemplate: {fileID: 2100000, guid: b8b309b499f9d104baca1fbf190fd575, type: 2}
   m_BakeLightProbesForTrees: 1
   m_PreserveTreePrototypeLayers: 0
   m_DeringLightProbesForTrees: 1
@@ -91914,7 +91899,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1146782112}
-  - component: {fileID: 1146782114}
   - component: {fileID: 1146782113}
   m_Layer: 5
   m_Name: KillFeedPanel
@@ -91959,32 +91943,6 @@ MonoBehaviour:
   _killFeedPanel: {fileID: 1146782112}
   _maxItems: 5
   _fadeDuration: 5
---- !u!114 &1146782114
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1146782111}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Padding:
-    m_Left: 0
-    m_Right: 0
-    m_Top: 0
-    m_Bottom: 0
-  m_ChildAlignment: 0
-  m_Spacing: 5
-  m_ChildForceExpandWidth: 1
-  m_ChildForceExpandHeight: 1
-  m_ChildControlWidth: 0
-  m_ChildControlHeight: 0
-  m_ChildScaleWidth: 0
-  m_ChildScaleHeight: 0
-  m_ReverseArrangement: 0
 --- !u!1001 &1147631351
 PrefabInstance:
   m_ObjectHideFlags: 0

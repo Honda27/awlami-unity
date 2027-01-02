@@ -122,7 +122,7 @@ public class ZoneManager : SceneSingleton<ZoneManager>
         var found = GameObject.FindGameObjectsWithTag("Bot");
         _botBuffer.Clear();
         _botBuffer.AddRange(found);
-        foreach (var bot in _botBuffer)
+        foreach (var bot in found)
         {
             if (bot == null) continue;
             float dist = Vector3.Distance(
