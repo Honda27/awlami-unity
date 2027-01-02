@@ -41,12 +41,14 @@ namespace Awlamy.EditorTools
             }
 
             // المدى العربي + أرقام عربية: بيتحقق إن الخط فيه الحروف فعلًا
-            var ranges = new List<uint>();
-            for (uint c = 0x0600; c <= 0x06FF; c++) ranges.Add(c);
-            for (uint c = 0x0660; c <= 0x0669; c++) ranges.Add(c);
+            // TMP 3.0.7: نسخة uint[] بتاخد (uint[]، uint[]) أو (uint[]، bool) — مفيش (uint[]، out string).
+            // النسخة اللي بتقبل out string هي اللي بتاخد string، فبنبني النص من نفس المدى.
+            var sb = new System.Text.StringBuilder();
+            for (uint c = 0x0600; c <= 0x06FF; c++) sb.Append((char)c);
+            for (uint c = 0x0660; c <= 0x0669; c++) sb.Append((char)c);
             int added = 0;
             if (existing.atlasPopulationMode == AtlasPopulationMode.Dynamic)
-                existing.TryAddCharacters(ranges.ToArray(), out string missing);
+                existing.TryAddCharacters(sb.ToString(), out string missing);
             added = existing.characterTable != null ? existing.characterTable.Count : 0;
 
             var settings = AssetDatabase.LoadAssetAtPath<TMP_Settings>(SETTINGS);

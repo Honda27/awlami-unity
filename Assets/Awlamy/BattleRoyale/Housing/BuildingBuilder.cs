@@ -67,7 +67,13 @@ namespace Awlamy.BattleRoyale.Housing
             for (int f = 0; f < spec.Floors; f++)
                 BuildFloor(spec, f);
 
-            var kinds = BuildingFurniture.KindsFor(spec.Key);
+            var table = BuildingFurniture.KindsFor(spec.Key);
+            if (table.Length != Plan.Rooms.Count)
+                Debug.LogError("BF_ROOMS type=" + spec.Key + " table=" + table.Length + " plan=" + Plan.Rooms.Count);
+            // مصفوفة بعدد الأوض بالظبط — الجدول لو أقصر، آخر نوع بيتكرر بدل ما يحصل IndexOutOfRange
+            var kinds = new string[Plan.Rooms.Count];
+            for (int i = 0; i < kinds.Length; i++)
+                kinds[i] = i < table.Length ? table[i] : (table.Length > 0 ? table[table.Length - 1] : "living");
             for (int i = 0; i < Plan.Rooms.Count; i++)
             {
                 int per = BuildingFurniture.PiecesFor(kinds[i]);
