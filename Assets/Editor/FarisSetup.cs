@@ -15,7 +15,7 @@ namespace Awlamy.EditorTools
     public static class FarisSetup
     {
         const string DIR = "Assets/_Project/Characters/FARIS";
-        const string FBX = DIR + "/FARIS_tex20.fbx";
+        const string FBX = DIR + "/FARIS_tex31.fbx";
         const string BADGE_TEX = DIR + "/awlamy_badge.png";
         const string URP_LIT = "Universal Render Pipeline/Lit";
         const string BADGE_MAT = "M_AwlamyBadge";
@@ -86,6 +86,37 @@ namespace Awlamy.EditorTools
                 }
                 EditorUtility.SetDirty(mat);
             }
+
+            // ٤) الكليبات: كل كليب في المشروع لازم كل منحنياته تلاقي مسار في الريج.
+            // الرقم من الاستيراد نفسه، مش من ملف نصوص.
+            int cOk = 0, cBad = 0, cEmpty = 0, cBindings = 0, bones = 0;
+            string firstBad = "";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(FBX);
+            if (model != null)
+            {
+                bones = model.GetComponentsInChildren<Transform>(true).Length;
+                var paths = new System.Collections.Generic.HashSet<string>();
+                foreach (var t in model.GetComponentsInChildren<Transform>(true))
+                    paths.Add(AnimationUtility.CalculateTransformPath(t, model.transform));
+                foreach (var g in AssetDatabase.FindAssets("t:AnimationClip", new[] { "Assets/_Project/Animations" }))
+                {
+                    var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(AssetDatabase.GUIDToAssetPath(g));
+                    if (clip == null) continue;
+                    var binds = AnimationUtility.GetCurveBindings(clip);
+                    cBindings += binds.Length;
+                    if (binds.Length == 0) { cEmpty++; if (firstBad.Length == 0) firstBad = clip.name + "(no_curves)"; continue; }
+                    bool all = true;
+                    foreach (var b in binds)
+                    {
+                        if (string.IsNullOrEmpty(b.path)) continue;
+                        if (!paths.Contains(b.path)) { all = false; break; }
+                    }
+                    if (all) cOk++; else { cBad++; if (firstBad.Length == 0) firstBad = clip.name; }
+                }
+            }
+            string animType = mi != null ? mi.animationType.ToString() : "null";
+            Debug.Log($"GATE_FARIS_CLIPS ok={cOk} bad={cBad} empty={cEmpty} total={cOk + cBad + cEmpty} " +
+                      $"bindings={cBindings} bones={bones} anim_type={animType} first_bad={(firstBad == "" ? "-" : firstBad)}");
 
             Debug.Log($"GATE_FARIS materials={mats} badge_cutout={cutout} opaque={opaque} converted_to_urp={converted} " +
                       $"scale={(mi != null ? mi.globalScale : -1f)} scale_changed={scaleChanged} badge_alpha={(ti != null ? ti.alphaIsTransparency : false)}");
