@@ -30,3 +30,16 @@
 
 كلهم مسجلين `file:...tgz` في الـmanifest. سبب التحويل: `package.openupm.com` رجّع
 `ECONNRESET` في رنّين، والتصريف كان بيقف قبل ما يلمس أي كود.
+
+## نصوص الرخص اللي مكانت جوه التاربالات
+
+`com.cysharp.unitask` 2.5.12 و`com.crashkonijn.goap` 3.1.2 التاربال بتاعهم مفيهوش ملف رخصة،
+فنص الرخصة الأصلي اتنزّل من المستودع المصدر وحطّينا جنب التاربال في نفس المجلد:
+
+- `Packages/LICENSE-unity-unitask.txt` — MIT · © 2019 Yoshifumi Kawai / Cysharp, Inc.
+  المصدر: https://raw.githubusercontent.com/Cysharp/UniTask/master/LICENSE (١٬٠٩٨ بايت)
+- `Packages/LICENSE-goap.txt` — Apache License 2.0
+  المصدر: https://raw.githubusercontent.com/crashkonijn/GOAP/master/LICENSE (١١٬٣٥٧ بايت)
+
+`com.svermeulen.extenject` و`com.heroiclabs.nakama-unity` نص الرخصة جوّه التاربال نفسه
+(`package/LICENSE.txt` و`package/LICENSE.md`) فمش محتاجين نسخة برّه.
