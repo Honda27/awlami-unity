@@ -414,7 +414,9 @@ jobs:
       # 2027-01-02 (قياس): `max-parallel: 1` مع matrix من نوع «مصفوفة كائنات» بيكسر الجوب كله:
       # «Error when evaluating 'strategy' for job 'build' … A sequence was not expected»
       # (رن 53251140466). الـconcurrency فوق بيسلسل بدونه. اتشال بعد قياس، مش باستنتاج.
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+      # 2027-01-02 (قياس): fromJSON بيرجّع مصفوفة كائنات، وGitHub بيرفضها في matrix مباشرة:
+      # «A sequence was not expected» (رنز 53251140466 و53252340241). الصيغة المدعومة للمصفوفة هي include.
+      include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     permissions:
       contents: read
     steps:
