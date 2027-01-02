@@ -835,3 +835,5 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 - **مفيش إلغاء ومفيش دفع إلا بعد قراءة الحالة في نفس اللحظة.** أي رن `in_progress` بيتساب.
 - **الملفات اللي تتنقل في التنضيف أصول بس** (صور · موديلات · مشاهد). أي `.cs` يفضل مكانه، وتكرار الكود يتصلح بالكود مش بالنقل — النقل كسر `CS0246` مرتين (ItemData · Inventory).
 - **الأثاث القديم ميتشالش من الريبو** — يتشال من المانيفست/المشهد بس.
+- **قاعدة:** قبل أي `git add -A` — `git status --short | grep -E '^\s*M.*\.github/'` ولو فيه ملف وركفلو متعدّل يتشال من الكوميت. الدفع بيترفض: `refusing to allow a PAT to update workflow ... without workflow scope`.
+- **قاعدة:** أي اسم نوع/خاصية من كلام أي حد يتأكد من الـAPI قبل ما يدخل كود. `ModelImporterAnimationType.Humanoid` مش موجودة — الصح `.Human` (CS0117 · رن 53287197308).
