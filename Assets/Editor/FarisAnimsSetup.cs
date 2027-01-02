@@ -158,6 +158,6 @@ namespace Awlamy.EditorTools
             }
             finally { Object.DestroyImmediate(go); }
         }
-        }
     }
 }
+#endif
