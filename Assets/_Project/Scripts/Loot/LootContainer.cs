@@ -22,8 +22,23 @@ namespace Awlamy.Loot
         LootRoller = 4, LootRollerCargo = 5, LootBunker = 6, Mrvn = 7, CargoBot = 8, SecretSlot = 9
     }
 
-    public class LootContainer : NetworkBehaviour
+    // ٢ يناير: الكونتينر بقى هدف ضرر. ServerDamageMrvn كان صفر مستدعي —
+    // يعني صندوق MRVN (٢٠٠ صحة) عمره ما بيتضرب. دلوقتي الضرر بيوصله من مسار الضرر العادي.
+    public class LootContainer : NetworkBehaviour, IDamageable
     {
+        public bool IsAlive => _kind != ContainerKind.Mrvn || _mrvnHealth > 0;
+
+        public void ApplyDamage(in DamageInfo info)
+        {
+            if (!isServer) return;
+            if (_kind != ContainerKind.Mrvn)
+            {
+                Debug.Log($"LOOTBOX_DAMAGE_IGNORED kind={_kind} amount={info.Amount:F1}");
+                return;
+            }
+            ServerDamageMrvn(Mathf.RoundToInt(info.Amount), info.AttackerId);
+        }
+
         [Header("النوع")]
         [SerializeField] private ContainerKind _kind = ContainerKind.SupplyBin;
         [SerializeField] private LootTier _tier = LootTier.Basic;
