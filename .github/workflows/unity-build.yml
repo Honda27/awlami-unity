@@ -317,7 +317,9 @@ jobs:
       - id: m
         env:
           # push مالوش مدخلات: يمشي arm64 (جهاز اللاعب) بدل الستة كلهم.
-          ONLY: ${{ github.event_name == 'push' && 'arm64,x86_64' || inputs.onlyArch }}
+          # 2027-01-02 (المدقق): x86_64 في يونتي ٢٠٢٢٫٣ لـChromeOS ومش مدعومة على المحاكيات —
+          # مسار التليفون arm64 (+ ARMv7 للأجهزة القديمة).
+          ONLY: ${{ github.event_name == 'push' && 'arm64,armeabi-v7a' || inputs.onlyArch }}
           EXPORT: ${{ github.event_name == 'push' && 'androidPackage' || inputs.exportType }}
         run: |
           set -euo pipefail
