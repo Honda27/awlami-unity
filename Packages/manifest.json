@@ -76,7 +76,7 @@
     "com.unity.visualeffectgraph": "14.0.12",
     "com.unity.visualscripting": "1.9.4",
     "com.veriorpies.parrelsync": "https://github.com/VeriorPies/ParrelSync.git?path=/ParrelSync",
-    "com.nosuchstudio.rtltmpro": "https://github.com/hk1ll3r/RTLTMPro.git?path=/UPMPackage"
+    "com.nosuchstudio.rtltmpro": "https://github.com/hk1ll3r/RTLTMPro.git?path=/UPMPackage#v3.4.5"
   },
   "scopedRegistries": [
     {
