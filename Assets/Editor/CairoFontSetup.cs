@@ -14,15 +14,26 @@ namespace Awlamy.EditorTools
     /// </summary>
     public static class CairoFontSetup
     {
-        const string TTF = "Assets/_Project/Fonts/Cairo-Regular.ttf";
+        // ٢ يناير: العناوين بقت على Cairo Variable (اللي جه في حزمة الخطوط)،
+        // ولو الأصل مش موجود بنرجع لـCairo-Regular بدل ما البوابة تفشل.
+        const string TTF_VAR = "Assets/Resources/Fonts/Cairo-Variable.ttf";
+        const string TTF_FALLBACK = "Assets/_Project/Fonts/Cairo-Regular.ttf";
         const string OUT = "Assets/_Project/Fonts/Cairo SDF.asset";
         const string SETTINGS = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
 
         [MenuItem("Awlamy/UI/Build Cairo TMP Font")]
         public static void Apply()
         {
-            var font = AssetDatabase.LoadAssetAtPath<Font>(TTF);
-            if (font == null) { Debug.LogError("GATE_FONT cairo_ttf=missing " + TTF); return; }
+            var font = AssetDatabase.LoadAssetAtPath<Font>(TTF_VAR);
+            string used = TTF_VAR;
+            if (font == null)
+            {
+                font = AssetDatabase.LoadAssetAtPath<Font>(TTF_FALLBACK);
+                used = TTF_FALLBACK;
+                Debug.Log("GATE_FONT cairo_variable=missing fallback=" + TTF_FALLBACK);
+            }
+            if (font == null) { Debug.LogError("GATE_FONT cairo_ttf=missing " + TTF_VAR + " and " + TTF_FALLBACK); return; }
+            Debug.Log("GATE_FONT cairo_source=" + used);
 
             var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(OUT);
             // ٢ يناير: الأطلس ٢٠٤٨ كان بيمتلئ، فالإضافة بترجع صفر و١٥٣ حرف عربي مش موجود.
