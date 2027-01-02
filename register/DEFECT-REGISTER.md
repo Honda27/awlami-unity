@@ -717,3 +717,17 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 | `Zone/ZoneController.cs` | 109 · 121 | CS0246 · CS0103 | `MatchBuildSettings` و`NetBridge` — ناقص `using Awlamy.Core` و`using Awlamy.Net` |
 
 اتصلحوا في `bd628cd` · `8fe1f17` · `d7c3f3a` · `cdded27` · `51748c4`.
+
+### سطور الرنز ٢٠٢٧-٠١-٠٢ (تكملة ٢)
+
+| الرن | الفرع/الكوميت | النتيجة | السبب المقيس |
+|---|---|---|---|
+| 53239986991 | main bcc4be5 | **ملغي** | مجموعة كونكرنسي واحدة `unity-build` — جيت هب ألغى المستني |
+| 53239987015 | main bcc4be5 | **فشل** | وظيفة `farm` (استدعاء `uses` + matrix) ما اتولدتش — `jobs=0` |
+| 53240284890 | main a2c0c5a | **فشل** | نفس السبب: `jobs=0`، `farm-status` بس اللي اشتغل |
+| 53240364019 | main 8c4e23e | **فشل** — `unity build` | ١٥٦ سطر `error CS` — أولها `DataService.cs(100,40) CS1061` |
+| 53240411720 | main 8ea39c2 | **فشل** — `unity build` | ١٥٦ سطر `error CS` — نفس أول خطأ |
+| 53240490156 | main 355a1a9 | **فشل** — `unity build` | ١٦٩ سطر — أولها `LeaderboardService.cs(61,29) CS0029` |
+| 53240852368 | main f78ae16 | **فشل** — `unity build` | ١٦٨ سطر — نفس أول خطأ |
+| 53240531073 | main ac5d85b | **فشل** — `unity build` | ٢٨ سطر · **١٤ خطأ فريد** (الجدول فوق) · `GATE unity_exit=1 method=ulf` — الرخصة عدّت |
+| 53241076148 | compile/ranked-currency 9bf9eb5 | **فشل** — `unity build` | ١٤ خطأ فريد، **نفسهم بالحرف** → الملفين المضافين سليمين |
