@@ -7,6 +7,8 @@
 // كان ٢٥٠ (خريطة ٥٠٠ من مصدر Godot) والخريطة الحقيقية ٨٠٠، فالزون كان بيغطي ٢٨٪ بدل ٧٢٪.
 using Mirror;
 using UnityEngine;
+using Awlamy.Core;
+using Awlamy.Net;
 
 /// <summary>
 /// تحكم المنطقة الآمنة — أرقام المصدر (main.gd) بالنص:
