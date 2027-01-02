@@ -16,8 +16,24 @@ namespace Awlamy.EditorTools
     {
         const string CHAIR = "Assets/StreamingAssets/Furniture/Chair_1.glb";
 
-        [MenuItem("Awlamy/Furniture/Measure Chair_1")]
-        public static void MeasureChair() { Measure(CHAIR, "Chair_1", 0.900f); }
+        const string FURN = "Assets/StreamingAssets/Furniture/";
+
+        // المتوقع = الارتفاع بالمتر من مانيفست الحزمة
+        static readonly (string file, string label, float height)[] All =
+        {
+            ("Chair_1.glb",              "Chair_1",      0.900f),
+            ("table-120x75x80.glb",      "table",        0.750f),
+            ("drawer-unit-80x90x45.glb", "drawer_unit",  0.900f),
+            ("bed-single-90x55x190.glb", "bed_single",   0.550f),
+        };
+
+        [MenuItem("Awlamy/Furniture/Measure All")]
+        public static void MeasureAll()
+        {
+            foreach (var (file, label, h) in All) Measure(FURN + file, label, h);
+        }
+
+        public static void MeasureChair() { MeasureAll(); }
 
         public static void Measure(string path, string label, float expectedMeters)
         {
@@ -85,7 +101,8 @@ namespace Awlamy.EditorTools
                       $"nodes={scales.Count} accessors_used={used} " +
                       $"size_m=({size.x.ToString("0.###")},{size.y.ToString("0.###")},{size.z.ToString("0.###")}) " +
                       $"height_m={height.ToString("0.###")} length_m={length.ToString("0.###")} " +
-                      $"expected={expectedMeters.ToString("0.###")} diff_m={diff.ToString("0.###")}");
+                      $"expected={expectedMeters.ToString("0.###")} diff_m={diff.ToString("0.###")} " +
+                      $"verdict={(diff <= expectedMeters * 0.10f ? "OK" : "OFF")}");
         }
     }
 }

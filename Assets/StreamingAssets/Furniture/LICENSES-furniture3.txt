@@ -1,0 +1,32 @@
+ASSET LICENCES — 3 furniture models (zone furniture batch)
+Generated: 2027-01-02
+
+1) table-120x75x80.glb  —  Poly Haven, "wooden_table_02", author Fran Calvente
+   Licence: CC0 1.0 Universal
+   https://creativecommons.org/publicdomain/zero/1.0/
+   Source page: https://polyhaven.com/a/wooden_table_02
+   Licence page: https://polyhaven.com/license
+   Verbatim from the licence page:
+   "Our assets are all licensed as CC0, which is effectively Public Domain even in jurisdictions that do not support the Public Domain."
+
+2) drawer-unit-80x90x45.glb  —  Quaternius, House Interior / Furniture pack
+   Licence: CC0 1.0 Universal
+   https://creativecommons.org/publicdomain/zero/1.0/
+   Pack page: https://quaternius.com/packs/ultimatefurniture.html  (the page shows the licence badge "CC0" linking to the CC0 deed)
+   FAQ: https://quaternius.com/faq.html
+   Verbatim from the FAQ:
+   "Can these assets be used in commercial projects? Yes, each kit uses either CC0 or the QAL License."
+   Per-model record in the mirror's metadata (models.json / everyday.json): madeBy "Quaternius", license "CC0-1.0".
+
+3) bed-single-90x55x190.glb  —  Quaternius, House Interior / Furniture pack
+   Licence: CC0 1.0 Universal
+   https://creativecommons.org/publicdomain/zero/1.0/
+   Pack page: https://quaternius.com/packs/ultimatefurniture.html
+   FAQ: https://quaternius.com/faq.html
+   Verbatim from the FAQ:
+   "Can these assets be used in commercial projects? Yes, each kit uses either CC0 or the QAL License."
+   Per-model record in the mirror's metadata: madeBy "Quaternius", license "CC0-1.0".
+
+Notes:
+- No attribution is required for any of the three. The lines above are the evidence, not an obligation.
+- Nothing here was purchased, and no account was created on any site.
