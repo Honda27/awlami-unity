@@ -845,3 +845,10 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 - **أصول ١:** `a717e39` — 161 ملف · 10,331,748 بايت (88 glb · 55 fbx · 10 jpg · 3 png · 2 hdr · 2 txt · 1 csv) تحت `Assets/Vendor/<المصدر>/`.
 - **أصول ٢:** `a20d6da` — 416 ملف · 6,445,735 بايت (292 ogg · 120 fbx · 4 txt) + `SOURCES.csv` مدموج 161 → 577 سطر (إضافة بس، صفر سطر قديم اتمسح).
 - **2027-01-02 · ميرور: `NetworkManager has a NetworkIdentity component`** — `Assets/_Project/Scenes/Arena_01.unity` · أوبجكت **`Network`** (fileID `5511223344556677889`) كان عليه ٦ كومبوننتس منهم `NetworkManager` (`…891`) و`NetworkIdentity` (`…893`). ميرور نفسه بيقول إن ده بيعطّل أوبجكت مدير الشبكة. **الإصلاح:** الكومبوننت `…893` اتشال (بلوك 17 سطر + سطر مرجعه من `m_Component`)؛ الأوبجكت والمشهد وباقي الـ4 كومبوننتس زي ما هما — 6 → 5 كومبوننتس، وصفر ذكر متبقي للـfileID في الملف. الدليل قبل: ٣ سطور في لوج رن `53339843823` (17640 · 29511 · 29608).
+
+## ٢ يناير ٢٠٢٧ — المكوّنات الميتة (dead-files-60)
+المنهج: قبل أي تحطيط، بحث عن `RuntimeInitializeOnLoadMethod` في كل ملف — اللي بيعمل نفسه وقت التشغيل مش بيتحط (وإلا يبقى نسختين).
+- **١٨ مكوّن بيعمل نفسه** — مش محتاجين مكان: منهم `AwlamyCombatHud` و`AwlamyDownedHud` (بيسجّلوا على `sceneLoaded` وبيعملوا الـCanvas بالكود).
+- **اتحطوا في مشهد (١٠):** `ResultsHero` → `Results.unity` · `LoadingTips` → `Boot.unity` · `FriendsPanel` · `MissionScreen` · `SupportScreen` · `UpgradeCostPreview` · `GraphicsSplitPreview` · `CharacterLayerPreview` → `Lobby.unity` (الـCanvas موجود) · `ProgressHud` · `ServerTime` → `Arena_01.unity`.
+- **لسه (١):** `Vehicles/DemoScripts/CameraFollow.cs` — سكربت ديمو للمركبة، لازم يتحط على جسم مركبة مش على الجذر؛ مفيش مركبة في `Arena_01` حاليًا، فتحطيطه على الجذر هيحرّك الكاميرا غلط.
+- **٢٠ خدمة/ستاتيك** (منهم `AuthService` · `UIManager` · `PlayerChoices` · `QueueClient` · `HealStrategy` · `ShieldRechargeStrategy` + ٧ سكربتات إديتور + تست + SO) — دول مش مكوّنات مشهد؛ اللي محتاج تنفيذ بيتنادى من الكود.
