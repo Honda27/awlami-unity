@@ -17,6 +17,10 @@ on:
           - androidPackage
           - androidAppBundle
         default: androidPackage
+      deviceTest:
+        description: 'جوب المحاكي — متخطى افتراضيًا. يونتي 2022.3 مش بتدعم محاكيات أندرويد، والمحاكي x86_64 مسار ميت'
+        type: boolean
+        default: false
 # بناءين ما يتزاحموش — ومفيش إلغاء تلقائي لأي بناء شغال
 concurrency:
   group: unity-build
@@ -218,12 +222,6 @@ jobs:
     runs-on: ubuntu-latest
     # سقف على الجوب كله. الخطوة لوحدها ١٨٠، فالجوب لازم يبقى أوسع منها.
     timeout-minutes: 200
-    # نسختين من نفس الكوميت: arm64 للجهاز الحقيقي (المنشور)، وx86_64 لرنر الاختبار.
-    # رنر جيتهاب x86_64 ومفيش صورة محاكي arm64 بتشتغل عليه، فالمحاكي لازم x86_64.
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [arm64, x86_64]
     permissions:
       contents: read
     steps:
@@ -348,7 +346,6 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           AWLAMI_VERSION_CODE: ${{ inputs.androidVersionCode }}
-          AWLAMI_TARGET_ARCH: ${{ matrix.arch }}
           AWLAMI_KEYSTORE_PATH: /github/workspace/awlami.keystore
           AWLAMI_KEYSTORE_PASSWORD: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
           ZONE_KEYSTORE_ALIAS: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
@@ -357,12 +354,12 @@ jobs:
           targetPlatform: Android
           unityVersion: 2022.3.62f3
           buildMethod: BuildScript.BuildAndroid
-          # رقم النسخة والمعمارية بيتمرروا كأرجومنتس: متغيرات الـenv مش بتعدّي حد الكونتينر.
+          # رقم النسخة بيتمرر كأرجومنت: متغيرات الـenv مش بتعدّي حد الكونتينر.
           # الفاضي = 300 + رقم الرن (المنشور على تليفونه 306، فـ18 كان بيرفض التحديث).
+          # المعمارية arm64 بس — دي نسخة التليفون. x86_64 في يونتي 2022.3 لـChromeOS فقط.
           customParameters: >-
             -logFile /github/workspace/build/unity-editor.log
             -awlamiVersionCode ${{ steps.vc.outputs.code }}
-            -awlamiTargetArch ${{ matrix.arch }}
           androidExportType: ${{ inputs.exportType }}
           # رمز التنقيح بيتشال: أرتفاكت أصغر وقرص أرحم (مفيش كود لعبة اتغير)
           androidSymbolType: none
@@ -410,7 +407,7 @@ jobs:
         if: failure() && steps.redact.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: build-fail-log-${{ matrix.arch }}
+          name: build-fail-log
           path: build/unity-editor.redacted.log
           if-no-files-found: warn
           retention-days: 14
@@ -484,7 +481,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: inputs.cleanup_only != true
         with:
-          name: build-Android-${{ matrix.arch }}
+          name: build-Android
           # الـAPK بس. اللوج بيتطبع مخفي في خطوة build errors وبيترفع مخفي في build-fail-log.
           path: build/**/*.apk
 
@@ -504,12 +501,14 @@ jobs:
           echo "=================================================="
 
   # بوابة الجهاز: نفس الكوميت على محاكي أندرويد. مفيش "شغال" من غير فريم من هنا.
-  # رنر جيتهاب x86_64، فالمحاكي x86_64 وبياخد نسخة x86_64 من نفس الكوميت.
-  # نسخة arm64 هي اللي تتنشر على التليفون؛ الاتنين من نفس المصدر ونفس الكوميت.
+  # مقفولة افتراضيًا (input deviceTest) — المسار ده ميت مع يونتي 2022.3.
   device:
     needs: build
-    # مفيش APK في cleanup_only ولا مع AAB — الجوب بيتخطى بدل ما يفشل على artifact فاضي
-    if: inputs.cleanup_only != true && inputs.exportType == 'androidPackage'
+    # متخطى افتراضيًا. السبب: يونتي 2022.3 بتقول إن x86_64 مدعوم على ChromeOS بس،
+    # وإن يونتي مش بتدعم محاكيات أندرويد أصلًا. تشغيله على محاكي = رنر محروق وBLOCKED
+    # مش نتيجة. الاختبار الحقيقي: APK arm64 على تليفون. مسار Firebase جاهز في
+    # ci/firebase-testlab.sh (محتاج حساب ومفاتيح وموافقة — مش متشغّل).
+    if: inputs.deviceTest == true && inputs.cleanup_only != true && inputs.exportType == 'androidPackage'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -522,7 +521,7 @@ jobs:
       - name: نزّل الـAPK من جوب البناء
         uses: actions/download-artifact@v4
         with:
-          name: build-Android-x86_64
+          name: build-Android
           path: apk
       - name: حدد الـAPK وطبع بصمته
         id: apk
@@ -544,7 +543,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
-          arch: x86_64
+          arch: arm64-v8a
           target: google_apis
           profile: pixel_5
           disable-animations: true
