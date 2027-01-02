@@ -11,7 +11,9 @@ def check(name, expected, actual, tol=0.01):
 
 # ── ألوان الواجهة: بتتقرا من DesignSystem.cs وبتتحاكم على معيار WCAG ──
 import os, re, sys
-ROOT = sys.argv[1] if len(sys.argv) > 1 else "/workspace/awlami-unity"
+# الجذر من مكان السكربت نفسه: tools/ جوه الريبو. المسار الثابت /workspace/awlami-unity
+# كان بيشتغل جوه دوكر بس، وعلى الـrunner بيفشل بـFileNotFoundError (رن 53297549924، الخطوة ١٠).
+ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DS = os.path.join(ROOT, "Assets/_Project/Scripts/UI/Design/DesignSystem.cs")
 src = open(DS, encoding="utf-8").read()
 def hexof(name):
