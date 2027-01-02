@@ -365,8 +365,13 @@ public class VegetationBuilder : MonoBehaviour
     private static Material MakeMat(Color c)
     {
         var sh = Shader.Find("Universal Render Pipeline/Lit");
-        if (sh == null) sh = Shader.Find("Standard");
+        if (sh == null)
+        {
+            Awlamy.Core.Mark.Line("SHADER_MISSING name=Universal Render Pipeline/Lit — ضيفه في Graphics Settings → Always Included Shaders");
+            sh = Shader.Find("Sprites/Default");   // مضمون موجود، وأحسن من Standard (ماجنتا تحت URP)
+        }
         var m = new Material(sh) { color = c };
+        m.enableInstancing = true;                      // 2027-01-02: DrawMeshInstanced بيرفض مادة من غيرها
         return m;
     }
 }

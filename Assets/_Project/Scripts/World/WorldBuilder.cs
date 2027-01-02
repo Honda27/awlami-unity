@@ -73,7 +73,11 @@ public class WorldBuilder : MonoBehaviour
             return;
         }
         var shader = Shader.Find("Universal Render Pipeline/Lit");
-        if (shader == null) shader = Shader.Find("Standard");
+        if (shader == null)
+        {
+            Awlamy.Core.Mark.Line("SHADER_MISSING name=Universal Render Pipeline/Lit — ضيفه في Graphics Settings → Always Included Shaders");
+            shader = Shader.Find("Sprites/Default");   // مضمون موجود، وأحسن من Standard (ماجنتا تحت URP)
+        }
         _groundMat = new Material(shader);
         _groundMat.color = new Color(0.42f, 0.46f, 0.32f);
         _groundMat.name = "GroundMat";
