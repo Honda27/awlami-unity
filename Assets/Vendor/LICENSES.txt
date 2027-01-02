@@ -1,0 +1,16 @@
+ASSETS/VENDOR — licences (2027-01-02)
+
+Kenney (MiniCharacters · Blaster · MiniArena) — CC0 1.0
+  https://kenney.nl/support — "Yes, all game assets on the asset pages are public domain licensed (CC0)."
+  Textures are shared per kit: <Kit>/Textures/colormap.png (referenced by the GLB files).
+
+Poly Haven (Skies) — CC0 1.0
+  https://polyhaven.com/license — "Our assets are all licensed as CC0, which is effectively Public Domain even in jurisdictions that do not support the Public Domain."
+
+ambientCG (Ground037 · Metal032 · Wood066) — CC0 1.0
+  https://docs.ambientcg.com/license/ — "All ambientCG assets are provided under the Creative Commons CC0 1.0"
+
+Quaternius (Ultimate Guns, 55 FBX) — CC0 1.0
+  https://opengameart.org/content/low-poly-guns-pack — License(s): CC0
+
+Nothing here needs attribution. No account was created and nothing was purchased.
