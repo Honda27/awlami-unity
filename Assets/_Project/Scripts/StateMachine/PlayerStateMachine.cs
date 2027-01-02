@@ -37,6 +37,7 @@ public class PlayerStateMachine : NetworkBehaviour, IDamageable
     public bool IsAlive { get { return !_isDead; } }
     public void ApplyDamage(in DamageInfo info)
     {
+        if (!isServer) return;                  // 2027-01-02: الحساب سيرفر-سلطة، مش على العميل
         if (!IsAlive || !info.IsValid) return;
         TakeDamage(Mathf.RoundToInt(info.Amount), info.AttackerId);
     }
