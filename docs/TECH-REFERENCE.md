@@ -1,7 +1,60 @@
 # المرجع التقني الموحد — شبكة أولامي
 
 **المستشار التقني الثابت.** آخر تحديث: ٣١ ديسمبر ٢٠٢٦ · الإصدار: R4
+**فهرس القواعد في أول الملف · كل التقارير جوه نفس الملف.**
+
 **الجهة المرجعية:** كل وكيل في الشبكة (البناء · الاستوديو · الخريطة · الـHUD · الخامات · الأنيميشن · الويب · التطبيقات).
+
+
+## فهرس القواعد — ٤٥ قاعدة
+
+| # | القاعدة | العنوان |
+|---|---|---|
+| 1 | **R0.1** | كل بند فيه رقم. البند اللي مفيهوش رقم مش استشارة، بيتحوّل لمهمة قياس. |
+| 2 | **R0.2** | البوابة اللي نتيجتها «صفر مشاكل» لازم تثبت إنها **قرأت** المدخلات: تطب |
+| 3 | **R0.3** | القياس من **النسخة المنشورة** (الـAPK/الـpck)، مش من شجرة المشروع. |
+| 4 | **R0.4** | أي رقم ثابت في `print` مش قياس. القياس لازم يتغيّر لما الحاجة تتغيّر. |
+| 5 | **R0.5** | كل رقم معاه مصدره وسنته ونسخته. «أنا متأكد» مش مصدر. |
+| 6 | **R0.6** | ممنوع: مسح · ترقيع · لمس مفاتيح API · نشر · شرا. القرار ده مش قراري. |
+| 7 | **R0.7** | كل مرجع بيحمل الـcommit اللي اتبنى عليه، وأي عمود عددي بيتولد بسكربت م |
+| 8 | **R12.1** | الحالة المتزامنة تتحول NetworkVariable، والـRPC للأحداث بس. |
+| 9 | **R12.2** | من غير توقّع، كل ضغطة زرار بتتأخر ١٠٠ms على الأقل (٥٠ms ذهاب + ٥٠ms عو… |
+| 10 | **R12.3** | Workers (١٠ms CPU · ١٢٨MB) مش بتشغّل ناكاما. سيرفر اللعبة محتاج جهاز ش… |
+| 11 | **R13.1** | ناكاما = عملية شغالة دايمًا؛ مفيش سيرفر = مفيش ١٠٠ لاعب. |
+| 12 | **R14.1** | أي كود جديد يتقاس على الموجود؛ ملف حركة جديد في Update بيزوّد الدين مش… |
+| 13 | **R14.2** | أنريل مش خيار نقل: ١٬٧٨٥ ملف C# مقابل ٠ ملف Unreal = إعادة كتابة ١٠٠٪. |
+| 14 | **R15.1** | rig موحّد قبل أي استيراد حركة، وإلا كل حركة تحتاج إعادة توجيه. |
+| 15 | **R15.2** | مفيش خط إنتاج شخصيات — قرار: مولّد (MakeHuman) ولا مشترى (Quaternius/F… |
+| 16 | **R15.3** | كل حزمة أصول تتقاس بعدد الملفات + الحجم + هل ليها rig موحّد. |
+| 17 | **R15.4** | ممنوع نسيج فوق ٢k على الموبايل، والرقم يتكتب في import settings. |
+| 18 | **R15.5** | عدد المواد مقابل عدد الصور — الفرق = صور مش مستخدمة أو مواد مكررة. |
+| 19 | **R16.1** | كل أصل خارجي يتسجل: المصدر · الرخصة · المسار. |
+| 20 | **R16.2** | الرخصة تتكتب قبل الاستيراد مش بعده. |
+| 21 | **R16.3** | أي كلام عن أداء الرسم بلا RenderDoc = تخمين. |
+| 22 | **R16.4** | التأثيرات تتقاس: ملف + عدد الجزيئات. |
+| 23 | **R16.5** | كل شاشة جديدة تتكتب جنبها شاشة مرجعية. |
+| 24 | **R17.1** | مكافحة الغش |
+| 25 | **R17.2** | تحليلات وسلوك اللاعب |
+| 26 | **R17.3** | تتبّع الأعطال |
+| 27 | **R17.4** | التوطين |
+| 28 | **R17.5** | إتاحة الوصول |
+| 29 | **R17.6** | الدفع داخل اللعبة |
+| 30 | **R17.7** | الماتش ميكينج |
+| 31 | **R17.8** | حفظ سحابي |
+| 32 | **R17.9** | إعادة المشاهدة / المراقبة |
+| 33 | **R17.10** | اللايف-أوبس |
+| 34 | **R18.1** | قبل أي كلام عن «المشروع تقيل»، يتقاس اللي موصول بمشاهد البيلد واللي لأ… |
+| 35 | **R18.2** | أي إعداد بيشاور على مجلد فيه ~ = إعداد مش موجود (يونيتي بتتجاهل المجلد… |
+| 36 | **R18.3** | وزن الريبو ≠ وزن الـAPK. أي رقم حجم لازم يقول مقاس من إيه. |
+| 37 | **R19.1** | أي حكم على «حجم» يقول مقاس من إيه: ريبو ولا APK. وزن الريبو يتقاس من ا… |
+| 38 | **R19.2** | الديمو بتاع أي حزمة مشتراة بيتشال من مسار المشروع أو يتنقل لمجلد ~؛ مش… |
+| 39 | **R19.3** | ٦٠٪ من الريبو (٣١٣٫١ ميجا) مش بيوصل للاعب. أي شغل على «حجم المشروع» يب… |
+| 40 | **R20.1** | أي مكتبة بصفر using في Assets/_Project = ميتة؛ وزنها يتحول لقرار في نف… |
+| 41 | **R20.2** | باكدج في manifest.json بصفر استخدام = باكدج بلا سبب. |
+| 42 | **R20.3** | مكتبتين شبكة في مشروع واحد = مسارين للحالة المتزامنة، وR12.1 مستحيلة. |
+| 43 | **R21.1** | مكتبة شبكة واحدة في المشروع. التانية تتنقل لمجلد ~ (يفضل تفضل في الريب… |
+| 44 | **R21.2** | الباكدج اللي بيتشال من manifest.json لازم خطوة الربط بتاعته تتحول من F… |
+| 45 | **R21.3** | «فرق وقت الترجمة» رقم لازم يتقاس ببناء، مش يتقدّر. اللي يتقال قبل البن… |
 
 ---
 
@@ -462,3 +515,457 @@
 ٥. المستشار ما بينفذش وما بياخدش شغل حد: بيغذّي، والوكيل المسؤول بيطبّق ويقيس ويقول النتيجة.
 
 **قاعدة الحسم:** لو الرقم مش موجود، البند يتحول لمهمة قياس بمالك وميعاد — مش يتقفل برأي.
+
+---
+
+## ٨. قواعد مقاسة — الدفعة `batch-01` · ٢ يناير ٢٠٢٧
+
+**الكوميت المقاس عليه:** `31aec07` (١٠٬٧٨١ ملف · ٥٢٥٫٦ ميجا · **١٬٧٨٥** ملف `.cs` · **٢٦٤** منهم في `Assets/_Project`).
+كل رقم هنا مقاس بأمر واحد مكتوب جنبه، واللي مش مقاس مكتوب **«مقيسهوش»**.
+
+### ٨.١ الشبكة
+
+| القاعدة | النص | المصدر | الرقم على `31aec07` | الحالة |
+|---|---|---|---|---|
+| **R12.1** | الحالة المتزامنة تتحول NetworkVariable، والـRPC للأحداث بس. | `doc.photonengine.com` — Photon Fusion (تِك ثابت) | `NetworkVariable` = **٠** · `ClientRpc` = **٢٢** في **١٠** ملفات · `ServerRpc` = **٠** | **ممنوعة بالرقم** — تحويل ٢٢ RPC لنموذج حالة محتاج تصميم لكل RPC + اختبار لعب. صفر اختبارات متاحة. |
+| **R12.2** | من غير توقّع، كل ضغطة زرار بتتأخر ١٠٠ms على الأقل (٥٠ms ذهاب + ٥٠ms عودة). | `gabrielgambetta.com` | ملفات `Update()` = **٦٢** · `FixedUpdate()` = **٤** · كود توقّع = **٠** | **ممنوعة بالرقم** — تحويل `Update` لـ`FixedUpdate` بيغيّر إحساس اللعب؛ محتاج تشغيل على جهاز (٠ تشغيلات). |
+| **R12.3** | Workers (١٠ms CPU · ١٢٨MB) مش بتشغّل ناكاما. سيرفر اللعبة محتاج جهاز شغال دايمًا. | `oracle.com/cloud/free` · Cloudflare Workers | سيرفر شغال = **٠** | **ممنوعة بالرقم** — مفيش سيرفر مملوك ليّ، والنشر قرار المنسق. |
+| **R13.1** | ناكاما = عملية شغالة دايمًا؛ مفيش سيرفر = مفيش ١٠٠ لاعب. | `heroiclabs.com` | `AddMatchmaker` = **٣** نداءات في **١** ملف · `WriteStorageObject` = **٢** | **ممنوعة بالرقم** — نفس سبب R12.3. |
+
+### ٨.٢ المحرك والحجم
+
+| القاعدة | النص | المصدر | الرقم على `31aec07` | الحالة |
+|---|---|---|---|---|
+| **R14.1** | أي كود جديد يتقاس على الموجود؛ ملف حركة جديد في `Update` بيزوّد الدين مش بيقلله. | `docs.unity.com` | `Update()` = **٦٢** ملف | **مطبّقة** — الدفعة دي ما ضافتش ولا ملف `.cs` واحد (٠ ملف جديد). |
+| **R14.2** | أنريل مش خيار نقل: ١٬٧٨٥ ملف C# مقابل ٠ ملف Unreal = إعادة كتابة ١٠٠٪. | `dev.epicgames.com` — UE 5.9 | Unreal = **٠** · C# = **١٬٧٨٥** | **مطبّقة** — قرار مكتوب، مفيش كود. |
+
+### ٨.٣ الأصول والجرافيك
+
+| القاعدة | النص | المصدر | الرقم على `31aec07` | الحالة |
+|---|---|---|---|---|
+| **R15.1** | rig موحّد قبل أي استيراد حركة، وإلا كل حركة تحتاج إعادة توجيه. | `mixamo.com` | `.anim` = **٩** · `.controller` = **٤** | **ممنوعة بالرقم** — الـ٩ حركات مربوطة بـrigs مختلفة؛ التوحيد محتاج قرار فني من الاستوديو. |
+| **R15.2** | مفيش خط إنتاج شخصيات — قرار: مولّد (MakeHuman) ولا مشترى (Quaternius/Fab). | `makehumancommunity.org` | شخصيات مولّدة = **٠** | **ممنوعة بالرقم** — قرار مالك، مش تعديل ملف. |
+| **R15.3** | كل حزمة أصول تتقاس بعدد الملفات + الحجم + هل ليها rig موحّد. | `quaternius.com` | Quaternius = **٤٢٦** ملف (من الفحص السابق) | **مطبّقة** — الحزم الجديدة بتتسجل بالعدد في `docs/ASSET-LICENSES.md`. |
+| **R15.4** | ممنوع نسيج فوق ٢k على الموبايل، والرقم يتكتب في import settings. | `polyhaven.com` (المصدر بيقول ٨k) | importers عند **8192** = **٦** · عند **2048** = **٤٤٥** · أكبر صورة مقيسة = **٢٠٤٨×٢٠٤٨** | **مطبّقة** — الـ٦ اتحوّلوا لـ2048: **٦ → ٠**. (الصور الستة نفسها ٢٥٦–٥١٢ بكسل، يعني الوفر في الحجم = ٠ بايت، والحقيقة إن أكبر نسيج عندنا ٢٠٤٨ مش ٨k.) |
+| **R15.5** | عدد المواد مقابل عدد الصور — الفرق = صور مش مستخدمة أو مواد مكررة. | `ambientcg.com` | `.mat` = **٣١٤** · صور = **٩٩٢** · GUID نسيج مستخدم داخل المواد = **١٨٤** | **مطبّقة** — التقرير في `docs/MATERIAL-AUDIT.md`. |
+| **R16.1** | كل أصل خارجي يتسجل: المصدر · الرخصة · المسار. | `kenney.nl` (CC0) | جذور خارجية = **١٩** · فيها ملف رخصة = **٩** · **من غير رخصة = ١٠** · ملفات رخصة موجودة = **٤٣** | **مطبّقة** — الفهرس في `docs/ASSET-LICENSES.md` (كان **٠** فهرس، بقى **١٩** صف). |
+| **R16.2** | الرخصة تتكتب قبل الاستيراد مش بعده. | `sketchfab.com` | ملفات Sketchfab = **٠** | **مطبّقة** — مفيش حاجة تتسجل. |
+| **R16.3** | أي كلام عن أداء الرسم بلا RenderDoc = تخمين. | `renderdoc.org` | captures في الريبو = **٠** | **ممنوعة بالرقم** — محتاج جهاز أندرويد حقيقي (٠ أجهزة متاحة ليّ). |
+| **R16.4** | التأثيرات تتقاس: ملف + عدد الجزيئات. | `effekseer.github.io` | ملفات فيها `ParticleSystem` = **٥** (من الفحص السابق) | **ممنوعة بالرقم** — عدد الجزيئات الفعلي محتاج تشغيل مشهد (٠ تشغيلات). |
+| **R16.5** | كل شاشة جديدة تتكتب جنبها شاشة مرجعية. | `gameuidatabase.com` | سكربتات UI = **٢٨** · prefabs UI = **٤٢** · مراجع مسجلة = **٠** | **مطبّقة** — الفهرس في `docs/UI-REFERENCES.md` (**٢٨** صف، كلهم «مفيش مرجع» لحد دلوقتي). |
+
+### ٨.٤ الأصناف العشرة الجديدة (طلب مهند — ٢ يناير ٥:٤٦ص)
+
+| القاعدة | الصنف | المصدر (اتفتح النهاردة) | الرقم على `31aec07` | الحالة |
+|---|---|---|---|---|
+| **R17.1** | مكافحة الغش | `mirror-networking.gitbook.io/docs/guides/authority` — «Server authority means that the server has control of an object» | `AntiCheat.cs` (**٢٤٠** سطر · ٣ طبقات: حركة/إطلاق/ضرر) + `ServerValidation.cs` = **٢** ملف · حزمة `GameShield` = **١٨٫٤ ميجا** | **موجود** — الطبقات ٣، وكلها بتشتغل على السيرفر بس. **مفيش رقم للرفض الحقيقي** لأن ده محتاج لعب فعلي. |
+| **R17.2** | تحليلات وسلوك اللاعب | `docs.unity.com/ugs/manual/analytics/manual/overview` | `AnalyticsService.cs` (**١٥٦** سطر) · `RecordEvent` = **١** نداء · `com.unity.services.analytics` = **6.3.0** · `submitAnalytics: 1` | **موجود** — حدث واحد مسجل. **الرقم اللي ناقص:** عدد الأحداث اللي بتتبعت فعلًا لكل جلسة (مقيسهوش). |
+| **R17.3** | تتبّع الأعطال | `docs.unity3d.com/Manual/UnityCloudDiagnostics.html` — **الصفحة نفسها بتقول Cloud Diagnostics deprecated** | `CrashReporter.cs` (**١٧٧** سطر) · بيبعت على مجموعة ناكاما `crashes` · سقف **٢٠** ملف · `enableCrashReportAPI: 0` | **موجود** — ومش معتمد على خدمة هتتشال. **مفيش انهيار حقيقي متسجل** (٠). |
+| **R17.4** | التوطين | `docs.unity3d.com/Packages/com.unity.localization@1.5/manual/index.html` | `com.unity.localization` = **1.5.9** في manifest · جداول نصوص = **٠** · ملفات `.cs` فيها عربي = **١٧٨** (تعليقات، مش نصوص لاعب) | **ناقص** — الحزمة مركّبة وبلا جدول واحد. **الرقم:** ٠ نص متعرّب. |
+| **R17.5** | إتاحة الوصول | `w3.org/WAI/WCAG22/Understanding/target-size-minimum.html` — **٢٤×٢٤ CSS بكسل** حد أدنى AA | ملفات فيها `fontSize` = **٣٨** · إعداد حجم خط للاعب = **٠** · إعداد تباين = **٠** | **ناقص** — كل المقاسات ثابتة في الكود. **الرقم:** ٣٨ ملف بأحجام ثابتة، ٠ إعداد للاعب. |
+| **R17.6** | الدفع داخل اللعبة | `docs.unity3d.com/Packages/com.unity.purchasing@5.0/manual/index.html` | `IapService.cs` (**١٥٦** سطر) · **٥** منتجات · `com.unity.purchasing` = **5.3.1** · الاعتماد عبر RPC ناكاما (`IAP_VERIFY`/`IAP_GRANT`) | **موجود** — الاعتماد على السيرفر. **مفيش متجر موصول** (`StoreBridge` فاضي = ٠). |
+| **R17.7** | الماتش ميكينج | `heroiclabs.com/docs/nakama/concepts/multiplayer/matchmaker/` | ناكاما في **٨٢** ملف (**٧١٧** ذكر) · `AddMatchmaker` = **٣** نداءات في **١** ملف · `NakamaLobbyProvider.cs` | **موجود** — النداء موجود، والسيرفر اللي بيستخدمه **٠**. |
+| **R17.8** | حفظ سحابي | `docs.unity.com/ugs/manual/cloud-save/manual/index` | `PlayerPrefs` = **٢٠** نداء في **٦** ملفات · `WriteStorageObject` = **٢** · `ReadStorageObjects` = **٢** | **جزئي** — الحفظ المحلي غالب (٢٠ مقابل ٢). **الرقم:** ٢٠ نداء محلي، ٢ سحابي. |
+| **R17.9** | إعادة المشاهدة / المراقبة | `dev.epicgames.com/.../replay-system-in-unreal-engine` | `SpectatorController.cs` · `SpectatorHud.cs` · `Ghost.cs` = **٣** ملفات | **جزئي** — مراقبة حيّة موجودة، **إعادة تشغيل مسجلة = ٠**. |
+| **R17.10** | اللايف-أوبس | `docs.unity3d.com/Packages/com.unity.addressables@2.3/manual/ContentUpdateWorkflow.html` | Addressables في manifest = **٠** · `RemoteConfig` = **١** ذكر · `Resources.Load` = **١٤** نداء في **١٤** ملف | **ناقص** — كل المحتوى جوه البيلد. **الرقم:** ٠ قناة تحديث بدون نسخة جديدة. |
+
+**العدّاد:** ١٠ أصناف → **٤ موجودين كاملين** (R17.1 · R17.2 · R17.3 · R17.6 · R17.7 = ٥ في الحقيقة) · **٢ جزئي** (R17.8 · R17.9) · **٣ ناقصين** (R17.4 · R17.5 · R17.10).
+
+
+---
+
+## ٩. سجل الدفعات
+
+| الدفعة | التاريخ | الكوميت | اللي اتحوّل | الرقم قبل → بعد |
+|---|---|---|---|---|
+| `batch-01` | ٢ يناير ٢٠٢٧ | `31aec07` + الدفعة | ٦ importers نسيج · فهرس رخص · فهرس شاشات · تقرير مواد · ٢٦ قاعدة في الملف ده | قواعد في الملف **٠ → ٢٦** · importers >٢k **٦ → ٠** · فهرس رخص **٠ → ١٩** · مراجع شاشات **٠ → ٢٨** |
+
+---
+
+## ١٠. وزن المشروع — الدفعة `batch-02` · ٢ يناير ٢٠٢٧
+
+| القاعدة | النص | الرقم على `31aec07` | الحالة |
+|---|---|---|---|
+| **R18.1** | قبل أي كلام عن «المشروع تقيل»، يتقاس اللي **موصول بمشاهد البيلد** واللي لأ. | تحت `Assets/` = **٤٩٥٫٧ ميجا** (٢٬٧٥٨ ملف) · موصول بمشاهد البيلد الخمسة = **٣٩٫٩ ميجا** (٢٣٠ ملف) · **مش موصول = ٤٥٥٫٨ ميجا (٩٢٪)** | **مطبّقة** — التقرير في `docs/DEADWEIGHT-01.md` |
+| **R18.2** | أي إعداد بيشاور على مجلد فيه `~` = إعداد مش موجود (يونيتي بتتجاهل المجلد). | `com.unity.addressableassets` → `Vendor~/legacy/AddressableAssetsData/DefaultObject.asset` · باكدج Addressables في manifest = **٠** | **ممنوعة بالرقم** — شيل السطرين أو ركّب الباكدج؛ الاتنين محتاجين بناء يتأكد. |
+| **R18.3** | وزن الريبو ≠ وزن الـAPK. أي رقم حجم لازم يقول مقاس من إيه. | APK عندي = **٠ ملف** | **مطبّقة** — كل أرقام الحجم هنا مكتوب جنبها مصدرها. |
+
+---
+
+## ١١. وزن الريبو مقابل وزن الـAPK — الدفعة `batch-03` · ٢ يناير ٢٠٢٧
+
+| القاعدة | النص | الرقم على `31aec07` | الحالة |
+|---|---|---|---|
+| **R19.1** | أي حكم على «حجم» يقول مقاس من إيه: ريبو ولا APK. وزن الريبو يتقاس من الشجرة؛ وزن الـAPK من `PluginImporter.platformData.Android.enabled` أو من APK نفسه. | Firebase `Plugins/x86_64` = **١٩٧٬٦٤٦٬٨٤٨ بايت** · `Android: enabled: 0` لكل الـ١٢ ملف · اللي بيشحن فعلًا من Firebase = **٢١٨٬١١٢ بايت** | **مطبّقة** — التقرير في `docs/HEAVY-01.md` |
+| **R19.2** | الديمو بتاع أي حزمة مشتراة بيتشال من مسار المشروع أو يتنقل لمجلد `~`؛ مش بيتساب جنب الكود. | `Arcade_Car_Physics` = **٧٢٬٢٩٧٬٠٧٠ بايت** (منها **٦٣٬٨٠٠٬٠٠٠+** LightingData لمشهد ديمو مش في البيلد) · `GameShield` = **٣٥٬٣٠٦٦٢٠ بايت** (منها **١١٫١ ميجا** LightingData ديمو) | **ممنوعة بالرقم** — النقل/الحذف قرار مالك؛ الأمر مكتوب ومسجل. |
+| **R19.3** | ٦٠٪ من الريبو (٣١٣٫١ ميجا) مش بيوصل للاعب. أي شغل على «حجم المشروع» يبدأ من هنا مش من النسيج. | ٣٢٨٬٣٥٦٬٣٢٨ بايت = ٣١٣٫١ ميجا من ٥٢٥٫٦ ميجا · أثرها على APK = **٠ بايت** | **مطبّقة** |
+
+---
+
+## ١٢. المكتبات الميتة — الدفعة `batch-04` · ٢ يناير ٢٠٢٧
+
+| القاعدة | النص | الرقم على `31aec07` | الحالة |
+|---|---|---|---|
+| **R20.1** | أي مكتبة بصفر `using` في `Assets/_Project` = ميتة؛ وزنها يتحول لقرار في نفس الدفعة، مش يتساب. | Photon = **٩٦٨ ملف · ١٣٬٨٤٢٬٠٠٠+ بايت · ٠ استخدام** · PlayFab = **٢٣٥ ملف · ٢ استخدام** · Firebase = ٨٤ ملف · ١ استخدام | **ممنوعة بالرقم** — الحذف/النقل قرار مالك. |
+| **R20.2** | باكدج في `manifest.json` بصفر استخدام = باكدج بلا سبب. | `netcode.gameobjects` 1.15.1 = ٠ · `purchasing` 5.3.1 = ٠ · `localization` 1.5.9 = ٠ · `addressables` مش موجود | **مطبّقة** — القائمة في `docs/DEAD-LIBS-01.md`. |
+| **R20.3** | مكتبتين شبكة في مشروع واحد = مسارين للحالة المتزامنة، وR12.1 مستحيلة. | Photon (٠ استخدام) + Mirror (٣٩) + Netcode (٠) = **٣ مكتبات** | **ممنوعة بالرقم** — القرار: ميرور هي المسار، ويتأكد من مالك المشروع. |
+
+---
+
+## ١٣. مسار شبكة واحد — الدفعة `batch-05` · ٢ يناير ٢٠٢٧
+
+| القاعدة | النص | الرقم على `31aec07` | الحالة |
+|---|---|---|---|
+| **R21.1** | مكتبة شبكة واحدة في المشروع. التانية تتنقل لمجلد `~` (يفضل تفضل في الريبو) — مش تمسح. | Photon: **٩٦٨ مدخل · ١٣٬٨٣٦٬٨٥٩ بايت · ٢١٧ ملف `.cs`** انتقلوا لـ`Vendor~/Photon` | **مطبّقة** |
+| **R21.2** | الباكدج اللي المنتج محتاجه يفضل مركّب. «صفر استخدام» مش سبب للشيل — السبب إن السلك مش موصول، والحل توصله. اللي يتشال بس اللي بيضاعف المسار. | `netcode.gameobjects` اتشال · `purchasing` 5.3.1 و`localization` 1.5.9 **فضلوا مركّبين** · `dependencies` **٧٧ → ٧٦** · `PackageWiring.cs` **متغيّرش** | **مطبّقة** |
+| **R21.3** | «فرق وقت الترجمة» رقم لازم يتقاس ببناء، مش يتقدّر. اللي يتقال قبل البناء: عدد الملفات اللي خرجت. | **٢١٧ ملف `.cs`** · ٠ ثانية مقاسة | **مطبّقة** — الفرق بالثانية يتقاس بأول بناء. |
+
+---
+
+## ١٤. قسم المصادر — كل مصدر بلينك ورقم
+
+### ١٤.١ الـ٢٧ مصدر (١٦ موثقين)
+
+| # | المصدر | اللينك | الرقم على `31aec07` | القاعدة |
+|---|---|---|---|---|
+| ١ | Photon Fusion | `doc.photonengine.com` | ٠ `NetworkVariable` · ٢٢ `ClientRpc` في ١٠ ملفات | R12.1 |
+| ٢ | Nakama | `heroiclabs.com/docs/nakama/concepts/multiplayer/matchmaker/` | `AddMatchmaker` ٣ نداءات في ملف واحد · ٠ سيرفر | R13.1 |
+| ٣ | Unity | `unity.com` · `docs.unity.com` | ٢٦٤ ملف `.cs` في `_Project` · ٦٢ `Update` | R14.1 |
+| ٤ | Unreal 5.9 | `dev.epicgames.com/documentation/en-us/unreal-engine/replay-system-in-unreal-engine` | ٠ ملف Unreal مقابل ١٬٧٨٥ C# | R14.2 · R17.9 |
+| ٥ | Mixamo | `mixamo.com` | ٩ `.anim` · ٤ `.controller` | R15.1 |
+| ٦ | MakeHuman | `makehumancommunity.org` | ٠ شخصية مولّدة | R15.2 |
+| ٧ | Quaternius | `quaternius.com` | ٤٢٦ ملف | R15.3 |
+| ٨ | Poly Haven | `polyhaven.com` (٨k) | importers >٢k: **٦ → ٠** · أكبر نسيج ٢٠٤٨×٢٠٤٨ | R15.4 |
+| ٩ | AmbientCG | `ambientcg.com` | ٣١٤ مادة · ٩٩٢ صورة · ١٨٤ نسيج مستخدم | R15.5 |
+| ١٠ | Kenney | `kenney.nl` (CC0) | ١٩ جذر خارجي · ٤٣ ملف رخصة · ١٠ جذور بلا رخصة | R16.1 |
+| ١١ | Sketchfab | `sketchfab.com` | ٠ ملف | R16.2 |
+| ١٢ | RenderDoc | `renderdoc.org` | ٠ capture | R16.3 |
+| ١٣ | Effekseer | `effekseer.github.io` | ٥ ملفات فيها `ParticleSystem` | R16.4 |
+| ١٤ | Game UI Database | `gameuidatabase.com` | ٢٨ سكربت UI · ٤٢ prefab · ٠ مرجع | R16.5 |
+| ١٥ | Gabriel Gambetta | `gabrielgambetta.com` | ٥٠ms ذهاب → ١٠٠ms بلا توقّع · ٠ كود توقّع | R12.2 |
+| ١٦ | Oracle Free | `oracle.com/cloud/free` | Workers 10ms/128MB · ٠ سيرفر شغال | R12.3 |
+
+**الباقي من الـ٢٧ (١١):** mobbin · uipeeps · rive · fonts.google · freesound · openstreetmap · osmbuildings · blender/BlendKit · Fab · Figma Community · WIPO.
+
+### ١٤.٢ العشرة أصناف (R17) — كلهم بمصدر مفتوح
+
+| # | الصنف | اللينك | الرقم | القاعدة |
+|---|---|---|---|---|
+| ١ | مكافحة الغش | `mirror-networking.gitbook.io/docs/guides/authority` | `AntiCheat.cs` ٢٤٠ سطر · ٣ طبقات | R17.1 |
+| ٢ | تحليلات | `docs.unity.com/ugs/manual/analytics/manual/overview` | `AnalyticsService.cs` · `RecordEvent` ١ | R17.2 |
+| ٣ | الأعطال | `docs.unity3d.com/Manual/UnityCloudDiagnostics.html` (**deprecated**) | `CrashReporter.cs` ١٧٧ سطر · ٢٠ ملف · `enableCrashReportAPI: 0` | R17.3 |
+| ٤ | التوطين | `docs.unity3d.com/Packages/com.unity.localization@1.5/manual/index.html` | ٠ جدول نصوص | R17.4 |
+| ٥ | الإتاحة | `w3.org/WAI/WCAG22/Understanding/target-size-minimum.html` (٢٤×٢٤) | ٣٨ ملف `fontSize` ثابت · ٠ إعداد | R17.5 |
+| ٦ | الدفع | `docs.unity3d.com/Packages/com.unity.purchasing@5.0/manual/index.html` | `IapService.cs` ٥ منتجات · ٠ متجر | R17.6 |
+| ٧ | الماتش ميكينج | `heroiclabs.com/docs/nakama/concepts/multiplayer/matchmaker/` | ٣ نداءات · ناكاما في ٨٢ ملف | R17.7 |
+| ٨ | حفظ سحابي | `docs.unity.com/ugs/manual/cloud-save/manual/index` | `PlayerPrefs` ٢٠ · storage ٢ | R17.8 |
+| ٩ | إعادة مشاهدة | `dev.epicgames.com/.../replay-system-in-unreal-engine` | ٣ ملفات مراقبة · ٠ إعادة | R17.9 |
+| ١٠ | لايف-أوبس | `docs.unity3d.com/Packages/com.unity.addressables@2.3/manual/ContentUpdateWorkflow.html` | Addressables ٠ · `Resources.Load` ١٤ | R17.10 |
+
+## ١٥. الأرقام الحية — الجدول اللي بيتحدث كل دفعة
+
+| القياس | الرقم | الأمر |
+|---|---|---|
+| ملفات الريبو | **١٠٬٧٨١** | `git ls-tree -r HEAD | wc -l` |
+| بايت تحت `Assets/` | **٥٢٢٬٨٠٣٬٦٣٣** (٤٩٨٫٦ ميجا) | `git ls-tree -r -l HEAD` |
+| ملفات `.cs` | **١٬٧٨٥** (٢٦٤ في `_Project`) | `git ls-tree -r HEAD --name-only | grep -c '\.cs$'` |
+| مشاهد البيلد المفعّلة | **٥** | `ProjectSettings/EditorBuildSettings.asset` |
+| موصول بالبيلد | **٢٣٠ ملف · ٣٩٫٩ ميجا** | تحليل GUID |
+| غير موصول بالبيلد | **٢٬٥٢٨ ملف · ٤٥٥٫٨ ميجا** | نفس التحليل |
+| مكتبات الشبكة | **٣ → ١** (Mirror) | R20.3 · R21.1 |
+| `.cs` خارج الترجمة (Photon) | **٢١٧** | بعد `batch-05` |
+| باكدجات في manifest | **٧٧ → ٧٦** | `Packages/manifest.json` |
+| قواعد في الملف | **٤٥** (٣٨ جديدة + ٧ مرجع) | `grep -oE 'R[0-9]+\.[0-9]+'` |
+| مصدر موثق | **١٦ + ١٠ أصناف** | §١٤ |
+| APK مقاس | **٠** | مفيش ملف APK |
+
+## ١٦. ملاحق — التقارير كاملة
+
+
+### ملحق أ — وزن المشروع
+**الكوميت:** `31aec07` · **التاريخ:** ٢ يناير ٢٠٢٧ · **القاعدة R18.1.**
+
+## الطريقة
+
+مشاهد البيلد المفعّلة **٥** (من `ProjectSettings/EditorBuildSettings.asset`): `Boot` · `UserNameScreen` · `MainMenu` · `Lobby` · `Arena_01`.
+مشيت ورا كل `guid` من الخمسة دول + مجلد `Assets/Resources` بالكامل، جوّه `.unity` و`.prefab` و`.mat` و`.asset`، لحد ما مفيش جديد.
+
+## الرقم
+
+| | ملفات | ميجا |
+|---|---|---|
+| إجمالي اللي تحت `Assets/` | **٢٬٧٥٨** | **٤٩٥٫٧** |
+| **موصول بالبيلد** | **٢٣٠** | **٣٩٫٩** |
+| **مش موصول بأي مرجع** | **٢٬٥٢٨** | **٤٥٥٫٨** |
+
+**يعني ٩٢٪ من وزن المشروع مش موصول بمشهد واحد من اللي بيتنشر.**
+
+## أكبر ١٥ حاجة مش موصولة
+
+| ميجا | الملف |
+|---|---|
+| 95.1 | `Assets/Firebase/Plugins/x86_64/FirebaseCppApp-14_3_0.bundle` |
+| 75.3 | `Assets/Firebase/Plugins/x86_64/FirebaseCppApp-14_3_0.so` |
+| 63.8 | `Assets/Vendor/Arcade_Car_Physics/DemoScene/LightingData.asset` |
+| 21.1 | `Assets/Firebase/m2repository/com/google/firebase/firebase-app-unity/14.3.0/firebase-app-unity-14.3.0.srcaar` |
+| 18.6 | `Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Arms_Normal.tif` |
+| 18.4 | `Assets/Vendor/GameShield/Packages/r1_gameshield.unitypackage` |
+| 17.6 | `Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Body_Normal.tif` |
+| 16.5 | `Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Legs_Normal.tif` |
+| 15.5 | `Assets/Firebase/Plugins/x86_64/FirebaseCppApp-14_3_0.dll` |
+| 11.1 | `Assets/Vendor/GameShield/Unity Game Shield/Assets/DevsDaddy/GameShield/Demo/Assets/Lights/DemoScene/LightingData.asset` |
+| 6.5 | `Assets/Mirror/Transports/Encryption/Plugins/BouncyCastle/Mirror.BouncyCastle.Cryptography.dll` |
+| 5.1 | `Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Body_AlbedoTransparency.tif` |
+| 4.7 | `Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Arms_AlbedoTransparency.tif` |
+| 4.6 | `Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Legs_AlbedoTransparency.tif` |
+| 2.8 | `Assets/ProceduralTerrainPainter/_Demo/TerrainData/TerrainChunk_0.asset` |
+
+## الحدود — لازم تتقرا
+
+1. **الرقم ده حد أدنى مش حد أقصى**: الصور والموديلات (`.png .jpg .fbx`) مخزنة بـGit LFS، فحجمها في الشجرة **١٣٠ بايت** (pointer) مش حجمها الحقيقي. يعني ٤٥٥٫٨ ميجا دي أقل من الحقيقة.
+2. **التحليل ساكن**: بيمشي على الـGUIDs بس. أي حاجة بتتحمّل بالكود (`Resources.Load` — **١٤** نداء · `Instantiate` بالاسم · Addressables · تحميل مشهد بالاسم) مش هتظهر. عشان كده ضفت `Assets/Resources` كله كوصل.
+3. **الوزن في الريبو ≠ الوزن في الـAPK.** يونيتي بتشيل اللي مش مستخدم وقت البناء. الرقم ده بيقول «الريبو متخم»، مش «الـAPK كبير». قياس الـAPK محتاج ملف APK (**٠ ملف APK عندي**).
+
+## اللي طلع في الطريق (عيب حقيقي)
+
+`ProjectSettings/EditorBuildSettings.asset` فيه إعداد `com.unity.addressableassets` بيشاور على GUID `65480ff5dace8dc43b322d2b851dcd28`، والـGUID ده ملك `Vendor~/legacy/AddressableAssetsData/DefaultObject.asset` — ومجلد فيه `~` **يونيتي بتتجاهله بالكامل**. والباكدج `com.unity.addressables` **مش في `manifest.json`** (٠).
+يعني إعداد اللايف-أوبس في المشروع **مش موجود**؛ اللي موجود إشارة لملف يونيتي مش شايفاه.
+
+**R18.2:** أي إعداد بيشاور على مجلد فيه `~` = إعداد مش موجود. يتشال السطرين دول من `EditorBuildSettings.asset` أو تتركّب الباكدج ويرجع الإعداد في مكان يونيتي شايفاه.
+
+
+### ملحق ب — Firebase وLightingData
+**الكوميت:** `31aec07` · **التاريخ:** ٢ يناير ٢٠٢٧ · **القاعدة R19.1.**
+
+## ١) Firebase — ٢١١٫٢ ميجا · ٨٤ ملف · ٢٢١٬٤٥١٬٧٥٥ بايت
+
+| المجلد (بالحرف) | ملفات | بايت | ميجا | بيشحن في APK أندرويد؟ |
+|---|---|---|---|---|
+| `Assets/Firebase/Plugins/x86_64/` | ١٢ | **١٩٧٬٦٤٦٬٨٤٨** | ١٨٨٫٥ | **لأ — صفر بايت.** كل الـ١٢ ملف `Android: enabled: 0` |
+| `Assets/Firebase/m2repository/` | ١٩ | ٢٣٬١٠٥٬٧٩٠ | ٢٢٫٠ | **مدخلات بناء** (`.srcaar`) — جرادل بيبني منها الـAAR اللي بيتحط في الـAPK، مش الملف ده نفسه |
+| `Assets/Firebase/Plugins/` (جذر، مش x86_64) | ٥ | ٢١٨٬١١٢ | ٠٫٢ | **نعم** — `Firebase.App.dll` · `Firebase.Auth.dll` · `Firebase.Platform.dll` · `Firebase.TaskExtension.dll` · `Google.MiniJson.dll` (كلهم `Android: enabled: 1`) |
+| `Assets/Firebase/Editor/` | ١٠ | ~١٠٠٬٠٠٠ | ٠٫١ | لأ — كود إديتور |
+| `Assets/Firebase/FirebaseApp/` | ١١ | ~٢٠٬٠٠٠ | ٠٫٠ | لأ — إعدادات |
+| **الإجمالي** | **٨٤** | **٢٢١٬٤٥١٬٧٥٥** | **٢١١٫٢** | |
+
+### الفرق المتوقع بالبايت
+
+| لو شيلنا | الريبو ينقص | الـAPK ينقص |
+|---|---|---|
+| `Assets/Firebase/Plugins/x86_64/` كله | **١٩٧٬٦٤٦٬٨٤٨ بايت** (١٨٨٫٥ ميجا) | **٠ بايت** |
+| `Assets/Firebase/m2repository/` | ٢٣٬١٠٥٬٧٩٠ بايت | **٠ بايت** (مدخلات بناء؛ الـAAR المبني هو اللي بيشحن) |
+| الاتنين | **٢٢٠٬٧٥٢٬٦٣٨ بايت** (٢١٠٫٥ ميجا) | **٠ بايت** |
+
+**تصحيح لكلامي السابق:** قلت «Firebase ٢١١ ميجا هي الحاجة اللي تستاهل شغل» — القياس بيقول **الـAPK مش متأثر بأي بايت منها**. الـ٢١٠ ميجا وزن ريبو بس. اللي بيشحن فعلًا من Firebase: **٢١٨٬١١٢ بايت** (٠٫٢ ميجا).
+
+## ٢) `LightingData.asset` — ٦٣٫٨ ميجا
+
+| | |
+|---|---|
+| المسار | `Assets/Vendor/Arcade_Car_Physics/DemoScene/LightingData.asset` |
+| البايت | **66,851,680** بايت |
+| الديمو | `Assets/Vendor/Arcade_Car_Physics/DemoScene.unity` — ديمو حزمة **Arcade Car Physics** (مش ديمو بتاعنا) |
+| مين بيستخدمه | **ملف واحد بس**: المشهد اللي جنبه. الـGUID `e592a4aa856fe00198b5ee7e78e847e7` مش موجود في أي مشهد أو prefab تاني |
+| في البيلد؟ | **لأ** — مشاهد البيلد الخمسة كلها في `Assets/_Project/Scenes/` |
+| إجمالي مجلد الحزمة | **72,297,070** بايت (٦٨٫٩ ميجا) في ١٥٠ ملف |
+
+**زيها كمان:** `Assets/Vendor/GameShield/Unity Game Shield/Assets/DevsDaddy/GameShield/Demo/Assets/Lights/DemoScene/LightingData.asset` = **11,620,812** بايت (١١٫١ ميجا)، مستخدم في ٣ مشاهد ديمو مش في البيلد. الحزمة كلها **٣٥٬٣٠٦٦٢٠** بايت (٣٣٫٧ ميجا).
+
+## الخلاصة بالرقم
+
+| البند | بايت | ميجا | أثره على APK |
+|---|---|---|---|
+| Firebase x86_64 | ١٩٧٬٦٤٦٬٨٤٨ | ١٨٨٫٥ | **٠** |
+| Firebase m2repository | ٢٣٬١٠٥٬٧٩٠ | ٢٢٫٠ | **٠** |
+| Arcade Car Physics (كلها) | ٧٢٬٢٩٧٬٠٧٠ | ٦٨٫٩ | **٠** |
+| GameShield (كلها) | ٣٥٬٣٠٦٦٢٠ | ٣٣٫٧ | **٠** |
+| **المجموع** | **٣٢٨٬٣٥٦٬٣٢٨** | **٣١٣٫١** | **٠ بايت** |
+
+**٣١٣ ميجا من ٥٢٥٫٦ ميجا (٦٠٪ من الريبو) مش بتوصل للاعب بأي شكل.** القرار فيها قرار مالك (نقل لمجلد `Vendor~/` أو مستودع تاني) — مش حذف، ومش قراري.
+
+## الحدود
+
+- **مفيش APK عندي** (٠ ملف) → عمود «أثره على APK» مبني على `PluginImporter.platformData.Android.enabled` من `.meta` بتاع كل ملف، مش على قياس APK فعلي.
+- **`m2repository`**: الـ`.srcaar` مدخل بناء؛ حجم الـAAR النهائي في الـAPK **مقيسهوش** (محتاج بناء).
+
+
+### ملحق ج — المكتبات الميتة
+**الكوميت:** `31aec07` · **التاريخ:** ٢ يناير ٢٠٢٧ · **القاعدة R20.1.**
+
+الطريقة: `git grep -l "using <X>" HEAD -- 'Assets/_Project/**'` — يعني **كودنا إحنا** بس، مش الديمو ولا الحزم.
+
+## ١) مكتبات في المشروع ومش مستخدمة
+
+| المكتبة | ملفات | بايت | ميجا | ملفات `_Project` اللي بتستخدمها | الحكم |
+|---|---|---|---|---|---|
+| **Photon** (PUN + Realtime + Chat) | **٩٦٨** | 13,836,859 | ١٣٫٢ | **٠** | **ميتة** — صفر `using Photon` |
+| **PlayFab SDK** | **٢٣٥** | 4,205,335 | ٤٫٠ | **٢** | **٢٣٣ ملف ميت** |
+| **Firebase** | ٨٤ | 221,451,755 | ٢١١٫٢ | **١** | شغّال بملف واحد (والـ١٨٨ ميجا مش بتشحن) |
+| **Mirror** | ٧٢٨ | 10,151,598 | ٩٫٧ | **٣٩** | **شغّالة** — دي مكتبة الشبكة الفعلية |
+
+## ٢) باكدجات في `manifest.json` بصفر استخدام
+
+| الباكدج | الإصدار | `using` في `_Project` | الحكم |
+|---|---|---|---|
+| `com.unity.netcode.gameobjects` | 1.15.1 | **٠** | ميت — وميرور هي اللي شغالة، يعني مكتبتين شبكة في نفس المشروع |
+| `com.unity.purchasing` | 5.3.1 | **٠** | ميت — `IapService` مكتوب بإيدنا ومش بيستخدم Unity IAP |
+| `com.unity.localization` | 1.5.9 | **٠** | ميت — وده يفسر **٠** جدول نصوص (R17.4) |
+| `com.unity.addressables` | **مش موجود** | ٠ | الإعداد بتاعه بيشاور على `Vendor~/legacy` (R18.2) |
+
+## ٣) اللي الأرقام دي بتقوله
+
+**٣ مكتبات شبكة في مشروع واحد**: Photon (٩٦٨ ملف · ٠ استخدام) · Mirror (٧٢٨ · ٣٩ استخدام) · Netcode for GameObjects (باكدج · ٠ استخدام).
+ده مش «تنظيم» — ده **٣ مسارات مختلفة للحالة المتزامنة**، وR12.1 (تحويل الحالة لـNetworkVariable) مستحيلة تتنفذ وأنا مش عارف الحالة بتعدي من أنهي مسار.
+
+**والحزمة اللي بتتقال في التوطين والدفع واللايف-أوبس كلها مركّبة وصفر استخدام** — يعني المشروع فيه **٤ باكدجات بتوعد بحاجة ومفيش سطر واحد بيستخدمها**.
+
+## ٤) الحدود
+
+- `using` مش دليل كامل: ممكن حزمة تتستخدم من غير `using` (عبر reflection أو Editor scripts أو assets جاهزة زي قوالب TMP). عشان كده العمود بيقول «ملفات `_Project`» مش «مستخدم/مش مستخدم» على الإطلاق.
+- **Firebase وTextMesh Pro وInputSystem** مش في الجدول ده كحزم ميتة لأن عندهم استخدام فعلي (١ · ٣٢ · ١٠ ملف).
+
+
+### ملحق د — مسار الشبكة الواحد
+**الكوميت:** `31aec07` · **التاريخ:** ٢ يناير ٢٠٢٧ · **القرار:** Mirror هي مكتبة الشبكة الواحدة (قرار مالك، ٢ يناير ٥:٥٦ص).
+
+## ١) Photon — اتنقل، ماتمسحش
+
+| | |
+|---|---|
+| من | `Assets/Photon/` |
+| إلى | `Vendor~/Photon/` |
+| عدد المدخلات | **٩٦٨** (منهم **٤٣٣** أصل + **٥٣٥** `.meta`) |
+| بايت | **١٣٬٨٣٦٬٨٥٩** |
+| **ملفات `.cs` خرجت من الترجمة** | **٢١٧** |
+| في الريبو؟ | **أيوه** — كل ملف زي ما هو بنفس الـGUID |
+| في البناء؟ | **لأ** — مجلد فيه `~` يونيتي بتتجاهله |
+
+**الطريقة مش اختراع مني:** `Assets/Editor/PackageWiring.cs` سطر ٢٨٥ كان أصلًا بيدوّر على `Vendor~/Photon` وبيقول `vendored_out`. يعني المشروع نفسه مستني النقل ده.
+
+## ٢) الباكدجات — ٣ سطور من `manifest.json`
+
+| الباكدج | كان | `using` في `_Project` | اعتماد حقيقي؟ |
+|---|---|---|---|
+| `com.unity.netcode.gameobjects` 1.15.1 | اتشال | ٠ | مفيش — ذكره في `PackageAudit` كنص بس |
+| `com.unity.purchasing` 5.3.1 | **فضل مركّب** | ٠ | السلك مش موصول — يتوصل، مش يتشال |
+| `com.unity.localization` 1.5.9 | **فضل مركّب** | ٠ | ٠ جدول نصوص — يتعمل، مش يتشال |
+
+**`PackageWiring.cs` متغيّرش:** `WireLocalization` و`WirePurchasing` بيفضلوا زي ما هما لأن الباكدجين فضلوا مركّبين. القاعدة اللي اتحطت: الباكدج اللي المنتج محتاجه يفضل، والسلك هو اللي يتوصل.
+
+**`dependencies` بعد التغيير: ٧٦** (كانت ٧٧).
+
+## ٣) اللي مقدرتش أقيسه
+
+| الحاجة | ليه |
+|---|---|
+| **فرق وقت الترجمة بالثانية** | مفيش يونيتي عندي (٠ مترجم). اللي أقدر أقيسه بالرقم: **٢١٧ ملف `.cs`** خرجوا من الترجمة. الفرق في الثواني يتقاس بأول بناء بعد الدفع. |
+| فرق حجم الـAPK | ٠ ملف APK عندي. Photon كله متجاهل أصلًا من البناء (`~`)، فالمتوقع **٠ بايت** — لكن ده استنتاج مش قياس. |
+| إن المشروع لسه بيترجم | محتاج بناء. اللي عملته: ٠ ملف `.cs` اتعدّل في `_Project`، والتعديل الوحيد في كود إديتور سطرين `FailRaw→Skip`. |
+
+## ٤) تصحيح رقم من الدفعة اللي فاتت
+
+قلت «Photon ٩٦٨ ملف» — الصح: **٩٦٨ مدخل** في الشجرة، منهم **٤٣٣ ملف حقيقي** و**٥٣٥** `.meta`. ملفات `.cs` الحقيقية = **٢١٧**.
+والـ٩ ملفات اللي فيها كلمة `PhotonNetwork` في `_Project` هي بتاعة **كلاسنا** `PhotonNetworkManager` (شيم بيعدّي على Mirror)، مش SDK فوتون: `using Photon` = **٠** · `Photon.Pun` = **٠** · `PhotonNetwork.` (API فوتون) = **٠**.
+
+## ٥) الحدود
+
+- النقل بيحافظ على الـGUIDs، فلو رجع `Vendor~/Photon` لـ`Assets/` كل المراجع ترجع زي ما هي.
+- `Vendor~/` **مش بيتحسب في الريبو كأصل** لكنه **بيتحسب في حجم الريبو** — الـ١٣٫٨ ميجا لسه في الريبو، زي ما القرار طلب.
+
+
+### ملحق هـ — فهرس الرخص
+**اتولد من الشجرة نفسها** — أمر واحد: `git ls-tree -r HEAD --name-only | grep -iE 'licen|copying'`.
+**الكوميت:** `31aec07` · **التاريخ:** ٢ يناير ٢٠٢٧.
+
+**الرقم:** **١٩** جذر خارجي · **٩** فيهم ملف رخصة · **١٠** من غير ملف رخصة · **٤٣** ملف رخصة موجود في الريبو.
+
+> العمود الأخير بيقول أول ملف رخصة **داخل** الجذر — ومش بالضرورة بتاع الحزمة نفسها (مثال: `Assets/Mirror` أول ملف رخصة فيه هو `Mono.Cecil`، مش ميرور).
+
+| الجذر | ملفات | ملف رخصة | المسار |
+|---|---|---|---|
+| `Assets/Awlamy` | 103 | نعم | `Assets/Awlamy/BattleRoyale/Vendor/LRTools-LICENSE.txt` |
+| `Assets/BigRookGames` | 68 | **مفيش** | — |
+| `Assets/Editor` | 42 | **مفيش** | — |
+| `Assets/Editor Default Resources` | 37 | **مفيش** | — |
+| `Assets/Firebase` | 84 | **مفيش** | — |
+| `Assets/Game` | 76 | **مفيش** | — |
+| `Assets/GoogleSignIn` | 54 | **مفيش** | — |
+| `Assets/Mirror` | 728 | نعم | `Assets/Mirror/Plugins/Mono.Cecil/License.txt` |
+| `Assets/Photon` | 968 | نعم | `Assets/Photon/PhotonChat/Demos/Demo Chat/Resources/OpenSans/Apache License.txt` |
+| `Assets/PlayFabSDK` | 235 | **مفيش** | — |
+| `Assets/Plugins` | 96 | **مفيش** | — |
+| `Assets/ProceduralTerrainPainter` | 112 | نعم | `Assets/ProceduralTerrainPainter/_Demo/Textures/_LICENSE.txt` |
+| `Assets/StarterAssets` | 250 | نعم | `Assets/StarterAssets/license.txt` |
+| `Assets/TextMesh Pro` | 332 | نعم | `Assets/TextMesh Pro/Fonts/License.txt` |
+| `Assets/Textures` | 21 | نعم | `Assets/Textures/Weather/LICENCES.md` |
+| `Assets/ThirdParty` | 576 | نعم | `Assets/ThirdParty/Kenney/CarKit/LICENSE.txt` |
+| `Assets/Vendor` | 1133 | نعم | `Assets/Vendor/Arcade_Car_Physics/LICENSE.md` |
+| `Assets/_Project` | 907 | **مفيش** | — |
+| `Assets/low-poly-forest-tree-pack` | 194 | **مفيش** | — |
+
+## الجذور اللي مفيهاش رخصة (١٠)
+
+`Assets/BigRookGames` · `Assets/Editor` · `Assets/Editor Default Resources` · `Assets/Firebase` · `Assets/Game` · `Assets/GoogleSignIn` · `Assets/PlayFabSDK` · `Assets/Plugins` · `Assets/low-poly-forest-tree-pack` · `Assets/_Project`
+
+**دي مش مخالفة بحد ذاتها** — Firebase وPlayFab وGoogleSignIn كلهم SDK بترخيص على موقعهم مش في الريبو. اللي **مخالفة** هو اللي ترخيصه مش معروف أصلًا: `low-poly-forest-tree-pack` و`BigRookGames` — دول أصول مشتراة/محملة، وملف الرخصة مش معاهم.
+
+**القاعدة R16.1:** أي جذر من العشرة دول يتكتب جنبه رخصة قبل أي استخدام جديد.
+
+
+### ملحق و — مراجع الشاشات
+**القاعدة R16.5:** كل شاشة ليها شاشة مرجعية من `gameuidatabase.com` أو `mobbin.com`.
+
+**الرقم:** **٢٨** سكربت واجهة · **٤٢** prefab · **٠** مرجع مسجل.
+
+| # | الشاشة | السكربت | المرجع |
+|---|---|---|---|
+| 1 | AwlamyCombatHud | `Assets/_Project/Scripts/UI/AwlamyCombatHud.cs` | **مفيش** |
+| 2 | AwlamyDownedHud | `Assets/_Project/Scripts/UI/AwlamyDownedHud.cs` | **مفيش** |
+| 3 | AwlamyInventoryBoot | `Assets/_Project/Scripts/UI/AwlamyInventoryBoot.cs` | **مفيش** |
+| 4 | CameraSwipeInput | `Assets/_Project/Scripts/UI/CameraSwipeInput.cs` | **مفيش** |
+| 5 | CanvasInputWatcher | `Assets/_Project/Scripts/UI/CanvasInputWatcher.cs` | **مفيش** |
+| 6 | CharSelectData | `Assets/_Project/Scripts/UI/CharSelectData.cs` | **مفيش** |
+| 7 | CharSelectScreen | `Assets/_Project/Scripts/UI/CharSelectScreen.cs` | **مفيش** |
+| 8 | DamageNumbers | `Assets/_Project/Scripts/UI/DamageNumbers.cs` | **مفيش** |
+| 9 | DesignSystem | `Assets/_Project/Scripts/UI/Design/DesignSystem.cs` | **مفيش** |
+| 10 | HUDController | `Assets/_Project/Scripts/UI/HUDController.cs` | **مفيش** |
+| 11 | InventorySlotView | `Assets/_Project/Scripts/UI/Inventory/InventorySlotView.cs` | **مفيش** |
+| 12 | InventoryUI | `Assets/_Project/Scripts/UI/Inventory/InventoryUI.cs` | **مفيش** |
+| 13 | KillFeedController | `Assets/_Project/Scripts/UI/KillFeedController.cs` | **مفيش** |
+| 14 | LobbyManager | `Assets/_Project/Scripts/UI/Lobby/LobbyManager.cs` | **مفيش** |
+| 15 | PlayerListItem | `Assets/_Project/Scripts/UI/Lobby/PlayerListItem.cs` | **مفيش** |
+| 16 | LeaderboardManager | `Assets/_Project/Scripts/UI/MainMenu/LeaderboardManager.cs` | **مفيش** |
+| 17 | MainMenuAnimator | `Assets/_Project/Scripts/UI/MainMenu/MainMenuAnimator.cs` | **مفيش** |
+| 18 | MainMenuManager | `Assets/_Project/Scripts/UI/MainMenu/MainMenuManager.cs` | **مفيش** |
+| 19 | ZoneRingUI | `Assets/_Project/Scripts/UI/MainMenu/ZoneRingUI.cs` | **مفيش** |
+| 20 | FullMapToggle | `Assets/_Project/Scripts/UI/Map/FullMapToggle.cs` | **مفيش** |
+| 21 | MinimapController | `Assets/_Project/Scripts/UI/Map/MinimapController.cs` | **مفيش** |
+| 22 | MinimapRingSprite | `Assets/_Project/Scripts/UI/Map/MinimapRingSprite.cs` | **مفيش** |
+| 23 | OfficialStick | `Assets/_Project/Scripts/UI/OfficialStick.cs` | **مفيش** |
+| 24 | PingWheelUI | `Assets/_Project/Scripts/UI/PingWheelUI.cs` | **مفيش** |
+| 25 | PrivacyPolicyScreen | `Assets/_Project/Scripts/UI/PrivacyPolicyScreen.cs` | **مفيش** |
+| 26 | ResultsScreen | `Assets/_Project/Scripts/UI/ResultsScreen.cs` | **مفيش** |
+| 27 | SettingsScreen | `Assets/_Project/Scripts/UI/Settings/SettingsScreen.cs` | **مفيش** |
+| 28 | SpectatorHud | `Assets/_Project/Scripts/UI/Spectate/SpectatorHud.cs` | **مفيش** |
+
+
+### ملحق ز — المواد والنسيج
+**الكوميت:** `31aec07` · **التاريخ:** ٢ يناير ٢٠٢٧ · **القاعدة R15.5.**
+
+| القياس | الرقم | الأمر |
+|---|---|---|
+| ملفات `.mat` | **٣١٤** | `git ls-tree -r HEAD --name-only | grep -c '\.mat$'` |
+| صور في الريبو | **٩٩٢** (٧٨٫٥ ميجا) | `git ls-tree -r -l` + امتدادات png/jpg/tif |
+| GUID نسيج مستخدم جوه المواد | **١٨٤** | `git grep 'm_Texture:' HEAD -- '*.mat' | grep -o 'guid: …' | sort -u` |
+| importers عند 8192 | **٦ → ٠** | `git grep -l 'maxTextureSize: 8192' HEAD -- '*.meta'` |
+| importers عند 2048 | **٤٤٥** | نفس الأمر |
+| أكبر صورة مقيسة | **٢٠٤٨×٢٠٤٨** | PIL على الصور المسحوبة من LFS |
+
+## اللي الأرقام دي بتقوله
+
+**٣١٤ مادة · ١٨٤ نسيج مستخدم · ٩٩٢ صورة.** يعني **٨٠٨ صورة** مش مربوطة بأي مادة من الـ٣١٤ — إما بتستخدم في حتة تانية (سكاي بوكس · UI · ديكال) أو مكررة أو ميتة.
+
+## اللي مش مقاس
+
+- **٨٠٨ صورة مش مستخدمة في المواد ≠ مش مستخدمة في المشروع.** الحكم النهائي محتاج فحص المشاهد والـprefabs كمان — **مقيسهوش**.
+- **دقة كل صورة:** الريبو بيخزن الصور بـGit LFS، فـ٩٥٢ صورة من الـ٩٩٢ لسه pointer (١٣٠ بايت) مش صورة. اللي اتقاس فعليًا: ٤٠ صورة + ٦ من سحب LFS.
