@@ -1701,6 +1701,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 7000000000000000001}
   - component: {fileID: 1550096337}
   - component: {fileID: 1550096336}
   - component: {fileID: 1550096334}
@@ -2381,3 +2382,18 @@ SceneRoots:
   - {fileID: 167836020}
   - {fileID: 121264996}
   - {fileID: 767177381}
+--- !u!114 &7000000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1550096332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7a1c3d5e9f24a6c8d0e1f2a3b4c5d6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _icon: {fileID: 0}
+  _iconName: 
+  _glyph: 0
