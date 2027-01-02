@@ -74,16 +74,53 @@ def load_baseline(path):
     except Exception: return {}
 
 
+REFERABLE_EXT = (".prefab", ".fbx", ".glb", ".gltf", ".mat", ".png", ".jpg", ".jpeg",
+                 ".tga", ".psd", ".asset", ".controller", ".anim", ".mask", ".wav", ".mp3",
+                 ".ogg", ".shader", ".shadergraph", ".physicmaterial", ".mixer", ".spriteatlas",
+                 ".playable", ".renderTexture", ".cubemap", ".guiskin", ".fontsettings")
+
+
+def _scene_prefab_text(root):
+    """نص كل المشاهد والبريفابات مرة واحدة — بيتحسب مرة ويتعاد استخدامه."""
+    cache = {}
+    if "_blob" in cache: return cache["_blob"]
+    parts = []
+    for dp, _, fs in os.walk(os.path.join(root, "Assets")):
+        for f in fs:
+            if not f.lower().endswith((".unity", ".prefab")): continue
+            try:
+                parts.append((os.path.join(dp, f), open(os.path.join(dp, f), encoding="utf-8", errors="ignore").read()))
+            except Exception:
+                pass
+    cache["_blob"] = parts
+    return parts
+
+
 def g3(root, g, base=None):
-    orphans = 0
+    # ٢ يناير (قرار المالك): الميتا مش بتتكتب بإيد. البوابة تفشل بس لو ملف بلا .meta
+    # مشهد أو بريفاب بيشاور عليه فعلًا (ده اللي بيكسر بين الأجهزة) — والباقي WARN.
+    orphans = []
     for dp, _, fs in os.walk(os.path.join(root, "Assets")):
         for f in fs:
             if f.endswith(".meta"): continue
-            if not os.path.exists(os.path.join(dp, f + ".meta")): orphans += 1
-    ob = (base or {}).get("orphans")
-    if ob is not None and orphans > ob: g.fail("ملفات بلا .meta زادت: %d > %d" % (orphans, ob))
-    elif orphans: g.ok("orphans=%d (أساس %d)" % (orphans, ob))
-    else: g.ok("orphans=0")
+            if not os.path.exists(os.path.join(dp, f + ".meta")): orphans.append(os.path.join(dp, f))
+    broken = []
+    if orphans:
+        ref = [o for o in orphans if o.lower().endswith(REFERABLE_EXT)]
+        if ref:
+            blob = _scene_prefab_text(root)
+            for o in ref:
+                stem = os.path.splitext(os.path.basename(o))[0]
+                for sp, text in blob:
+                    if stem and stem in text:
+                        broken.append("%s ← %s" % (o, sp))
+                        break
+    if broken:
+        g.fail("ملفات بلا .meta ومشهد/بريفاب بيشاور عليها: %d :: %s" % (len(broken), " · ".join(broken[:4])))
+    elif orphans:
+        g.ok("orphans=%d كلها WARN (مفيش مشهد/بريفاب بيشاور عليها)" % len(orphans))
+    else:
+        g.ok("orphans=0")
     names = {}
     dup = 0
     for dp, _, fs in os.walk(os.path.join(root, "Assets")):

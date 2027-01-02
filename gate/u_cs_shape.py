@@ -20,6 +20,12 @@ def check(path):
     endifs = len(re.findall(r'^\s*#endif\b', src, re.M))
     hard = []
     soft = []
+    # علامات تعارض دمج فاتت = CS1022 مؤكد. بالسطر، ومش في Vendor~ (مش بيتكومبايل).
+    if 'Vendor~' not in path:
+        for i, line in enumerate(src.split('\n'), 1):
+            m = re.match(r'^(<<<<<<< |=======$|>>>>>>> )', line)
+            if m:
+                hard.append("conflict_marker سطر %d: %s" % (i, line.strip()[:40]))
     if ifs != endifs:
         hard.append("#if %d / #endif %d" % (ifs, endifs))
     if opens != closes:

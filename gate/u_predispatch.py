@@ -96,6 +96,17 @@ def main():
         if b != 0:
             fails.append(("braces", p, "فرق %+d → CS1513/CS1022" % b))
 
+    # ٣ب) علامات تعارض دمج غير محلولة — كود مش بيترجم
+    MARK = re.compile(r"^(<<<<<<< |=======$|>>>>>>> |\|\|\|\|\|\|\| )", re.M)
+    for p in files:
+        if p.startswith("Vendor~/") or p.endswith((".png", ".jpg", ".fbx", ".wav", ".dll", ".so", ".apk", ".tgz", ".unity3d")):
+            continue
+        t = show(repo, commit, p)
+        m = MARK.search(t)
+        if m:
+            line = t[:m.start()].count("\n") + 1
+            fails.append(("conflict_marker", p, "سطر %d: %s" % (line, m.group(1).strip())))
+
     # ٤) نسخ الباكدجات
     man = show(repo, commit, "Packages/manifest.json")
     try:
