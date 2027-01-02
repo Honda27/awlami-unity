@@ -224,10 +224,17 @@ jobs:
     timeout-minutes: 200
     # 2027-01-02 (أمر المشرف): الاتنين رجعوا — مفيش شيل لأي مسار.
     # نسختين من نفس الكوميت: arm64 للجهاز الحقيقي (المنشور)، وx86_64 لرنر الاختبار.
+    # 2027-01-02 (أمر المشرف): ستة — إضافة فوق، مفيش شيل.
     strategy:
       fail-fast: false
       matrix:
-        arch: [arm64, x86_64]
+        include:
+          - { arch: arm64,       export: androidPackage,   label: arm64 }
+          - { arch: x86_64,      export: androidPackage,   label: x86_64 }
+          - { arch: armeabi-v7a, export: androidPackage,   label: armeabi-v7a }
+          - { arch: x86,         export: androidPackage,   label: x86 }
+          - { arch: universal,   export: androidPackage,   label: universal }
+          - { arch: arm64,       export: androidAppBundle, label: aab }
     permissions:
       contents: read
     steps:
@@ -368,7 +375,7 @@ jobs:
             -logFile /github/workspace/build/unity-editor.log
             -awlamiVersionCode ${{ steps.vc.outputs.code }}
             -awlamiTargetArch ${{ matrix.arch }}
-          androidExportType: ${{ inputs.exportType }}
+          androidExportType: ${{ matrix.export }}
           # رمز التنقيح بيتشال: أرتفاكت أصغر وقرص أرحم (مفيش كود لعبة اتغير)
           androidSymbolType: none
           buildsPath: build
@@ -415,7 +422,7 @@ jobs:
         if: failure() && steps.redact.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: build-fail-log-${{ matrix.arch }}
+          name: build-fail-log-${{ matrix.label }}
           path: build/unity-editor.redacted.log
           if-no-files-found: warn
           retention-days: 14
@@ -425,11 +432,11 @@ jobs:
         run: |
           echo "::group::بوابات البناء"
           set -uo pipefail
-          APK=$(find build -name '*.apk' | head -1)
+          APK=$(find build \( -name '*.apk' -o -name '*.aab' \) | head -1)
           echo "GATE cache_hit=${{ steps.cache.outputs.cache-hit }}"
           APKB=$(stat -c %s "$APK")
-          echo "GATE apk=$APK apk_bytes=$APKB"
-          echo "GATE apk_sha256=$(sha256sum "$APK" | cut -d' ' -f1)"
+          echo "GATE artifact=$APK artifact_bytes=$APKB"
+          echo "GATE artifact_sha256=$(sha256sum "$APK" | cut -d' ' -f1)"
           # بوابة الحجم: أصغر من ٢٠ ميجا = بناء ناقص، وأكبر من ١٫٦ جيجا = مش هيتثبت
           if [ "$APKB" -lt 20000000 ] || [ "$APKB" -gt 1600000000 ]; then
             echo "::endgroup::"; echo "::error::APK size out of bounds: $APKB bytes"; echo "GATE apk_size_ok=0"; exit 1
@@ -450,30 +457,47 @@ jobs:
               _as=$(command -v apksigner 2>/dev/null || true)
               [ -n "$_as" ] && BT=$(dirname "$_as")
             fi
-            APK=$(find /b -name "*.apk" | head -1)
-            echo "BT=${BT:-none} APK=$APK"
+            APK=$(find /b \( -name "*.apk" -o -name "*.aab" \) | head -1)
+            echo "BT=${BT:-none} ART=$APK"
             if [ -z "$BT" ] || [ ! -x "$BT/apksigner" ]; then
               echo "GATE apksigner=missing searched=/opt/android/sdk/build-tools /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/build-tools PATH"
               echo "GATE signature_ok=unverified"
               exit 0
             fi
             echo "GATE apksigner=$BT/apksigner"
-            "$BT/apksigner" verify --print-certs "$APK" 2>&1 | tee /b/apksigner.txt | head -6
-            "$BT/apksigner" verify "$APK" >/dev/null 2>&1 && echo "GATE signature_ok=true" || echo "GATE signature_ok=false"
+            case "$APK" in
+              *.aab)
+                # 2027-01-02: الـAAB بيتوقّع بمفتاح الرفع وبيتقرا بالشهادة اللي جواه (keytool)،
+                # مش apksigner — apksigner بيشتغل على APK بس.
+                KT=$(command -v keytool || true)
+                if [ -z "$KT" ]; then echo "GATE aab_verify=keytool_missing"; echo "GATE signature_ok=unverified"; else
+                  "$KT" -printcert -jarfile "$APK" > /b/apksigner.txt 2>&1 || true
+                  head -6 /b/apksigner.txt
+                  grep -qiE "SHA256|SHA-256" /b/apksigner.txt && echo "GATE signature_ok=true" || echo "GATE signature_ok=false"
+                fi
+                ;;
+              *)
+                "$BT/apksigner" verify --print-certs "$APK" 2>&1 | tee /b/apksigner.txt | head -6
+                "$BT/apksigner" verify "$APK" >/dev/null 2>&1 && echo "GATE signature_ok=true" || echo "GATE signature_ok=false"
+                ;;
+            esac
             # المانيفست من جوه الـAPK نفسه، مش من الريبو
+            case "$APK" in *.aab) CT=0 ;; *)
             CT=$("$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" 2>/dev/null | grep -c -i usesCleartextTraffic)
             if [ "${CT:-0}" -gt 0 ]; then echo "GATE cleartext=1"; else
               CT2=$("$BT/aapt" dump xmltree "$APK" AndroidManifest.xml 2>/dev/null | grep -c -i usesCleartextTraffic)
               if [ "${CT2:-0}" -gt 0 ]; then echo "GATE cleartext=1"; else echo "GATE cleartext=0"; fi
             fi
             "$BT/aapt2" dump badging "$APK" 2>/dev/null | grep -E "package:|sdkVersion|targetSdkVersion" | head -4
+            ;; esac
           ' 2>&1 | tail -14 || echo "GATE signature_ok=unverified"
           fi
           # بوابة التوقيع الحقيقية: apksigner verify بيعدّي على مفتاح التصحيح برضه،
           # فالمعيار هو بصمة شهادة التوقيع نفسها مقابل b6ae.
           EXPECTED=b6ae5c98290230922dc2e36b5838436ab9db48d1156d42761430a78e1950ce09
-          GOT=$(grep -a "Signer #1 certificate SHA-256 digest" build/apksigner.txt 2>/dev/null \
-                | head -1 | sed -E 's/.*digest:[[:space:]]*//' | tr -d ':[:space:]' | tr 'A-F' 'a-f')
+          # 2027-01-02: بيقرا الشهادة من جوه الملف — apksigner للـAPK، وkeytool للـAAB.
+          GOT=$(grep -aE "Signer #1 certificate SHA-256 digest|SHA256:" build/apksigner.txt 2>/dev/null \
+                | head -1 | sed -E 's/.*(digest:|SHA256:)[[:space:]]*//' | tr -d ':[:space:]' | tr 'A-F' 'a-f')
           echo "GATE cert_sha256_expected=$EXPECTED"
           echo "GATE cert_sha256_got=${GOT:-none}"
           if [ "${GOT:-none}" != "$EXPECTED" ]; then
@@ -506,7 +530,7 @@ jobs:
         # بس الملف بيترفع في كل الحالات.
         if: always()
         with:
-          name: build-Android-${{ matrix.arch }}
+          name: build-Android-${{ matrix.label }}
           if-no-files-found: warn
           # الـAPK بس. اللوج بيتطبع مخفي في خطوة build errors وبيترفع مخفي في build-fail-log.
           path: build/**/*.apk

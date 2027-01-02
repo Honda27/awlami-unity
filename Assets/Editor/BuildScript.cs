@@ -179,9 +179,23 @@ public static class BuildScript
         // المعمارية: arm64 للجهاز الحقيقي (الافتراضي والمنشور)، وx86_64 لرنر الاختبار
         // على المحاكي — رنر جيتهاب x86_64 ومفيش صورة محاكي arm64 بتشتغل عليه.
         string archEnv = ArgOrEnv("-awlamiTargetArch", "AWLAMI_TARGET_ARCH").Trim().ToLowerInvariant();
-        PlayerSettings.Android.targetArchitectures = archEnv == "x86_64"
-            ? AndroidArchitecture.X86_64
-            : AndroidArchitecture.ARM64;
+        // 2027-01-02 (أمر المشرف): كل المعماريات + يونيفرسال. قبل كده أي قيمة غير x86_64
+        // كانت بتبقى ARM64 بصمت — يعني armeabi-v7a وx86 كانوا هيطلعوا arm64 من غير ما حد يعرف.
+        switch (archEnv)
+        {
+            case "x86_64":     PlayerSettings.Android.targetArchitectures = AndroidArchitecture.X86_64; break;
+            case "x86":        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.X86; break;
+            case "armeabi-v7a":
+            case "armv7":
+            case "arm32":      PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7; break;
+            case "universal":
+            case "all":
+                PlayerSettings.Android.targetArchitectures =
+                    AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64 |
+                    AndroidArchitecture.X86 | AndroidArchitecture.X86_64;
+                break;
+            default:           PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; break;
+        }
         Debug.Log("GATE arch=" + PlayerSettings.Android.targetArchitectures);
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
