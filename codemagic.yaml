@@ -44,6 +44,19 @@ workflows:
           docker system prune -af --volumes 2>/dev/null || true
           echo "GATE disk_after_mb=$(df -Pm / | awk 'NR==2{print $4}')"
 
+      # بوابة الأثاث: كل موديل لازم سكيله من المانيفست. بتفشل قبل أي بناء.
+      - name: furniture gate (manifest scale)
+        script: |
+          set -uo pipefail
+          mkdir -p build
+          python3 Tools/furniture_gate.py \
+            --pack Assets/StreamingAssets/Furniture \
+            --manifest Assets/Awlamy/BattleRoyale/Housing/Furniture/Resources/furniture-manifest.json \
+            2>&1 | tee build/furniture-gate.log
+          st=${PIPESTATUS[0]}
+          echo "GATE furniture_exit=$st"
+          exit $st
+
       # بوابة التصريف: نفس بوابة unity-build.yml. مفيش بناء قبل تصريف ناجح.
       - name: unity compile (docker + لوج كامل)
         script: |

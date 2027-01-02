@@ -36,6 +36,7 @@ namespace Awlamy.BattleRoyale.Housing
         [SerializeField] bool _placeDemoFurniture = false;
 
         public Transform Floor { get; private set; }
+        public float FloorSize => _size;
         public Vector3 SpawnPoint => transform.position + new Vector3(0f, 0.1f, 0f);
 
         readonly List<GameObject> _built = new List<GameObject>();

@@ -475,3 +475,13 @@ SOFTWARE.
 
 - مابيغطيش الأصول اللي جوه `Assets/AssetsPack` أو أي مجلد مش مذكور فوق — دي محتاجة جرد مستقل.
 - `LICENSE` بتاع الريبو (MITNC-1.1) مالوش علاقة بتراخيص الطرف التالت، وده اللي الملف ده بيوثقه.
+
+
+## Quaternius — House Interior Pack (CC0 1.0)
+
+- **الرخصة: CC0 1.0** (ملك عام — نسبة المصدر مش إلزامية، بس مسجّلة هنا للتوثيق).
+- المصدر: باكدج `house_interior_pack` من Quaternius (quaternius.com) — الباكدج نفسه **مفيهوش ملف رخصة**؛ الرخصة مسجّلة من صفحة المصدر ومن قايمة الأصول في الريبو الأصلي (`assets/library/quaternius-packs/`).
+- اللي دخل المشروع: **١٥ موديل GLB** (٢٨٩٫٧ كيلوبايت · ٧٬٦٤٢ مثلث · صفر تكستشر) في `Assets/StreamingAssets/Furniture/`.
+- المانيفست اللي فيه أبعاد كل موديل وسكيله: `Assets/Awlamy/BattleRoyale/Housing/Furniture/Resources/furniture-manifest.json`.
+- **البوابة:** `python3 Tools/furniture_gate.py --pack Assets/StreamingAssets/Furniture --manifest <المانيفست>` — لازم تطبع `FURN_GATE ok=15 fail=0`.
+- **حالة المصدر غير مثبتة في الريبو:** رابط صفحة Quaternius للباكدج ده مش متسجل في الريبو الأصلي؛ الرخصة مبنية على تصنيف الباكدج كـCC0 في قايمة الأصول. **محتاج تأكيد من مصادر الأصول لو الملف ده هيخرج للجمهور.**
