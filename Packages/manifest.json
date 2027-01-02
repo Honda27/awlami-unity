@@ -1,12 +1,11 @@
 {
   "dependencies": {
     "com.benoitfreslon.vibration": "https://github.com/BenoitFreslon/Vibration.git#7d2258fb8e8621286c2ad1b77aace40028df10e9",
-    "com.crashkonijn.goap": "3.1.2",
-    "com.cysharp.unitask": "2.5.12",
+    "com.crashkonijn.goap": "file:com.crashkonijn.goap-3.1.2.tgz",
+    "com.cysharp.unitask": "file:com.cysharp.unitask-2.5.12.tgz",
     "com.google.ads.mobile": "file:com.google.ads.mobile-11.8.0.tgz",
-    "com.heroiclabs.nakama-unity": "3.23.0",
-    "com.playeveryware.eos": "6.3.2",
-    "com.svermeulen.extenject": "9.2.0-stcf3",
+    "com.heroiclabs.nakama-unity": "file:com.heroiclabs.nakama-unity-3.23.0.tgz",
+    "com.svermeulen.extenject": "file:com.svermeulen.extenject-9.2.0-stcf3.tgz",
     "com.unity.adaptiveperformance": "5.1.6",
     "com.unity.ai.navigation": "1.1.7",
     "com.unity.animation.rigging": "1.2.1",
@@ -77,18 +76,5 @@
     "com.unity.visualscripting": "1.9.4",
     "com.veriorpies.parrelsync": "https://github.com/VeriorPies/ParrelSync.git?path=/ParrelSync",
     "com.nosuchstudio.rtltmpro": "https://github.com/hk1ll3r/RTLTMPro.git?path=/UPMPackage#v3.4.5"
-  },
-  "scopedRegistries": [
-    {
-      "name": "package.openupm.com",
-      "url": "https://package.openupm.com",
-      "scopes": [
-        "com.playeveryware.eos",
-        "com.heroiclabs.nakama-unity",
-        "com.crashkonijn.goap",
-        "com.cysharp.unitask",
-        "com.svermeulen.extenject"
-      ]
-    }
-  ]
+  }
 }
