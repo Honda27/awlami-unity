@@ -485,3 +485,10 @@ SOFTWARE.
 - المانيفست اللي فيه أبعاد كل موديل وسكيله: `Assets/Awlamy/BattleRoyale/Housing/Furniture/Resources/furniture-manifest.json`.
 - **البوابة:** `python3 Tools/furniture_gate.py --pack Assets/StreamingAssets/Furniture --manifest <المانيفست>` — لازم تطبع `FURN_GATE ok=15 fail=0`.
 - **حالة المصدر غير مثبتة في الريبو:** رابط صفحة Quaternius للباكدج ده مش متسجل في الريبو الأصلي؛ الرخصة مبنية على تصنيف الباكدج كـCC0 في قايمة الأصول. **محتاج تأكيد من مصادر الأصول لو الملف ده هيخرج للجمهور.**
+
+## ملاحظة: باكدج FBX تحت `Vendor~/` — **مش جزء من البناء**
+
+- تحت `Vendor~/AssetsPack/z4/models/` فيه **١٢٠ ملف FBX** (مصدرها Kenney Furniture Kit، رخصة CC0 1.0).
+- **يونتي بيتجاهل أي مجلد باللاحقة `~`** — فالمجلد ده **مش بيتصدّر** ومش داخل أي بناء.
+- **اللي بيتشحن فعلًا** هو **١٥ ملف GLB** في `Assets/StreamingAssets/Furniture/` (نظام الأثاث الشغال).
+- السبب من التوضيح: أي جرد أصول بيعدّ الملفات على الديسك بيطلع رقم أكبر من اللي في البناء. **العدّ الصح هو اللي في `Assets/` وبس.**

@@ -249,6 +249,25 @@ public static class MatchAssembler
         }
         else Debug.Log("GATE_SPECTATE hud_added=0");
 
+        // ٢ يناير (main ١:٤٦): BuildingBuilder كان ليه صفر مستدعي — الأثاث بيتشحن ومش بيترندر،
+        // والمباني اللي المفروض يبنيها مش بتتبني. بيتحط على جذر المشهد بعيد عن نقطة النزول.
+        int housingAdded = 0;
+        if (UnityEngine.Object.FindObjectOfType<Awlamy.BattleRoyale.Housing.BuildingBuilder>() == null)
+        {
+            var hb = new GameObject("HousingDemo");
+            hb.transform.position = new Vector3(-60f, 0f, 60f);
+            var cat = hb.AddComponent<Awlamy.BattleRoyale.Housing.FurnitureCatalog>();
+            var bb = hb.AddComponent<Awlamy.BattleRoyale.Housing.BuildingBuilder>();
+            var bso = new SerializedObject(bb);
+            var cp = bso.FindProperty("_catalog");
+            if (cp != null) cp.objectReferenceValue = cat;
+            bso.ApplyModifiedPropertiesWithoutUndo();
+            housingAdded = 1;
+        }
+        Debug.Log("GATE_ASM housing_added=" + housingAdded +
+                  " builder_present=" + (UnityEngine.Object.FindObjectOfType<Awlamy.BattleRoyale.Housing.BuildingBuilder>() != null ? 1 : 0) +
+                  " catalog_present=" + (UnityEngine.Object.FindObjectOfType<Awlamy.BattleRoyale.Housing.FurnitureCatalog>() != null ? 1 : 0));
+
         EditorSceneManager.SaveScene(scene);
 
         Debug.Log("GATE_ASSEMBLED identity_added=" + addedIdentity +

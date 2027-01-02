@@ -35,6 +35,8 @@ namespace Awlamy.BattleRoyale.Housing
 
         public BuildingPlan.Plan Plan { get; private set; }
         public int PiecesPlaced { get; private set; }
+        /// <summary>٢ يناير: عدّاد الأثاث اللي اتحمّل فعلًا — البوابة بتقيس ده، مش ملفات على الديسك.</summary>
+        public int FurnitureLoaded { get; private set; }
 
         readonly List<GameObject> _built = new List<GameObject>();
 
@@ -74,7 +76,8 @@ namespace Awlamy.BattleRoyale.Housing
 
             bool reach = BuildingPlan.AllReachable(Plan);
             Debug.Log("BUILDING type=" + spec.Key + " rooms=" + Plan.Rooms.Count
-                      + " pieces=" + PiecesPlaced + " door_path=" + reach);
+                      + " pieces=" + PiecesPlaced + " door_path=" + reach
+                      + " furniture=" + FurnitureLoaded);
 
             if (_withFurniture) _ = PlaceFurnitureAsync(spec, kinds);
         }
@@ -193,6 +196,7 @@ namespace Awlamy.BattleRoyale.Housing
                     go.transform.SetParent(transform, true);
 
                     PiecesPlaced++;
+                    FurnitureLoaded++;
                     Debug.Log("BUILDING_FURN type=" + spec.Key + " piece=" + file + " room=" + i
                               + " scale=" + _catalog.GetScale(file).ToString("0.000"));
                 }
