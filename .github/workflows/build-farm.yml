@@ -6,6 +6,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# كل رن في مجموعة لوحده — مفيش إلغاء لأي رن شغال أو مستني.
+concurrency:
+  group: unity-build-${{ github.run_id }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
   actions: read
