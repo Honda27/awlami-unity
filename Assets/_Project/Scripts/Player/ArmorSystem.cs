@@ -40,9 +40,35 @@ public sealed class ArmorSystem : NetworkBehaviour
         Debug.Log($"ARMOR_READY netId={netId} armor={_armor}/{_maxArmor} lvl={_armorLevel} helmet={_helmetLevel}");
     }
 
+    /// <summary>
+    /// مدخل اللبس من اللوت (٢ يناير). ServerEquip كان صفر مستدعي، والالتقاط كان بيمسك
+    /// موديل تاني (البلاك) — الدالة دي بتوحّد الاتنين: مستوى + خزان + بلاك.
+    /// level = 0 معناها «مستوى من العنصر مش معروف» → بيتحط ٢ ويتكتب في اللوج.
+    /// </summary>
+    [Server]
+    public void ServerEquipFromLoot(bool helmet, int level = 0)
+    {
+        int lvl = level <= 0 ? 2 : Mathf.Clamp(level, 1, MaxLevel);
+        if (level <= 0) Debug.Log($"ARMOR_EQUIP_LEVEL_DEFAULT helmet={(helmet ? 1 : 0)} lvl={lvl} netId={netId}");
+
+        if (helmet)
+        {
+            _helmetLevel = Mathf.Max(_helmetLevel, lvl);
+        }
+        else
+        {
+            _armorLevel = Mathf.Max(_armorLevel, lvl);
+            _armor = _maxArmor;
+            _plates = MaxPlates;
+        }
+        Debug.Log($"ARMOR_EQUIP netId={netId} helmet={(helmet ? 1 : 0)} lvl={lvl} armor={_armor}/{_maxArmor} plates={_plates} helmetLvl={_helmetLevel}");
+    }
+
     [Server]
     public void ServerEquip(int armorAmount, int armorLevel, int helmetLevel)
     {
+        if (armorLevel > 0) ServerEquipFromLoot(false, armorLevel);
+        if (helmetLevel > 0) ServerEquipFromLoot(true, helmetLevel);
         _armor = Mathf.Clamp(armorAmount, 0, _maxArmor);
         _armorLevel = Mathf.Clamp(armorLevel, 0, MaxLevel);
         _helmetLevel = Mathf.Clamp(helmetLevel, 0, MaxLevel);

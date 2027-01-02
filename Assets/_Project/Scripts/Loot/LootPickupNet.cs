@@ -70,10 +70,18 @@ namespace Awlamy.Loot
             if (spec != null) Debug.Log("ITEM_CATALOG id=" + id + " kind=" + spec.Kind + " source=" + spec.Source);
             else Debug.Log("ITEM_CATALOG_NOMATCH id=" + id);
 
-            if (spec != null && spec.Kind == ItemCatalog.Kind.Armor)
+            // ٢ يناير: كان بيتعامل مع Armor بس عبر AddPlate، وHelmet كان بيتساب.
+            // دلوقتي الاتنين بيمرّوا على نفس مدخل ArmorSystem.ServerEquipFromLoot.
+            if (spec != null && (spec.Kind == ItemCatalog.Kind.Armor || spec.Kind == ItemCatalog.Kind.Helmet))
             {
                 var armor = sender.identity.GetComponent<ArmorSystem>();
-                if (armor != null) { armor.AddPlate(); Debug.Log("PICKUP_ARMOR_PLATE id=" + id); }
+                if (armor != null)
+                {
+                    bool helmet = spec.Kind == ItemCatalog.Kind.Helmet;
+                    armor.ServerEquipFromLoot(helmet);
+                    Debug.Log("PICKUP_ARMOR_EQUIP id=" + id + " kind=" + spec.Kind);
+                }
+                else Debug.Log("PICKUP_ARMOR_NOCOMPONENT id=" + id + " player=" + sender.identity.netId);
             }
 
             TargetGranted(sender, id);
