@@ -837,3 +837,4 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 - **الأثاث القديم ميتشالش من الريبو** — يتشال من المانيفست/المشهد بس.
 - **قاعدة:** قبل أي `git add -A` — `git status --short | grep -E '^\s*M.*\.github/'` ولو فيه ملف وركفلو متعدّل يتشال من الكوميت. الدفع بيترفض: `refusing to allow a PAT to update workflow ... without workflow scope`.
 - **قاعدة:** أي اسم نوع/خاصية من كلام أي حد يتأكد من الـAPI قبل ما يدخل كود. `ModelImporterAnimationType.Humanoid` مش موجودة — الصح `.Human` (CS0117 · رن 53287197308).
+- **2027-01-02 · رن 53322943712 (d74c72d):** build ✓ · release-gate ✗ ٦/١١ (٥ التوقيع مش مقيس · ٦–٩ مفيش logcat). APK vc439 نُشر build-439. مفيش تشغيل جهاز ⇒ صفر سطور UI_GATE/UIDUMP/DEVICE_FPS.
