@@ -68,6 +68,8 @@ run python3 gate/selftest.py
 run python3 gate/u_yaml_shell.py --dir .github/workflows
 run python3 gate/u_codeschool.py --root Assets/_Project/Scripts --baseline gate/codeschool-baseline.json --fail-on-increase
 run python3 gate/u_orphans.py --root Assets --baseline gate/orphans-baseline.json --fail-on-new
+# ٢ يناير: أنصاف أقطار الزون نسبة من نصف الخريطة — ممنوع رقم مطلق يعدّي نصف الخريطة.
+run python3 gate/u_zone_radii.py --root .
 # نفس منطق CI بالحرف: البوابات اللي فشلها مقبول مؤقتًا متسجلة بالاسم، وأي فشل جديد يوقف.
 echo "== python3 gate/audit.py --root ."
 set +e

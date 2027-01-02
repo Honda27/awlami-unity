@@ -19,8 +19,14 @@ public class ZoneController : NetworkBehaviour
 {
     public static ZoneController Instance { get; private set; }
 
-    [Header("أنصاف الأقطار — من المصدر main.gd:15")]
-    [SerializeField] private float[] _radii = { 240f, 150f, 85f, 45f, 18f, 3f };
+    // ٢ يناير (main ١:٤١): الأنصاف كانت أرقام مطلقة من Godot على خريطة ٢٥٠.
+    // على خريطة ٨٠٠ بقت ٢٤٠ = ٣٦٪ من المساحة بدل ٩٢٪ ⇒ ٦٤٪ من الخريطة برّه الدايرة من أول ثانية.
+    // الحل: نسبة من نصف الخريطة، مش رقم. النسب دي هي نسب Godot نفسها (٢٤٠/٢٥٠ = ٠.٩٦ …).
+    private static readonly float[] RadiusRatios = { 0.96f, 0.60f, 0.34f, 0.18f, 0.072f, 0.012f };
+
+    [Header("أنصاف الأقطار — نسبة من نصف الخريطة (مش أرقام مطلقة)")]
+    [Tooltip("بتتحسب من MapBounds.Half في OnStartServer. القيم المعروضة على خريطة ٨٠٠ للتوضيح بس.")]
+    [SerializeField] private float[] _radii = { 384f, 240f, 136f, 72f, 28.8f, 4.8f };
 
     [Header("التوقيت — من المصدر main.gd:16-17")]
     [SerializeField] private float _waitSeconds = 50f;
@@ -80,10 +86,24 @@ public class ZoneController : NetworkBehaviour
 
     private void Awake() { Instance = this; }
 
+    /// <summary>
+    /// ٢ يناير: الأنصاف بتتحسب من نصف الخريطة كل مرة — مستحيل تبقى أكبر من الخريطة.
+    /// سطر التحقق: ZONE_RADII half=… r0=… rN=… ratios=…
+    /// </summary>
+    private void RebuildRadiiFromMap()
+    {
+        if (_radii == null || _radii.Length != RadiusRatios.Length)
+            _radii = new float[RadiusRatios.Length];
+        for (int i = 0; i < RadiusRatios.Length; i++)
+            _radii[i] = _mapHalf * RadiusRatios[i];
+        Debug.Log($"ZONE_RADII half={_mapHalf:F0} r0={_radii[0]:F1} rN={_radii[_radii.Length - 1]:F1} n={_radii.Length} exposure_pct={(Mathf.PI * _radii[0] * _radii[0]) / (MapBounds.Size * MapBounds.Size) * 100f:F1}");
+    }
+
     public override void OnStartServer()
     {
         // الخريطة من مصدر واحد — مش رقم مدفون في المشهد
         _mapHalf = Awlamy.World.MapBounds.Half;
+        RebuildRadiiFromMap();
 
         _seed = ResolveSeed();
         _radius = _radii[0];

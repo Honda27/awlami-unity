@@ -15,6 +15,9 @@ using Mirror;
 using UnityEditor;
 using Awlamy.Visual;
 using Awlamy.BattleRoyale.Downed;
+using Awlamy.Match;
+using Awlamy.Loot;
+using Awlamy.BattleRoyale.Netcode;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -49,6 +52,7 @@ public static class MatchAssembler
     public static void Assemble()
     {
         int addedIdentity = 0, registered = 0, failed = 0, idleAdded = 0, reviveAdded = 0;
+        int animAdded = 0, chuteAdded = 0, invAdded = 0, rosterAdded = 0;
 
         // ١) NetworkIdentity على الأصلين
         foreach (var path in new[] { PLAYER, BOT })
@@ -81,10 +85,18 @@ public static class MatchAssembler
                 mso.ApplyModifiedPropertiesWithoutUndo();
                 idleAdded++;
             }
+            // ٢ يناير (main ١:٤١): تلات مكونات كانت موجودة وصفر مستدعي — الأسلاك مقطوعة.
+            // بتتضاف على أصل اللاعب (والمرافق على البوت) قبل الـSpawn، لأن Mirror بيسجّل
+            // الـNetworkBehaviour وقت الـSpawn — إضافتها بعد كده مش بتتزامن.
+            if (root.GetComponent<CharacterAnimatorBridge>() == null) { root.AddComponent<CharacterAnimatorBridge>(); animAdded++; }
+            if (root.GetComponent<ParachuteDrop>() == null) { root.AddComponent<ParachuteDrop>(); chuteAdded++; }
+            if (root.GetComponent<PlayerInventory>() == null) { root.AddComponent<PlayerInventory>(); invAdded++; }
+
             PrefabUtility.SaveAsPrefabAsset(root, path);
             PrefabUtility.UnloadPrefabContents(root);
         }
-        Debug.Log("GATE_ASM identity_added=" + addedIdentity + " idle_added=" + idleAdded + " revive_added=" + reviveAdded);
+        Debug.Log("GATE_ASM identity_added=" + addedIdentity + " idle_added=" + idleAdded + " revive_added=" + reviveAdded
+                  + " anim_added=" + animAdded + " chute_added=" + chuteAdded + " inventory_added=" + invAdded);
 
         // ٢-٦) المشهد
         if (!System.IO.File.Exists(ARENA)) { Debug.Log("GATE_ASM FAIL arena_missing=" + ARENA); EditorApplication.Exit(1); return; }
@@ -216,6 +228,16 @@ public static class MatchAssembler
             er.AddComponent<EnvironmentRig>();
             zoneAdded++;
         }
+        // ٢ يناير (main ١:٤١): MatchRoster كان موجود ومالوش أي إشارة في مشهد — بيتضاف على جذر المشهد.
+        if (UnityEngine.Object.FindObjectOfType<MatchRoster>() == null)
+        {
+            var rosterGo = new GameObject("MatchRoster");
+            rosterGo.AddComponent<NetworkIdentity>();
+            rosterGo.AddComponent<MatchRoster>();
+            rosterAdded++;
+        }
+        Debug.Log("GATE_ROSTER added=" + rosterAdded + " exists=" + (UnityEngine.Object.FindObjectOfType<MatchRoster>() != null ? 1 : 0));
+
         Debug.Log("GATE_ZONE objects_added=" + zoneAdded);
 
         // لوحة المشاهدة — بتسمع EventBus لوحدها
