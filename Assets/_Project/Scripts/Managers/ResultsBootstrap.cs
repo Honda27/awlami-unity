@@ -10,13 +10,8 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-<<<<<<< HEAD
 // 2027-01-02 (بناء): static class مينفعش يتحط كمكوّن في Results.unity — بقى MonoBehaviour
 // والكود زي ما هو بالحرف. الـInit الثابت شغال عادي.
-=======
-// 2027-01-02 — بقى MonoBehaviour عشان يتحط كـGameObject في Results.unity
-// (المدقق: الـGUID مش مربوط بأي مشهد). الـInit الثابت شغال زي ما هو.
->>>>>>> feat/ui-rule-landscape
 public class ResultsBootstrap : MonoBehaviour
 {
     private const string ArenaPrefix = "Arena";
@@ -41,19 +36,11 @@ public class ResultsBootstrap : MonoBehaviour
             {
                 var go = new GameObject("ResultsManager");
                 go.AddComponent<ResultsManager>();
-<<<<<<< HEAD
                 Awlamy.Core.Mark.Line($"RESULTS_BOOT ok=1 scene={n}");
             }
             else
             {
                 Awlamy.Core.Mark.Line($"RESULTS_BOOT ok=1 scene={n} source=scene");
-=======
-                Mark.I($"RESULTS_BOOT ok=1 scene={n}");
-            }
-            else
-            {
-                Mark.I($"RESULTS_BOOT ok=1 scene={n} source=scene");
->>>>>>> feat/ui-rule-landscape
             }
         }
 
@@ -64,11 +51,7 @@ public class ResultsBootstrap : MonoBehaviour
             {
                 var go = new GameObject("ResultsScreen");
                 go.AddComponent<ResultsScreen>();
-<<<<<<< HEAD
                 Awlamy.Core.Mark.Line($"RESULTS_SCREEN_BOOT ok=1 scene={n} has_result={ResultsManager.HasResult}");
-=======
-                Mark.I($"RESULTS_SCREEN_BOOT ok=1 scene={n} has_result={ResultsManager.HasResult}");
->>>>>>> feat/ui-rule-landscape
             }
         }
     }
