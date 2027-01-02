@@ -230,7 +230,7 @@ public class MatchManager : SceneSingleton<MatchManager>
         if (winnerId != null)
         {
             Guard.Or(EliminationManager.Instance, "EliminationManager")?.BroadcastWinner(winnerId);
-            Mark.I($"[MatchManager] Winner: {winnerId} why={why} team={teamWinnerId ?? "none"}");
+            Mark.Line($"[MatchManager] Winner: {winnerId} why={why} team={teamWinnerId ?? "none"}");
 
             string localKey = LocalPlayerKey;
             if (!string.IsNullOrEmpty(localKey) && winnerId == localKey) _localPlacement = 1;

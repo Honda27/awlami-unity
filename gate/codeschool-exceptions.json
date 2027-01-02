@@ -1,0 +1,10 @@
+{
+  "_doc": "استثناءات مسمّاة بالمسار. مش رفع أساس: البوابة بتطرح العدد المسموح للملف ده بس، باسمه وسببه، وباقي الملفات زي ما هي.",
+  "cs_find_object": [
+    {
+      "path": "Assets/_Project/Scripts/Managers/ResultsBootstrap.cs",
+      "max": 1,
+      "reason": "لازم يدوّر على ResultsManager قبل ما يعمله، وإلا يبقى فيه اتنين ResultsManager في المشهد — طلب مدير اللعبة ٢ يناير."
+    }
+  ]
+}

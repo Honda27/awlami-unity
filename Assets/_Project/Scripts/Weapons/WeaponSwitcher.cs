@@ -29,7 +29,7 @@ public class WeaponSwitcher : NetworkBehaviour
     public override void OnStartServer()
     {
         EnsureWeapons();
-        Mark.I($"WEAPON_SERVER_READY count={Count}");
+        Mark.Line($"WEAPON_SERVER_READY count={Count}");
     }
 
     public override void OnStartClient()

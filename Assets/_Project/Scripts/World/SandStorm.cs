@@ -99,7 +99,7 @@ namespace Awlamy.World
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
             renderer.material = new Material(Shader.Find("Sprites/Default")) { name = "SandMat" };
 
-            Mark.I($"SAND_READY max={_maxParticles} rate={_rateOverSand} wind={_windSpeed}m/s radius={_spawnRadius}m");
+            Mark.Line($"SAND_READY max={_maxParticles} rate={_rateOverSand} wind={_windSpeed}m/s radius={_spawnRadius}m");
         }
 
         void Update()
@@ -130,7 +130,7 @@ namespace Awlamy.World
 
             _emission.rateOverTime = on ? _rateOverSand : 0f;
 
-            Mark.I(on ? "SAND_ON" : "SAND_OFF");
+            Mark.Line(on ? "SAND_ON" : "SAND_OFF");
         }
 
         void FindTarget()

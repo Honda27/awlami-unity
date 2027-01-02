@@ -30,7 +30,7 @@ namespace Awlamy.Core
         IEnumerator Start()
         {
             yield return new WaitForEndOfFrame();
-            Mark.I("AWLAMI_BOOT_OK scene=" + SceneManager.GetActiveScene().name);
+            Mark.Line("AWLAMI_BOOT_OK scene=" + SceneManager.GetActiveScene().name);
             yield return PlayerMarker();
             yield return PerfAndNet();
         }
@@ -50,7 +50,7 @@ namespace Awlamy.Core
                     else
                     {
                         float d = Vector3.Distance(start, p.transform.position);
-                        if (d > 1f) { Mark.I("AWLAMI_PLAYER_OK moved=" + d.ToString("F2")); break; }
+                        if (d > 1f) { Mark.Line("AWLAMI_PLAYER_OK moved=" + d.ToString("F2")); break; }
                     }
                 }
                 t += Time.deltaTime;
@@ -74,8 +74,8 @@ namespace Awlamy.Core
                 if (!netDone)
                 {
                     netT += Time.unscaledDeltaTime;
-                    if (NetworkClient.isConnected) { Mark.I("AWLAMI_NET_OK"); netDone = true; }
-                    else if (netT > 20f) { Mark.I("AWLAMI_NET_SKIP offline"); netDone = true; }
+                    if (NetworkClient.isConnected) { Mark.Line("AWLAMI_NET_OK"); netDone = true; }
+                    else if (netT > 20f) { Mark.Line("AWLAMI_NET_SKIP offline"); netDone = true; }
                 }
                 frames++;
                 fpsT += Time.unscaledDeltaTime;
@@ -84,7 +84,7 @@ namespace Awlamy.Core
                 {
                     float fps = fpsT > 0f ? frames / fpsT : 0f;
                     long mem = System.GC.GetTotalMemory(false) / (1024 * 1024);
-                    Mark.I("PERF fps=" + fps.ToString("F1") + " mem=" + mem + "MB scene=" + SceneManager.GetActiveScene().name);
+                    Mark.Line("PERF fps=" + fps.ToString("F1") + " mem=" + mem + "MB scene=" + SceneManager.GetActiveScene().name);
                     perfT = 0f; frames = 0; fpsT = 0f;
                 }
                 yield return null;
@@ -93,11 +93,11 @@ namespace Awlamy.Core
             float n = 0f;
             while (n < 20f)
             {
-                if (NetworkClient.isConnected) { Mark.I("AWLAMI_NET_OK"); yield break; }
+                if (NetworkClient.isConnected) { Mark.Line("AWLAMI_NET_OK"); yield break; }
                 n += Time.deltaTime;
                 yield return null;
             }
-            Mark.I("AWLAMI_NET_SKIP offline");
+            Mark.Line("AWLAMI_NET_SKIP offline");
         }
     }
 }

@@ -35,11 +35,11 @@ public class ResultsBootstrap : MonoBehaviour
             {
                 var go = new GameObject("ResultsManager");
                 go.AddComponent<ResultsManager>();
-                Mark.I($"RESULTS_BOOT ok=1 scene={n}");
+                Mark.Line($"RESULTS_BOOT ok=1 scene={n}");
             }
             else
             {
-                Mark.I($"RESULTS_BOOT ok=1 scene={n} source=scene");
+                Mark.Line($"RESULTS_BOOT ok=1 scene={n} source=scene");
             }
         }
 
@@ -50,7 +50,7 @@ public class ResultsBootstrap : MonoBehaviour
             {
                 var go = new GameObject("ResultsScreen");
                 go.AddComponent<ResultsScreen>();
-                Mark.I($"RESULTS_SCREEN_BOOT ok=1 scene={n} has_result={ResultsManager.HasResult}");
+                Mark.Line($"RESULTS_SCREEN_BOOT ok=1 scene={n} has_result={ResultsManager.HasResult}");
             }
         }
     }

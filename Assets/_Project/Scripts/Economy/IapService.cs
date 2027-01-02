@@ -82,27 +82,27 @@ namespace Awlamy.Economy
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Ready()
         {
-            Mark.I($"IAP_READY products={Products.Count} bridge={(StoreBridge == null ? "none" : "set")}");
+            Mark.Line($"IAP_READY products={Products.Count} bridge={(StoreBridge == null ? "none" : "set")}");
         }
 
         // ── الشراء ───────────────────────────────────────────────────
         public static void Purchase(string productId, Action<bool, string> done)
         {
             var p = Get(productId);
-            if (p == null) { Mark.I($"IAP_REJECT reason=unknown_product id={productId}"); done?.Invoke(false, "unknown_product"); return; }
+            if (p == null) { Mark.Line($"IAP_REJECT reason=unknown_product id={productId}"); done?.Invoke(false, "unknown_product"); return; }
 
             if (StoreBridge == null)
             {
-                Mark.I($"IAP_NO_STORE id={p.Id} :: مفيش جسر متجر — الشراء مش موصول");
+                Mark.Line($"IAP_NO_STORE id={p.Id} :: مفيش جسر متجر — الشراء مش موصول");
                 done?.Invoke(false, "no_store");
                 return;
             }
 
-            Mark.I($"IAP_PURCHASE id={p.Id} coins={p.Coins} usd={p.UsdPrice}");
+            Mark.Line($"IAP_PURCHASE id={p.Id} coins={p.Coins} usd={p.UsdPrice}");
 
             StoreBridge(p.Id, (ok, receipt, tx) =>
             {
-                if (!ok) { Mark.I($"IAP_REJECT reason=store id={p.Id}"); done?.Invoke(false, "store_failed"); return; }
+                if (!ok) { Mark.Line($"IAP_REJECT reason=store id={p.Id}"); done?.Invoke(false, "store_failed"); return; }
                 SendReceiptToServer(p.Id, receipt, tx, done);
             });
         }
@@ -112,7 +112,7 @@ namespace Awlamy.Economy
         {
             if (string.IsNullOrEmpty(receipt) || string.IsNullOrEmpty(transactionId))
             {
-                Mark.I($"IAP_REJECT reason=empty_receipt product={productId}");
+                Mark.Line($"IAP_REJECT reason=empty_receipt product={productId}");
                 done?.Invoke(false, "empty_receipt");
                 return;
             }
@@ -120,7 +120,7 @@ namespace Awlamy.Economy
             var provider = UnityEngine.Object.FindFirstObjectByType<NakamaLobbyProvider>();
             if (provider == null || provider.Client == null || provider.Session == null)
             {
-                Mark.I("IAP_REJECT reason=no_connection");
+                Mark.Line("IAP_REJECT reason=no_connection");
                 done?.Invoke(false, "no_connection");
                 return;
             }
@@ -139,7 +139,7 @@ namespace Awlamy.Economy
 
             if (task.IsFaulted)
             {
-                Mark.I("IAP_REJECT reason=rpc_fault " + task.Exception?.GetBaseException().Message);
+                Mark.Line("IAP_REJECT reason=rpc_fault " + task.Exception?.GetBaseException().Message);
                 done?.Invoke(false, "rpc_fault");
                 yield break;
             }
@@ -152,10 +152,10 @@ namespace Awlamy.Economy
             }
             catch { }
 
-            if (r == null) { Mark.I("IAP_REJECT reason=bad_reply"); done?.Invoke(false, "bad_reply"); yield break; }
-            if (!r.Ok) { Mark.I($"IAP_REJECT reason=server err={r.Err} balance={r.Balance}"); done?.Invoke(false, r.Err ?? "denied"); yield break; }
+            if (r == null) { Mark.Line("IAP_REJECT reason=bad_reply"); done?.Invoke(false, "bad_reply"); yield break; }
+            if (!r.Ok) { Mark.Line($"IAP_REJECT reason=server err={r.Err} balance={r.Balance}"); done?.Invoke(false, r.Err ?? "denied"); yield break; }
 
-            Mark.I($"IAP_GRANT product={productId} coins={r.Granted} balance={r.Balance} tx={transactionId}");
+            Mark.Line($"IAP_GRANT product={productId} coins={r.Granted} balance={r.Balance} tx={transactionId}");
             done?.Invoke(true, null);
         }
 
