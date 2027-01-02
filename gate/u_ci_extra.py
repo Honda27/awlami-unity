@@ -28,6 +28,7 @@ def main():
             checks.append((name, None, "غايب: " + rel)); return
         checks.append((name, [py, path] + (extra or []), None))
 
+    add("cs_api", "gate/u_cs_api.py", ["--root", "."])
     add("ui_rule", "Tools/ui_rule_gate.py", ["--root", "."])
     add("scene_objects", "gate/u_scene_objects.py", ["."])
     add("building_plan", "Assets/Awlamy/BattleRoyale/Housing/Tests/building_plan_test.py")

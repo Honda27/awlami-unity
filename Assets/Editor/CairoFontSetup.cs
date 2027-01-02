@@ -46,10 +46,15 @@ namespace Awlamy.EditorTools
             var sb = new System.Text.StringBuilder();
             for (uint c = 0x0600; c <= 0x06FF; c++) sb.Append((char)c);
             for (uint c = 0x0660; c <= 0x0669; c++) sb.Append((char)c);
-            int added = 0;
+            bool addOk = false;
+            string missing = "";
             if (existing.atlasPopulationMode == AtlasPopulationMode.Dynamic)
-                existing.TryAddCharacters(sb.ToString(), out string missing);
-            added = existing.characterTable != null ? existing.characterTable.Count : 0;
+                addOk = existing.TryAddCharacters(sb.ToString(), out missing);
+            int total = existing.characterTable != null ? existing.characterTable.Count : 0;
+            // added = اللي الإضافة رجعت إنها نجحت · total = حجم الجدول بعد المحاولة.
+            // الرقمين مش نفس الحاجة: لو الإضافة فشلت، total ممكن يفضل زي ما هو.
+            Debug.Log("GATE_FONT cairo added=" + (addOk ? 1 : 0) + " total=" + total
+                      + " missing_len=" + (missing != null ? missing.Length : -1));
 
             var settings = AssetDatabase.LoadAssetAtPath<TMP_Settings>(SETTINGS);
             bool isDefault = false;
