@@ -432,9 +432,24 @@ jobs:
           echo "GATE sig_image=${IMG:-none}"
           if [ -z "$IMG" ]; then echo "GATE signature_ok=unverified"; echo "GATE cleartext=unknown"; else
           docker run --rm -v "$PWD/build:/b" "$IMG" bash -lc '
-            BT=$(ls -d /opt/android/sdk/build-tools/* 2>/dev/null | tail -1)
+            # 2027-01-02: BT كان بيفضل فاضي لما المسار مش موجود، فالسكربت كان بينفّذ "/apksigner"
+            # ويقول No such file. دلوقتي بيدوّر في كل المسارات المعروفة، ولو ملقاش بيقولها صريح.
+            BT=""
+            for _d in /opt/android/sdk/build-tools/* /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/build-tools/*; do
+              [ -d "$_d" ] && BT="$_d"
+            done
+            if [ -z "$BT" ]; then
+              _as=$(command -v apksigner 2>/dev/null || true)
+              [ -n "$_as" ] && BT=$(dirname "$_as")
+            fi
             APK=$(find /b -name "*.apk" | head -1)
-            echo "BT=$BT APK=$APK"
+            echo "BT=${BT:-none} APK=$APK"
+            if [ -z "$BT" ] || [ ! -x "$BT/apksigner" ]; then
+              echo "GATE apksigner=missing searched=/opt/android/sdk/build-tools /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/build-tools PATH"
+              echo "GATE signature_ok=unverified"
+              exit 0
+            fi
+            echo "GATE apksigner=$BT/apksigner"
             "$BT/apksigner" verify --print-certs "$APK" 2>&1 | tee /b/apksigner.txt | head -6
             "$BT/apksigner" verify "$APK" >/dev/null 2>&1 && echo "GATE signature_ok=true" || echo "GATE signature_ok=false"
             # المانيفست من جوه الـAPK نفسه، مش من الريبو
@@ -479,9 +494,12 @@ jobs:
           echo "GATE oom_lines=$(sudo dmesg 2>/dev/null | grep -ciE 'killed process|out of memory' || true)"
           echo "::endgroup::"
       - uses: actions/upload-artifact@v7
-        if: inputs.cleanup_only != true
+        # 2027-01-02 (أمر المشرف): الـAPK مايتفقدش لو البوابة وقعت. البوابة تفضل تفشل زي ما هي،
+        # بس الملف بيترفع في كل الحالات.
+        if: always()
         with:
           name: build-Android
+          if-no-files-found: warn
           # الـAPK بس. اللوج بيتطبع مخفي في خطوة build errors وبيترفع مخفي في build-fail-log.
           path: build/**/*.apk
 
