@@ -30,11 +30,13 @@ def main():
     root = "."
     a = sys.argv[1:]
     if "--root" in a: root = a[a.index("--root") + 1]
-    bad = 0; total = 0
+    bad = 0; total = 0; unmeasured = 0
     for dp, dn, fn in os.walk(os.path.join(root, "Assets")):
         for f in fn:
             if not f.endswith(".cs"): continue
-            if os.sep + "Vendor" + os.sep in dp + os.sep: continue   # كود جاهز مش بتاعنا
+            if os.sep + "Vendor" + os.sep in dp + os.sep:
+                unmeasured += 1   # كود جاهز مش بتاعنا — بيتحسب مقيسهوش، مش PASS
+                continue
             p = os.path.join(dp, f); total += 1
             hard, soft = check(p)
             if hard:
@@ -42,7 +44,8 @@ def main():
                 print("SHAPE %s :: %s" % (p, " · ".join(hard)))
             elif soft:
                 print("SHAPE_WARN %s :: %s" % (p, " · ".join(soft)))
-    print("CS_SHAPE files=%d bad=%d status=%s" % (total, bad, "PASS" if bad == 0 else "FAIL"))
+    status = "FAIL" if bad else ("PASS" if unmeasured == 0 else "PARTIAL")
+    print("CS_SHAPE files=%d bad=%d unmeasured=%d status=%s" % (total, bad, unmeasured, status))
     return 0 if bad == 0 else 1
 
 if __name__ == "__main__":
