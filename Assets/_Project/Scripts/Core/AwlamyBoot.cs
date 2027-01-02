@@ -56,16 +56,16 @@ namespace Awlamy.Core
             }
 
             var nm = NetworkManager.singleton;
-            if (nm == null || nm.startPositions == null || nm.startPositions.Count == 0)
+            if (nm == null || NetworkManager.startPositions == null || NetworkManager.startPositions.Count == 0)
             {
                 Debug.Log("BOOT lootcontainer SKIP :: مفيش سيرفر أو مفيش startPositions");
                 yield break;
             }
 
             int made = 0;
-            for (int i = 0; i < nm.startPositions.Count; i++)
+            for (int i = 0; i < NetworkManager.startPositions.Count; i++)
             {
-                var t = nm.startPositions[i];
+                var t = NetworkManager.startPositions[i];
                 if (t == null) continue;
                 var go = new GameObject("LootContainer_" + i);
                 go.transform.position = t.position + t.forward * 2f;
@@ -75,7 +75,7 @@ namespace Awlamy.Core
                 NetworkServer.Spawn(go);
                 made++;
             }
-            Debug.Log($"BOOT lootcontainer spawned={made} from_start_positions={nm.startPositions.Count}");
+            Debug.Log($"BOOT lootcontainer spawned={made} from_start_positions={NetworkManager.startPositions.Count}");
         }
 
         IEnumerator DeathBoxRoutine()
