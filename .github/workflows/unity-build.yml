@@ -430,6 +430,14 @@ jobs:
       # ١-١ (main): الـcheckout بـlfs:true بيقع (exit 2) على ٨ أوبجكتس LFS مش موجودة على
       # السيرفر (٧ موديلات فوتون ديمو + ReadMeImg.PNG) — وده كان بيمنع البناء قبل الرخصة.
       # بنسحب الموجود best-effort ونكمّل.
+      - name: Cache LFS objects
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs/objects
+          key: lfs-${{ hashFiles('.gitattributes') }}-${{ github.workflow }}
+          restore-keys: |
+            lfs-${{ hashFiles('.gitattributes') }}-
+            lfs-
       - uses: actions/checkout@v7
         with:
           lfs: false
