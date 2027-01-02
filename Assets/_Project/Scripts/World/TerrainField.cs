@@ -126,6 +126,81 @@ public static class TerrainField
         return norm > 0f ? sum / norm : 0f;
     }
 
+    // ── POI (٢ يناير): مناطق مهمة ثابتة من البذرة ──────────────────────────
+    // القاعدة: نفس البذرة = نفس الـPOI على السيرفر وكل عميل. مفيش Random بلا بذرة.
+    // الاختيار: خلايا مسطحة ومتباعدة، ومن غير حافة الخريطة.
+    public enum PoiKind { Town = 0, Military = 1, Factory = 2, Hill = 3, Dock = 4 }
+
+    public struct Poi
+    {
+        public string Name;
+        public PoiKind Kind;
+        public Vector2 Center;
+        public float Radius;
+        public int CellX, CellY;
+    }
+
+    static readonly string[] PoiNames =
+    {
+        "البلدة", "المعسكر", "المصنع", "التل", "الميناء", "المزرعة", "المحطة", "الحي"
+    };
+
+    /// <summary>
+    /// بيولّد POI من البذرة. بيرجع أقل من count لو الخريطة مش كفاية —
+    /// مش بيكرر مكان ومش بيرمي استثناء.
+    /// </summary>
+    public static Poi[] Points(int seed, int count = 8, float minSeparation = 160f)
+    {
+        var rng = new System.Random(seed);
+        var picked = new System.Collections.Generic.List<Poi>();
+        var cells = new System.Collections.Generic.List<Vector2Int>();
+        for (int j = 1; j < Grid - 1; j++)
+            for (int i = 1; i < Grid - 1; i++)
+                cells.Add(new Vector2Int(i, j));
+
+        // خلط ثابت بالبذرة
+        for (int k = cells.Count - 1; k > 0; k--)
+        {
+            int r = rng.Next(k + 1);
+            var t = cells[k]; cells[k] = cells[r]; cells[r] = t;
+        }
+
+        for (int k = 0; k < cells.Count && picked.Count < count; k++)
+        {
+            var cell = cells[k];
+            var c = CellCenter(cell.x, cell.y);
+            if (Height(c.x, c.y) < WaterY + 0.5f) continue;      // تحت الماية
+            if (!IsFlat(c.x, c.y, 0.18f)) continue;              // ميل عالي
+
+            bool tooClose = false;
+            for (int q = 0; q < picked.Count; q++)
+                if (Vector2.Distance(picked[q].Center, c) < minSeparation) { tooClose = true; break; }
+            if (tooClose) continue;
+
+            var kind = (PoiKind)(picked.Count % 5);
+            picked.Add(new Poi
+            {
+                Name = PoiNames[picked.Count % PoiNames.Length],
+                Kind = kind,
+                Center = c,
+                Radius = Cell * 0.35f,
+                CellX = cell.x,
+                CellY = cell.y
+            });
+        }
+
+        // لو الخريطة ضيقة، زوّد أعلى خلية كـPOI أخير بدل ما نرجع ناقص بلا سبب
+        if (picked.Count == 0)
+        {
+            var top = HighestCell();
+            var c = CellCenter(top.x, top.y);
+            picked.Add(new Poi { Name = PoiNames[0], Kind = PoiKind.Hill, Center = c, Radius = Cell * 0.35f, CellX = top.x, CellY = top.y });
+        }
+
+        UnityEngine.Debug.Log($"POI_PLAN seed={seed} n={picked.Count} asked={count}");
+        return picked.ToArray();
+    }
+
     /// <summary>أعلى خلية في الخريطة — نقطة الـPOI العالية في المصدر.</summary>
     public static Vector2Int HighestCell()
     {
