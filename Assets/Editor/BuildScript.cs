@@ -311,6 +311,11 @@ public static class BuildScript
         try { Awlamy.EditorTools.MaterialUpgrade.UpgradeAll(); }
         catch (Exception e) { Debug.Log("GATE_MAT threw=" + e.Message); }
 
+        // HUDController: ١٣ حقل من ٢٨ كانوا فاضيين، والكائنات نفسها (بانل الإنعاش · بار الدرع
+        // · الأيقونات) مش موجودة في الـYAML. **مش إضافي** — من غيره الـHUD بيتشحن ناقص.
+        try { Awlamy.EditorTools.HudWiring.RequireForBuild(); }
+        catch (Exception e) { Debug.LogError("GATE_HUD wiring_fail=" + e.Message); EditorApplication.Exit(1); return; }
+
         // مش إضافي: من غيره مفيش NetworkIdentity ولا بوتس ولا bootstrap.
         try { MatchAssembler.Assemble(); }
         catch (Exception e) { Debug.LogError("GATE_ASM threw=" + e.Message); EditorApplication.Exit(1); return; }
