@@ -114,24 +114,39 @@ namespace Awlamy.Loot
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.I)) Toggle();
-            if (_open && PlayerInventory.Local != null && PlayerInventory.Local.items.Count != _lastCount) Render();
+            if (_open && PlayerInventory.Local != null && FilledCount() != _lastCount) Render();
+        }
+
+        int FilledCount()
+        {
+            var inv = PlayerInventory.Local;
+            if (inv == null || inv.Core == null) return 0;
+            int n = 0;
+            foreach (var sl in inv.Core.Slots) if (!string.IsNullOrEmpty(sl.ItemId) && sl.Amount > 0) n++;
+            return n;
         }
 
         void Render()
         {
             var inv = PlayerInventory.Local;
-            var items = inv != null ? inv.items : new List<ItemCollection>();
-            _lastCount = items.Count;
-            if (_title != null) _title.text = $"المخزن — {items.Count} نوع";
+            var slots = new List<Awlamy.BattleRoyale.Inventory.InventoryCore.Slot>();
+            if (inv != null && inv.Core != null)
+            {
+                foreach (var sl in inv.Core.Slots)
+                    if (!string.IsNullOrEmpty(sl.ItemId) && sl.Amount > 0) slots.Add(sl);
+            }
+            _lastCount = slots.Count;
+            if (_title != null) _title.text = $"المخزن — {slots.Count} نوع";
 
             for (int i = _grid.childCount - 1; i >= 0; i--) Destroy(_grid.GetChild(i).gameObject);
 
             int perRow = 3;
             float w = 300f, h = 130f, gap = 14f;
-            for (int i = 0; i < items.Count; i++)
+            for (int i = 0; i < slots.Count; i++)
             {
-                var it = items[i];
-                if (it?.item == null) continue;
+                var sl = slots[i];
+                var it = Resources.Load<Reshyl.Inventory.Item>("Items/" + sl.ItemId);
+                if (it == null) continue;
                 var cell = new GameObject("Slot", typeof(Image));
                 cell.transform.SetParent(_grid, false);
                 var rt = cell.GetComponent<RectTransform>();
@@ -139,7 +154,7 @@ namespace Awlamy.Loot
                 rt.pivot = new Vector2(0f, 1f);
                 rt.anchoredPosition = new Vector2((i % perRow) * (w + gap), -(i / perRow) * (h + gap));
                 rt.sizeDelta = new Vector2(w, h);
-                cell.GetComponent<Image>().color = new Color(it.item.color.r, it.item.color.g, it.item.color.b, 0.35f);
+                cell.GetComponent<Image>().color = new Color(it.color.r, it.color.g, it.color.b, 0.35f);
 
                 var lab = new GameObject("L", typeof(Text));
                 lab.transform.SetParent(cell.transform, false);
@@ -148,12 +163,12 @@ namespace Awlamy.Loot
                 t.fontSize = 28;
                 t.alignment = TextAnchor.MiddleCenter;
                 t.color = Color.white;
-                t.text = $"{it.item.displayName}\n×{it.amount}";
+                t.text = $"{it.displayName}\n×{sl.Amount}";
                 var lrt = t.rectTransform;
                 lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one;
                 lrt.offsetMin = Vector2.zero; lrt.offsetMax = Vector2.zero;
             }
-            Debug.Log($"INVUI_RENDER slots={items.Count}");
+            Debug.Log($"INVUI_RENDER slots={slots.Count}");
         }
     }
 }

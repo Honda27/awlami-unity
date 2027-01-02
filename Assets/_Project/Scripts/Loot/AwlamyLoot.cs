@@ -67,23 +67,8 @@ namespace Awlamy.Loot
         public IReadOnlyList<IRarityOwner> Items { get; set; }
     }
 
-    // ── مخزن اللاعب ─────────────────────────────────────────
-    public sealed class PlayerInventory : MonoBehaviour
-    {
-        public static PlayerInventory Local { get; private set; }
-        public readonly List<ItemCollection> items = new List<ItemCollection>();
-
-        void Awake() { Local = this; }
-
-        public void Add(Reshyl.Inventory.Item item, int amount = 1)
-        {
-            if (item == null) return;
-            var slot = items.Find(x => x.item == item);
-            if (slot != null) slot.amount += amount;
-            else items.Add(new ItemCollection { item = item, amount = amount });
-            Debug.Log($"LOOT_PICKUP id={item.id} name={item.displayName} amount={amount} total={items.Count}");
-        }
-    }
+    // 2027-01-02: كلاس PlayerInventory القديم اتشال من هنا — اتنقل لـLoot/PlayerInventory.cs
+    // (NetworkBehaviour، حقيقة على السيرفر، وLocal للاعب المحلي بس).
 
     // ── السفونر: بيرمي الغنائم أول الماتش ────────────────────
     public sealed class LootSpawner : MonoBehaviour
@@ -176,7 +161,7 @@ namespace Awlamy.Loot
             var player = GameObject.FindWithTag("Player");
             if (player == null) return;
             if (Vector3.Distance(player.transform.position, transform.position) > 1.6f) return;
-            inv.Add(_item);
+            inv.CmdAdd(_item.id, 1);
             Destroy(gameObject);
         }
     }

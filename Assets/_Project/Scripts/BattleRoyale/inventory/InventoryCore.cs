@@ -26,6 +26,8 @@ namespace Awlamy.BattleRoyale.Inventory
         }
 
         public int Capacity => _slots.Length;
+        // 2027-01-02: قراءة بس — الواجهة محتاجة تشوف المحتوى من غير ما تفرّغه
+        public IReadOnlyList<Slot> Slots => _slots;
         public IReadOnlyDictionary<string, string> Equipped => _equipped;
 
         public event Action OnChanged;
