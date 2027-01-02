@@ -9,6 +9,7 @@
 // سطور التحقق: WEAPON_CATALOG_APPLY · WEAPON_CATALOG_MISS · WEAPON_STATS_APPLIED
 
 using UnityEngine;
+using Mirror;
 
 public abstract class WeaponBase : MonoBehaviour
 {
@@ -53,6 +54,9 @@ public abstract class WeaponBase : MonoBehaviour
     [HideInInspector] public float BaseRecoilKick;
     [HideInInspector] public float BaseSpread;
     [HideInInspector] public int BaseMagSize = 1;
+
+    [Tooltip("معرّف الذخيرة في ItemCatalog (ammo_556 · ammo_762 · ammo_9mm …). فاضي = إعادة التعبئة بلا خصم.")]
+    public string AmmoId = "";
 
     [Header("References")]
     [SerializeField] protected Transform _firePoint;
@@ -171,7 +175,22 @@ public abstract class WeaponBase : MonoBehaviour
     {
         _isReloading = true;
         yield return new WaitForSeconds(ReloadTime);
-        _currentAmmo = MagSize;
+        // ٢ يناير: التعبئة كانت بتملى المخزن من الهوا — مفيش خصم من الجرد.
+        int fill = MagSize;
+        if (!string.IsNullOrEmpty(AmmoId) && NetworkServer.active)
+        {
+            var inv = GetComponentInParent<Awlamy.Loot.PlayerInventory>();
+            if (inv != null)
+            {
+                int have = inv.ServerCountOf(AmmoId);
+                fill = Mathf.Min(MagSize, have);
+                if (fill > 0) inv.ServerRemove(AmmoId, fill);
+                Debug.Log($"RELOAD_AMMO id={AmmoId} have={have} took={fill} mag={MagSize} object={name}");
+            }
+            else Debug.Log($"RELOAD_AMMO_SKIP id={AmmoId} reason=no_inventory object={name}");
+        }
+        else if (string.IsNullOrEmpty(AmmoId)) Debug.Log($"RELOAD_AMMO_SKIP reason=no_ammo_id object={name}");
+        _currentAmmo = fill;
         BaseRecoilKick = RecoilKick;
         BaseSpread = Spread;
         BaseMagSize = MagSize;

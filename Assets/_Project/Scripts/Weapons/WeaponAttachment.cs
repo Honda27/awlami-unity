@@ -6,6 +6,7 @@
 // سطور القياس: ATTACH_MOUNT · ATTACH_SOCKET_MISS · ATTACH_APPLY · ATTACH_REMOVE
 using System.Collections.Generic;
 using UnityEngine;
+using Mirror;
 
 public enum AttachmentSlot { Sight = 0, Muzzle = 1, Grip = 2, Mag = 3 }
 
@@ -59,6 +60,22 @@ public class WeaponAttachment : MonoBehaviour
         {
             Debug.LogWarning($"ATTACH_SOCKET_MISS slot={spec.Slot} id={spec.Id} expected={SocketName(spec.Slot)} object={name}");
             return false;
+        }
+
+        // ٢ يناير: المرفق كان بيتركّب من غير ما يتشال من الجرد — خصم على السيرفر.
+        if (NetworkServer.active)
+        {
+            var inv = GetComponentInParent<Awlamy.Loot.PlayerInventory>();
+            if (inv != null)
+            {
+                if (!string.IsNullOrEmpty(spec.Id) && inv.ServerCountOf(spec.Id) > 0)
+                {
+                    inv.ServerRemove(spec.Id, 1);
+                    Debug.Log($"ATTACH_CONSUME id={spec.Id} slot={spec.Slot} object={name}");
+                }
+                else Debug.Log($"ATTACH_CONSUME_SKIP id={spec.Id} slot={spec.Slot} reason=not_in_inventory object={name}");
+            }
+            else Debug.Log($"ATTACH_CONSUME_SKIP id={spec.Id} slot={spec.Slot} reason=no_inventory object={name}");
         }
 
         Unmount(spec.Slot);
