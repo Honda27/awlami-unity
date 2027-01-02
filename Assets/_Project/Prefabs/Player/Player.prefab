@@ -144,6 +144,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 7000000000000000099}
   - component: {fileID: 5701649103839538406}
   - component: {fileID: 1749392093564878604}
   - component: {fileID: 8712423173110964161}
@@ -676,3 +677,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _id: smg
   _keepApplied: 0
+--- !u!114 &7000000000000000099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8265883572310070441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8d2e4f6a0b35d7e9f1a2b3c4d5e6f70, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _stride: 1.9
+  _minSpeed: 0.6
+  _volume: 0.45
+  _clips: []

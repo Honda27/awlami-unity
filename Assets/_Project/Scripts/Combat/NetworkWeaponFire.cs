@@ -153,6 +153,7 @@ public class NetworkWeaponFire : NetworkBehaviour
     [ClientRpc]
     private void RpcOnHit(Vector3 point, Vector3 normal, bool damaged)
     {
+        Awlamy.Feel.ImpactFx.Spawn(point, normal, damaged);   // 2027-01-02
         EventBus.WeaponFired(damaged ? "hit" : "surface");
     }
 

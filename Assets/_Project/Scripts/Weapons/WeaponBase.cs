@@ -119,6 +119,10 @@ public abstract class WeaponBase : MonoBehaviour
 
         Shoot();
 
+        // 2027-01-02: الفلاش كان null على كل سلاح — بنبنيه أول مرة
+        if (_muzzleFlash == null)
+            _muzzleFlash = Awlamy.Feel.MuzzleFlashFx.Build(_firePoint != null ? _firePoint : transform);
+
         if (_muzzleFlash != null) _muzzleFlash.Play();
         EventBus.AmmoChanged(_currentAmmo, MagSize);
     }
