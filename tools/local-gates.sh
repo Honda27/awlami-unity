@@ -17,6 +17,25 @@ run python3 gate/selftest.py
 run python3 gate/u_yaml_shell.py --dir .github/workflows
 run python3 gate/u_codeschool.py --root Assets/_Project/Scripts --baseline gate/codeschool-baseline.json --fail-on-increase
 run python3 gate/u_orphans.py --root Assets --baseline gate/orphans-baseline.json --fail-on-new
+# بوابة أرقام المستند (فيزياء/رياضيات): ٦٤ فحص + ٣٧ رقم مقابل المستند.
+# السكربتات دي بتيجي مع الباتش اللي بيغيّر الأرقام؛ لو مش موجودة بنقول absent مش pass.
+if [ -f tools/verify-numbers.sh ]; then
+  run bash tools/verify-numbers.sh .
+else
+  echo "GATE verify_numbers=absent (script_not_in_tree)"
+fi
+if [ -f tools/verify-numbers.py ]; then
+  run python3 tools/verify-numbers.py .
+else
+  echo "GATE verify_numbers_py=absent (script_not_in_tree)"
+fi
+# بوابة شكل الأزرار: مفيش أيقونة مدمجة ومفيش زر بلا صورة.
+if [ -f gate/u_button_skin.py ]; then
+  run python3 gate/u_button_skin.py --root Assets/_Project/Scenes --fail-on-builtin \
+    --skin-guid b7a1c3d5e9f24a6c8d0e1f2a3b4c5d6e
+else
+  echo "GATE button_skin=absent (script_not_in_tree)"
+fi
 # نفس منطق CI بالحرف: البوابات اللي فشلها مقبول مؤقتًا متسجلة بالاسم، وأي فشل جديد يوقف.
 echo "== python3 gate/audit.py --root ."
 set +e
