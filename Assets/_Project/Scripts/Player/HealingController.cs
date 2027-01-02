@@ -152,6 +152,17 @@ public class HealingController : NetworkBehaviour
 
         if (_healAmount <= 0 && _shieldAmount <= 0)
             Debug.Log($"HEAL_DONE item={_itemId} applied=0 — العنصر مالوش أثر");
+
+        // ٢ يناير: العنصر كان **مش بيتشال** من الجرد بعد الاستخدام —
+        // PlayerInventory.ServerRemove كان صفر مستدعي، وهو المستدعي الوحيد لـ_core.Remove
+        // في المشروع كله. يعني علاج بلا نهاية. دلوقتي الاستهلاك بيحصل على السيرفر عند الإتمام.
+        var inv = _state != null ? _state.GetComponent<Awlamy.Loot.PlayerInventory>() : null;
+        if (inv != null && !string.IsNullOrEmpty(_itemId))
+        {
+            bool removed = inv.ServerRemove(_itemId, 1);
+            Debug.Log($"HEAL_CONSUME item={_itemId} removed={(removed ? 1 : 0)} netId={_state.netId}");
+        }
+        else Debug.Log($"HEAL_CONSUME_SKIP item={_itemId} reason=no_inventory");
     }
 
     void OnHealingChanged(bool oldValue, bool newValue)
