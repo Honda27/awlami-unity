@@ -8,6 +8,10 @@
 --   awlamy_wallet_get        → {ok, balance}
 --   awlamy_wallet_ad_reward  → {ok, granted, balance, err}
 --   awlamy_wallet_spend      → {ok, balance, err}
+--
+-- 2027-01-02: الرصيد والـxp والليفل بقوا في نفس السجل (نفس الـkey) عشان
+-- منح الليفل يبقى كتابة واحدة ذرّية: يا الرصيد والـxp بيتكتبوا مع بعض، يا ولا حاجة.
+-- مفيش RPC جديد للـxp — العميل مش بيمنح، والدالة grant بتتنادى من السيرفر بس.
 
 local nk = require("nakama")
 
@@ -18,21 +22,45 @@ local AD_REWARD = 50
 local AD_COOLDOWN_SECONDS = 45
 local AD_DAILY_CAP = 20
 
-local function read_balance(user_id)
+-- منحنى الليفل — نفس أرقام العميل بالحرف (ProgressionService.XpForLevel).
+-- لو اتغيّر في C# لازم يتغيّر هنا في نفس الكوميت.
+local MAX_LEVEL = 100
+local COINS_PER_LEVEL = 25
+local COINS_EVERY_FIFTH = 100
+
+local function xp_for_level(n)
+    if n >= MAX_LEVEL then return 0 end
+    if n < 1 then n = 1 end
+    return math.floor(100 * (n ^ 0.45) + 0.5)
+end
+
+-- إجمالي الـxp المطلوب عشان توصل level
+local function level_for_total_xp(total)
+    local lvl = 1
+    local need = 0
+    while lvl < MAX_LEVEL do
+        need = need + xp_for_level(lvl)
+        if total < need then return lvl end
+        lvl = lvl + 1
+    end
+    return MAX_LEVEL
+end
+
+local function read_state(user_id)
     local rows = nk.storage_read({ { collection = COLLECTION, key = KEY_BALANCE, user_id = user_id } })
     if rows == nil or #rows == 0 then
-        return 0, nil
+        return {}, nil
     end
-    local v = rows[1].value or {}
-    return tonumber(v.balance) or 0, rows[1].version
+    return (rows[1].value or {}), rows[1].version
+end
+
+local function read_balance(user_id)
+    local v = read_state(user_id)
+    return tonumber(v.balance) or 0
 end
 
 -- كتابة بتفاؤل النسخة: لو حد كتب قبلنا، النسخة القديمة بترفض وبنجرب تاني
-local function write_balance(user_id, balance, version, meta)
-    local value = { balance = balance }
-    if meta ~= nil then
-        for k, v in pairs(meta) do value[k] = v end
-    end
+local function write_state(user_id, value, version)
     local ok = pcall(function()
         nk.storage_write({ {
             collection = COLLECTION,
@@ -45,15 +73,44 @@ local function write_balance(user_id, balance, version, meta)
     return ok
 end
 
-local function apply_delta(user_id, delta, meta)
+-- delta: حركة الرصيد. xp_delta (اختياري): خبرة جديدة.
+-- لو xp_delta اتبعت، الليفل بيتحسب على السيرفر والعملات بتتمنح في نفس الكتابة.
+local function apply_delta(user_id, delta, meta, xp_delta)
     for attempt = 1, 5 do
-        local balance, version = read_balance(user_id)
+        local value, version = read_state(user_id)
+        local balance = tonumber(value.balance) or 0
         local next_balance = balance + delta
         if next_balance < 0 then
             return nil, "الرصيد مش كفاية"
         end
-        if write_balance(user_id, next_balance, version, meta) then
-            return next_balance
+
+        local next_value = {}
+        for k, v in pairs(value) do next_value[k] = v end
+        if meta ~= nil then
+            for k, v in pairs(meta) do next_value[k] = v end
+        end
+        next_value.balance = next_balance
+
+        local granted = 0
+        if xp_delta ~= nil then
+            local xp_add = tonumber(xp_delta) or 0
+            if xp_add > 0 then
+                local total_xp = (tonumber(value.xp) or 0) + xp_add
+                local new_level = level_for_total_xp(total_xp)
+                local paid_level = tonumber(value.paid_level) or 1
+                for lvl = paid_level + 1, new_level do
+                    granted = granted + COINS_PER_LEVEL
+                    if lvl % 5 == 0 then granted = granted + COINS_EVERY_FIFTH end
+                end
+                next_value.xp = total_xp
+                next_value.paid_level = new_level
+                next_balance = next_balance + granted
+                next_value.balance = next_balance
+            end
+        end
+
+        if write_state(user_id, next_value, version) then
+            return next_balance, nil, granted
         end
     end
     return nil, "تعارض في الكتابة"
@@ -61,8 +118,10 @@ end
 
 -- ── قراءة ────────────────────────────────────────────────────────────
 local function wallet_get(context, payload)
-    local balance = read_balance(context.user_id)
-    return nk.json_encode({ ok = true, balance = balance })
+    local v = read_state(context.user_id)
+    local xp = tonumber(v.xp) or 0
+    local level = level_for_total_xp(xp)
+    return nk.json_encode({ ok = true, balance = tonumber(v.balance) or 0, xp = xp, level = level })
 end
 
 -- ── مكافأة إعلان ─────────────────────────────────────────────────────
@@ -71,9 +130,8 @@ end
 -- فعلاً محتاج توقيع AdMob SSV (server-side verification) — لحد ما يتحط،
 -- السيرفر بيمنح مرة كل ٤٥ ثانية وبسقف يومي.
 local function wallet_ad_reward(context, payload)
-    local balance, version = read_balance(context.user_id)
-    local rows = nk.storage_read({ { collection = COLLECTION, key = KEY_BALANCE, user_id = context.user_id } })
-    local v = (rows ~= nil and #rows > 0) and (rows[1].value or {}) or {}
+    local v = read_state(context.user_id)
+    local balance = tonumber(v.balance) or 0
 
     local now = os.time()
     local last = tonumber(v.last_ad_at) or 0
