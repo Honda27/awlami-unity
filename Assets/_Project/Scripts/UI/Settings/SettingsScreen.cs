@@ -20,7 +20,8 @@ public class SettingsScreen : MonoBehaviour
     private Slider _sensitivity;
     private Slider _music;
     private Slider _sfx;
-    private TMP_Dropdown _quality;
+    private TMP_Text _qualityText;
+    private int _qualityIndex;
     private bool _built;
 
     private void Awake()
@@ -101,13 +102,17 @@ public class SettingsScreen : MonoBehaviour
             Debug.Log($"SETTINGS_APPLY sfx={v:F2}");
         });
 
-        _quality = AddDropdown(_root.transform, "الجودة", new Vector2(0f, -75f), new[] { "منخفضة", "متوسطة", "عالية" }, i =>
+        // زرار بيلف على الجودة (بدل dropdown من غير template)
+        var qualityButton = AddButton(_root.transform, "", new Vector2(0f, -70f), () =>
         {
+            ShowQuality((_qualityIndex + 1) % 3);
             if (SettingsManager.Instance == null) return;
-            SettingsManager.Instance.GraphicsQuality = i;
-            QualitySettings.SetQualityLevel(i, true);
-            Debug.Log($"SETTINGS_APPLY quality={i}");
+            SettingsManager.Instance.GraphicsQuality = _qualityIndex;
+            QualitySettings.SetQualityLevel(_qualityIndex, true);
+            Debug.Log($"SETTINGS_APPLY quality={_qualityIndex}");
         });
+        _qualityText = qualityButton.GetComponentInChildren<TMP_Text>();
+        ShowQuality(1);
 
         AddButton(_root.transform, "حفظ وإغلاق", new Vector2(0f, -130f), () =>
         {
@@ -126,7 +131,7 @@ public class SettingsScreen : MonoBehaviour
         _sensitivity.SetValueWithoutNotify(s.CameraSensitivity);
         _music.SetValueWithoutNotify(s.MusicVolume);
         _sfx.SetValueWithoutNotify(s.SFXVolume);
-        _quality.SetValueWithoutNotify(Mathf.Clamp(s.GraphicsQuality, 0, 2));
+        ShowQuality(Mathf.Clamp(s.GraphicsQuality, 0, 2));
     }
 
     // ── عناصر ───────────────────────────────────────────────────────
@@ -135,7 +140,7 @@ public class SettingsScreen : MonoBehaviour
         var go = new GameObject("Label");
         go.transform.SetParent(parent, false);
         var t = go.AddComponent<TextMeshProUGUI>();
-        t.text = text;
+        SetArabic(t, text);
         t.fontSize = size;
         t.alignment = TextAlignmentOptions.Center;
         var rt = go.GetComponent<RectTransform>();
@@ -177,21 +182,21 @@ public class SettingsScreen : MonoBehaviour
         fill.rectTransform.anchorMin = fill.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
         fill.rectTransform.pivot = new Vector2(0.5f, 0.5f);
         fill.rectTransform.anchoredPosition = Vector2.zero;
-        fill.rectTransform.sizeDelta = new Vector2(420f, 6f);
+        fill.rectTransform.sizeDelta = Vector2.zero;
 
         var handleArea = new GameObject("Handle Slide Area").AddComponent<RectTransform>();
         handleArea.SetParent(go.transform, false);
         handleArea.anchorMin = handleArea.anchorMax = new Vector2(0.5f, 0.5f);
         handleArea.pivot = new Vector2(0.5f, 0.5f);
         handleArea.anchoredPosition = Vector2.zero;
-        handleArea.sizeDelta = new Vector2(420f, 48f);
+        handleArea.sizeDelta = new Vector2(396f, 24f);
         var handle = new GameObject("Handle").AddComponent<Image>();
         handle.transform.SetParent(handleArea, false);
         handle.color = Color.white;
         handle.rectTransform.anchorMin = handle.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
         handle.rectTransform.pivot = new Vector2(0.5f, 0.5f);
         handle.rectTransform.anchoredPosition = Vector2.zero;
-        handle.rectTransform.sizeDelta = new Vector2(24f, 24f);
+        handle.rectTransform.sizeDelta = new Vector2(24f, 0f);
 
         var slider = go.AddComponent<Slider>();
         slider.fillRect = fill.rectTransform;
@@ -203,42 +208,7 @@ public class SettingsScreen : MonoBehaviour
         return slider;
     }
 
-    private static TMP_Dropdown AddDropdown(Transform parent, string label, Vector2 pos, string[] options, UnityEngine.Events.UnityAction<int> onChange)
-    {
-        AddLabel(parent, label, pos + new Vector2(0f, 18f), 16);
-
-        var go = new GameObject("Dropdown_" + label);
-        go.transform.SetParent(parent, false);
-        var rt = go.AddComponent<RectTransform>();
-        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.sizeDelta = new Vector2(240f, 48f);
-        rt.anchoredPosition = pos;
-
-        var bg = go.AddComponent<Image>();
-        bg.color = new Color(0.18f, 0.2f, 0.24f);
-
-        var dd = go.AddComponent<TMP_Dropdown>();
-        dd.options.Clear();
-        foreach (var o in options) dd.options.Add(new TMP_Dropdown.OptionData(o));
-        dd.onValueChanged.AddListener(onChange);
-
-        // كابشن مرئي — من غيره الـdropdown مستطيل فاضي
-        var capGo = new GameObject("Caption");
-        capGo.transform.SetParent(go.transform, false);
-        var cap = capGo.AddComponent<TextMeshProUGUI>();
-        cap.text = options.Length > 0 ? options[0] : "";
-        cap.fontSize = 18;
-        cap.alignment = TextAlignmentOptions.Center;
-        cap.rectTransform.anchorMin = Vector2.zero;
-        cap.rectTransform.anchorMax = Vector2.one;
-        cap.rectTransform.offsetMin = Vector2.zero;
-        cap.rectTransform.offsetMax = Vector2.zero;
-        dd.captionText = cap;
-        return dd;
-    }
-
-    private static void AddButton(Transform parent, string label, Vector2 pos, UnityEngine.Events.UnityAction onClick)
+    private static Button AddButton(Transform parent, string label, Vector2 pos, UnityEngine.Events.UnityAction onClick)
     {
         var go = new GameObject("Btn_" + label);
         go.transform.SetParent(parent, false);
@@ -257,12 +227,73 @@ public class SettingsScreen : MonoBehaviour
         var txtGo = new GameObject("Text");
         txtGo.transform.SetParent(go.transform, false);
         var t = txtGo.AddComponent<TextMeshProUGUI>();
-        t.text = label;
         t.fontSize = 18;
         t.alignment = TextAlignmentOptions.Center;
         t.rectTransform.anchorMin = Vector2.zero;
         t.rectTransform.anchorMax = Vector2.one;
         t.rectTransform.offsetMin = Vector2.zero;
         t.rectTransform.offsetMax = Vector2.zero;
+        SetArabic(t, label);
+        return btn;
+    }
+
+    private void ShowQuality(int i)
+    {
+        _qualityIndex = i;
+        var names = new[] { "منخفضة", "متوسطة", "عالية" };
+        SetArabic(_qualityText, "الجودة: " + names[i]);
+    }
+
+    // ── العربي: توصيل الحروف، والـTMP بيرتبها من اليمين ─────────────
+    private static void SetArabic(TMP_Text t, string text)
+    {
+        t.isRightToLeftText = true;
+        t.text = Shape(text);
+    }
+
+    // عدد أشكال كل حرف من U+0621 لحد U+064A (صفر = مش حرف عربي)
+    private static readonly int[] Forms =
+    {
+        1,2,2,2,2,4,2,4,2,4,4,4,4,4,2,2,2,2,4,4,4,4,4,4,4,4,
+        0,0,0,0,0,0,
+        4,4,4,4,4,4,4,2,2,4
+    };
+
+    private static int FormCount(char c) => c >= 0x0621 && c <= 0x064A ? Forms[c - 0x0621] : 0;
+
+    private static string Shape(string s)
+    {
+        var result = new System.Text.StringBuilder();
+        bool joinPrevious = false;   // الحرف اللي فات بيتوصل باللي بعده؟
+        for (int i = 0; i < s.Length; i++)
+        {
+            char c = s[i];
+            int count = FormCount(c);
+            if (count == 0) { result.Append(c); joinPrevious = false; continue; }
+
+            // لام + ألف = حرف واحد
+            if (c == 0x0644 && i + 1 < s.Length)
+            {
+                int lig = s[i + 1] == 0x0622 ? 0xFEF5 : s[i + 1] == 0x0623 ? 0xFEF7
+                        : s[i + 1] == 0x0625 ? 0xFEF9 : s[i + 1] == 0x0627 ? 0xFEFB : 0;
+                if (lig != 0)
+                {
+                    result.Append((char)(lig + (joinPrevious ? 1 : 0)));
+                    joinPrevious = false;
+                    i++;
+                    continue;
+                }
+            }
+
+            int code = 0xFE80;
+            for (int k = 0x0621; k < c; k++) code += Forms[k - 0x0621];
+
+            bool prev = joinPrevious && count > 1;
+            bool next = count == 4 && i + 1 < s.Length && FormCount(s[i + 1]) > 1;
+            int form = prev ? (next ? 3 : 1) : (next ? 2 : 0);
+            result.Append((char)(code + form));
+            joinPrevious = next;
+        }
+        return result.ToString();
     }
 }

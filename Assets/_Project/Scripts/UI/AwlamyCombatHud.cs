@@ -92,22 +92,40 @@ namespace Awlamy.UI
             var brt = (RectTransform)btnGo.transform;
             brt.anchorMin = new Vector2(0.86f, 0.62f);
             brt.anchorMax = new Vector2(0.86f, 0.62f);
-            brt.sizeDelta = new Vector2(120f, 120f);
+            brt.sizeDelta = new Vector2(88f, 88f);
             btnGo.GetComponent<Image>().color = new Color(0.15f, 0.45f, 0.95f, 0.9f);
             var btn = btnGo.GetComponent<Button>();
             btn.onClick.AddListener(OnPingPressed);
+            AddCaption(btnGo.transform, "PING");
 
             // شراء بلاطة درع بالعملات — الصرف على السيرفر
             var buyGo = new GameObject("BuyPlateButton", typeof(RectTransform), typeof(Image), typeof(Button));
             buyGo.transform.SetParent(canvasGo.transform, false);
             var brt2 = (RectTransform)buyGo.transform;
-            brt2.anchorMin = new Vector2(0.86f, 0.52f);
-            brt2.anchorMax = new Vector2(0.86f, 0.52f);
-            brt2.sizeDelta = new Vector2(120f, 120f);
+            brt2.anchorMin = new Vector2(0.86f, 0.36f);
+            brt2.anchorMax = new Vector2(0.86f, 0.36f);
+            brt2.sizeDelta = new Vector2(88f, 88f);
             buyGo.GetComponent<Image>().color = new Color(0.85f, 0.75f, 0.15f, 0.9f);
             buyGo.GetComponent<Button>().onClick.AddListener(OnBuyPlatePressed);
+            AddCaption(buyGo.transform, "+ARMOR");
 
             Debug.Log("COMBATHUD_OK squares=" + _squares.Length + " ping=1");
+        }
+
+        static void AddCaption(Transform parent, string text)
+        {
+            var go = new GameObject("Caption", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var t = go.AddComponent<TMPro.TextMeshProUGUI>();
+            t.text = text;
+            t.fontSize = 18;
+            t.color = Color.white;
+            t.alignment = TMPro.TextAlignmentOptions.Center;
+            t.raycastTarget = false;
+            t.rectTransform.anchorMin = Vector2.zero;
+            t.rectTransform.anchorMax = Vector2.one;
+            t.rectTransform.offsetMin = Vector2.zero;
+            t.rectTransform.offsetMax = Vector2.zero;
         }
 
         void OnPingPressed()

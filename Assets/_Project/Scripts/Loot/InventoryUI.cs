@@ -88,7 +88,7 @@ namespace Awlamy.Loot
             var btxt = new GameObject("T", typeof(Text));
             btxt.transform.SetParent(btnGo.transform, false);
             var bt = btxt.GetComponent<Text>();
-            bt.text = "المخزن";
+            bt.text = Rtl("المخزن");
             bt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             bt.fontSize = 34;
             bt.alignment = TextAnchor.MiddleCenter;
@@ -143,7 +143,9 @@ namespace Awlamy.Loot
 
         void Update()
         {
+#if ENABLE_LEGACY_INPUT_MANAGER
             if (Input.GetKeyDown(KeyCode.I)) Toggle();
+#endif
             if (_open && PlayerInventory.Local != null && FilledCount() != _lastCount) Render();
         }
 
@@ -166,12 +168,12 @@ namespace Awlamy.Loot
                     if (!string.IsNullOrEmpty(sl.ItemId) && sl.Amount > 0) slots.Add(sl);
             }
             _lastCount = slots.Count;
-            if (_title != null) _title.text = $"المخزن — {slots.Count} نوع";
+            if (_title != null) _title.text = Rtl($"المخزن — {slots.Count} نوع");
 
             for (int i = _grid.childCount - 1; i >= 0; i--) Destroy(_grid.GetChild(i).gameObject);
 
             int perRow = 3;
-            float w = 300f, h = 130f, gap = 14f;
+            float w = 216f, h = 90f, gap = 10f;
             for (int i = 0; i < slots.Count; i++)
             {
                 var sl = slots[i];
@@ -193,12 +195,82 @@ namespace Awlamy.Loot
                 t.fontSize = 28;
                 t.alignment = TextAnchor.MiddleCenter;
                 t.color = Color.white;
-                t.text = $"{it.displayName}\n×{sl.Amount}";
+                t.text = $"{Rtl(it.displayName)}\n×{sl.Amount}";
                 var lrt = t.rectTransform;
                 lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one;
                 lrt.offsetMin = Vector2.zero; lrt.offsetMax = Vector2.zero;
             }
             Debug.Log($"INVUI_RENDER slots={slots.Count}");
+        }
+
+        // ── العربي: الـText القديم لا بيوصّل الحروف ولا بيرتبها من اليمين ──
+        static string Rtl(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            bool arabic = false;
+            foreach (var c in text) if (FormCount(c) > 0) { arabic = true; break; }
+            if (!arabic) return text;
+
+            var chars = Shape(text).ToCharArray();
+            System.Array.Reverse(chars);
+            // الأرقام والإنجليزي يفضلوا من الشمال لليمين
+            for (int i = 0; i < chars.Length; i++)
+            {
+                if (!IsLtr(chars[i])) continue;
+                int j = i;
+                while (j + 1 < chars.Length && IsLtr(chars[j + 1])) j++;
+                System.Array.Reverse(chars, i, j - i + 1);
+                i = j;
+            }
+            return new string(chars);
+        }
+
+        static bool IsLtr(char c) => c < 128 && char.IsLetterOrDigit(c);
+
+        // عدد أشكال كل حرف من U+0621 لحد U+064A (صفر = مش حرف عربي)
+        private static readonly int[] Forms =
+        {
+            1,2,2,2,2,4,2,4,2,4,4,4,4,4,2,2,2,2,4,4,4,4,4,4,4,4,
+            0,0,0,0,0,0,
+            4,4,4,4,4,4,4,2,2,4
+        };
+
+        private static int FormCount(char c) => c >= 0x0621 && c <= 0x064A ? Forms[c - 0x0621] : 0;
+
+        private static string Shape(string s)
+        {
+            var result = new System.Text.StringBuilder();
+            bool joinPrevious = false;   // الحرف اللي فات بيتوصل باللي بعده؟
+            for (int i = 0; i < s.Length; i++)
+            {
+                char c = s[i];
+                int count = FormCount(c);
+                if (count == 0) { result.Append(c); joinPrevious = false; continue; }
+
+                // لام + ألف = حرف واحد
+                if (c == 0x0644 && i + 1 < s.Length)
+                {
+                    int lig = s[i + 1] == 0x0622 ? 0xFEF5 : s[i + 1] == 0x0623 ? 0xFEF7
+                            : s[i + 1] == 0x0625 ? 0xFEF9 : s[i + 1] == 0x0627 ? 0xFEFB : 0;
+                    if (lig != 0)
+                    {
+                        result.Append((char)(lig + (joinPrevious ? 1 : 0)));
+                        joinPrevious = false;
+                        i++;
+                        continue;
+                    }
+                }
+
+                int code = 0xFE80;
+                for (int k = 0x0621; k < c; k++) code += Forms[k - 0x0621];
+
+                bool prev = joinPrevious && count > 1;
+                bool next = count == 4 && i + 1 < s.Length && FormCount(s[i + 1]) > 1;
+                int form = prev ? (next ? 3 : 1) : (next ? 2 : 0);
+                result.Append((char)(code + form));
+                joinPrevious = next;
+            }
+            return result.ToString();
         }
     }
 }

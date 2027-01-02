@@ -87,7 +87,7 @@ namespace Awlamy.BattleRoyale.Lobby.EditorTools
             Stretch(balance.rectTransform);
 
             // زرار الإعدادات — جنب الرصيد، بيفتح SettingsScreen (بتتبني أول مرة تتفتح)
-            var settingsBtn = MakeButton(root, "SettingsButton", "SET", new Vector2(240, 165), new Vector2(56, 40), Surface, Disabled);
+            var settingsBtn = MakeButton(root, "SettingsButton", "SET", new Vector2(234, 165), new Vector2(100, 44), Surface, Disabled);
 
             // خانة العنوان
             var address = MakeInput(root, "Address", "127.0.0.1", new Vector2(0, 40), new Vector2(260, TOUCH_MIN));

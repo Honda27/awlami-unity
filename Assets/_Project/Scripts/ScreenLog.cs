@@ -17,7 +17,7 @@ public class ScreenLog : MonoBehaviour
 
     void Add(string msg, string stack, LogType type)
     {
-        if (type == LogType.Log) return;
+        if (type == LogType.Log && !msg.StartsWith("LOBBY_")) return;
         text = type + ": " + msg + "\n" + stack + "\n" + text;
         if (text.Length > 1500) text = text.Substring(0, 1500);
     }
