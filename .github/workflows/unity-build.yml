@@ -80,6 +80,7 @@ jobs:
         run: |
           set -uo pipefail
           python3 gate/u_wiring.py --root Assets --config gate/wiring_required.json --fail-on-dead
+          python3 gate/u_orphans.py --root Assets --baseline gate/orphans-baseline.json --fail-on-new
 
       # بوابة كود المحرر: أي UnityEditor بره #if UNITY_EDITOR بيموت على أندرويد
       # بعد ما كل حاجة تبان شغالة. الاستثناءين معروفين ومبرَّرين (asmdef Editor-only

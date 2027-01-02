@@ -49,6 +49,11 @@ jobs:
             echo "::notice::الفشل كله في البوابات المقبولة مؤقتًا ($ALLOWED) — التقرير اتفحص"
           fi
           exit 0
+      - name: بوابة اليتامى
+        run: |
+          set -euo pipefail
+          python3 gate/u_orphans.py --root Assets --baseline gate/orphans-baseline.json --fail-on-new
+
       - name: رفع التقرير
         if: always()
         uses: actions/upload-artifact@v7
