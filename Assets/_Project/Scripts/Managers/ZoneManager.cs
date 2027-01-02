@@ -117,8 +117,11 @@ public class ZoneManager : SceneSingleton<ZoneManager>
 
         // damage bots outside zone only master
         if (!NetBridge.IsServer) return;
-        // ٢ يناير — نسخة بتكتب في List متخزنة: صفر تخصيص كل ثانية
-        GameObject.FindGameObjectsWithTag("Bot", _botBuffer);
+        // ٢ يناير — FindGameObjectsWithTag مالوش نسخة بتكتب في List (CS1501)؛
+        // الـList بتتعاد بس المصفوفة الراجعة من يونتي بتفضل تخصيص.
+        var found = GameObject.FindGameObjectsWithTag("Bot");
+        _botBuffer.Clear();
+        _botBuffer.AddRange(found);
         foreach (var bot in _botBuffer)
         {
             if (bot == null) continue;
