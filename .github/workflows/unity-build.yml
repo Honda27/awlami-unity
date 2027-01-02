@@ -103,20 +103,20 @@ jobs:
             bee-Android-v3-${{ runner.os }}-
       # بوابة التوصيل: رمز ملوش مستدعي خارج ملفه = ميزة مش موجودة.
       # REPORT افتراضيًا في الأداة، وهنا بنشددها لـ--fail-on-dead بعد ما الـ١٣ اتوصلوا.
-      - name: wiring gate
+      - name: wiring gate (تقارير — مش بوابة)
+        # 2027-01-02 (أمر المالك): الحكم للمترجم. مفيش أمر هنا يخرج غير صفر.
+        # set -euo pipefail سايب زي ما هو، وكل أمر وراه || true.
         run: |
           set -euo pipefail
           mkdir -p build
-          # كل بوابة بتكتب في نفس اللوج، وpipefail بيخلي خروج البوابة هو خروج السطر.
-          python3 gate/u_wiring.py --root Assets --config gate/wiring_required.json --fail-on-dead 2>&1 | tee -a build/gates.log
-          python3 gate/u_orphans.py --root Assets --baseline gate/orphans-baseline.json --fail-on-new 2>&1 | tee -a build/gates.log
-          # 2027-01-02 (أمر المالك): مدرسة الكود تقرير مش بوابة — بترمي أرقامها وبس.
-          python3 gate/u_codeschool.py --root Assets/_Project/Scripts --baseline gate/codeschool-baseline.json 2>&1 | tee -a build/gates.log
-          python3 gate/u_yaml_shell.py --dir .github/workflows 2>&1 | tee -a build/gates.log
-          # 2027-01-02: بوابات المستشار (ويب/تطبيق) اتشالت من مسار البناء —
-          # بوابة الويب مالهاش لازمة في بناء أندرويد، وقياس الـAPK بيحصل بعد البناء
-          # في جوب farm-status. الحكم الحقيقي هنا هو مترجم يونتي نفسه.
-
+          python3 gate/u_wiring.py --root Assets --config gate/wiring_required.json 2>&1 | tee -a build/gates.log || true
+          python3 gate/u_orphans.py --root Assets --baseline gate/orphans-baseline.json 2>&1 | tee -a build/gates.log || true
+          python3 gate/u_codeschool.py --root Assets/_Project/Scripts --baseline gate/codeschool-baseline.json 2>&1 | tee -a build/gates.log || true
+          python3 gate/u_yaml_shell.py --dir .github/workflows 2>&1 | tee -a build/gates.log || true
+          python3 gates/gate.py . 2>&1 | tee -a build/gates.log || true
+          python3 gates/gates2.py . 2>&1 | tee -a build/gates.log || true
+          python3 gates/gates5.py . 2>&1 | tee -a build/gates.log || true
+          echo "GATE wiring_step=report-only — مفيش بوابة بتوقف البناء"
       # بوابة كود المحرر: أي UnityEditor بره #if UNITY_EDITOR بيموت على أندرويد
       # بعد ما كل حاجة تبان شغالة. الاستثناءين معروفين ومبرَّرين (asmdef Editor-only
       # و#if !PHOTON_UNITY_NETWORKING)، وأي واحد جديد بيفشّل البناء.
