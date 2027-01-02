@@ -126,7 +126,9 @@ namespace Awlamy.BattleRoyale.Housing
             {
                 using (var req = UnityWebRequest.Get(path))
                 {
-                    await req.SendWebRequest();
+                    // UnityWebRequestAsyncOperation مالوش GetAwaiter — بنستنى بالاستطلاع.
+                    var _op = req.SendWebRequest();
+                    while (!_op.isDone) await Task.Yield();
 #if UNITY_2020_2_OR_NEWER
                     if (req.result != UnityWebRequest.Result.Success)
 #else
