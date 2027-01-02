@@ -40,7 +40,14 @@ public static class ItemDefinitions
     static int Make(string id, string name, string desc, Color color, int stack, bool usable, bool equippable, ref int kept)
     {
         string path = $"{Folder}/{id.Replace('.', '_')}.asset";
-        var existing = AssetDatabase.LoadAssetAtPath<Item>(path);
+        Item existing = null;
+        try { existing = AssetDatabase.LoadAssetAtPath<Item>(path); }
+        catch (System.Exception e)
+        {
+            // ٢ يناير: أصل متسلسل بنسخة Item قديمة بيرمي «different serialization layout»
+            // وقت التحميل. بنعيد توليده بنفس المسار بدل ما البناء يقع.
+            Debug.LogWarning("ITEMS_STALE_ASSET path=" + path + " reason=" + e.GetType().Name + ": " + e.Message);
+        }
         if (existing != null) { kept++; return 0; }
 
         var item = ScriptableObject.CreateInstance<Item>();
