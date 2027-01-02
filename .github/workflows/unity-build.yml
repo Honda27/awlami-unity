@@ -60,6 +60,8 @@ jobs:
   compile:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # 2027-01-02 (تدقيق): cleanup_only مسار مستقل — يتخطى الترجمة والبناء والاختبارات كلها.
+    if: inputs.cleanup_only != true
     # 2027-01-02: رخصة يونتي مقعد واحد. أي ترجمتين متزامنتين → التانية تاخد
     # «No license activation found for this computer». القفل هنا بيصطّف الجوبات،
     # مش بيلغيها (cancel-in-progress: false).
@@ -409,6 +411,9 @@ jobs:
     # 2027-01-02 (أمر المشرف): ستة — إضافة فوق، مفيش شيل.
     strategy:
       fail-fast: false
+      # 2027-01-02 (تدقيق): القفل لوحده مش ضمان — GitHub بيسمح بواحد شغال وواحد منتظر
+      # لكل مجموعة، والمنتظر الأقدم بيتلغي في السكوت. max-parallel: 1 بيمنع الانتظار أصلًا.
+      max-parallel: 1
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     permissions:
       contents: read
@@ -999,10 +1004,13 @@ jobs:
           LCAT=$(find build/artifacts -name 'logcat.txt' -print -quit 2>/dev/null || true)
           echo "GATE inputs apk=${APK:-none} aab=${AAB:-none} compile_log=${CLOG:-none} logcat=${LCAT:-none}"
           ART="${APK:-$AAB}"
+          RC=0
           python3 gate/release_gates.py --root . \
             ${ART:+--apk "$ART"} ${CLOG:+--compile-log "$CLOG"} ${LCAT:+--logcat "$LCAT"} \
-            --sha "$GITHUB_SHA" --out build/release-gates.json --fail
-          echo "GATE release_gates_exit=$?"
+            --sha "$GITHUB_SHA" --out build/release-gates.json --fail || RC=$?
+          echo "GATE release_gates_exit=$RC"
+          # 2027-01-02 (تدقيق): الـecho كان بيبلع كود الخروج فالخطوة بتنجح حتى لو البوابات فشلت.
+          exit "$RC"
       - name: ارفع تقرير البوابات
         if: always()
         uses: actions/upload-artifact@v7

@@ -25,6 +25,9 @@ namespace Awlamy.Core
 
         void Awake()
         {
+            // ٠. علامات اللعب — مستدعي صريح لـPlayMarkers من نقطة الإقلاع الفعلية.
+            PlayMarkers.Ensure();
+
             // ١. التحليلات — الجلسة بتبدأ مرة واحدة عند الإقلاع
             AnalyticsService.SessionStart();
             Debug.Log("BOOT analytics session_start build=" + Application.version);

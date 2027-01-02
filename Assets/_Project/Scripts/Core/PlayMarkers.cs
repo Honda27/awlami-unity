@@ -13,6 +13,13 @@ namespace Awlamy.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
+            Ensure();
+        }
+
+        // 2027-01-02 (أمر المالك): مستدعي صريح من نقطة الإقلاع AwlamyBoot.
+        // الـattribute لوحده مش مستدعي في الكود، فبوابة «ملف من غير مستدعي» كانت بتحسبه يتيم.
+        public static void Ensure()
+        {
             if (FindObjectOfType<PlayMarkers>() != null) return;
             var go = new GameObject("PlayMarkers");
             DontDestroyOnLoad(go);
@@ -49,8 +56,18 @@ namespace Awlamy.Core
             float perfT = 0f;
             int frames = 0;
             float fpsT = 0f;
+            // 2027-01-02: فحص الشبكة كان مكتوب بعد حلقة لا نهائية، فكان مستحيل يطبع
+            // AWLAMI_NET_OK أو AWLAMI_NET_SKIP. الحلقة دي بتفحصه جواها.
+            float netT = 0f;
+            bool netDone = false;
             while (true)
             {
+                if (!netDone)
+                {
+                    netT += Time.unscaledDeltaTime;
+                    if (NetworkClient.isConnected) { Debug.Log("AWLAMI_NET_OK"); netDone = true; }
+                    else if (netT > 20f) { Debug.Log("AWLAMI_NET_SKIP offline"); netDone = true; }
+                }
                 frames++;
                 fpsT += Time.unscaledDeltaTime;
                 perfT += Time.unscaledDeltaTime;
