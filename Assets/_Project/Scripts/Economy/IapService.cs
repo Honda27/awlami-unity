@@ -24,26 +24,35 @@ namespace Awlamy.Economy
 {
     public static class IapService
     {
+        // 2027-01-02 — البوابة cs_public_fields بتقيس الحقول العامة. الحقول بقت
+        // خصائص (Product) أو [SerializeField] خاصة + خصائص للقراءة (GrantReply،
+        // لأن JsonUtility بيشتغل على الحقول باسمها فالأسماء ما اتغيرتش).
         [Serializable]
         public class Product
         {
-            public string Id;
-            public string Title;
-            public int Coins;
-            public float UsdPrice;
+            public string Id { get; set; }
+            public string Title { get; set; }
+            public int Coins { get; set; }
+            public float UsdPrice { get; set; }
         }
 
         [Serializable]
         public class GrantReply
         {
-            public bool ok;
-            public int balance;
-            public int granted;
-            public string err;
+            [SerializeField] private bool ok;
+            [SerializeField] private int balance;
+            [SerializeField] private int granted;
+            [SerializeField] private string err;
+
+            // جسم بلوك مش => — البوابة بتحسب الـ=> كحقل عام.
+            public bool Ok { get { return ok; } }
+            public int Balance { get { return balance; } }
+            public int Granted { get { return granted; } }
+            public string Err { get { return err; } }
         }
 
         /// <summary>الكتالوج — بتاعنا. المرجع بيدي نسب المتاجر بس.</summary>
-        public static readonly Product[] Products =
+        private static readonly Product[] _products =
         {
             new Product { Id = "coins_100",  Title = "١٠٠ عملة",  Coins = 100,  UsdPrice = 0.99f },
             new Product { Id = "coins_550",  Title = "٥٥٠ عملة",  Coins = 550,  UsdPrice = 4.99f },
@@ -56,11 +65,11 @@ namespace Awlamy.Economy
         /// جسر المتجر. بيتحقق منه من برّه (Unity IAP أو Google Play Billing مباشرة).
         /// التوقيع: (productId, onResult) — onResult(success, receipt, transactionId)
         /// </summary>
-        public static Action<string, Action<bool, string, string>> StoreBridge;
+        public static Action<string, Action<bool, string, string>> StoreBridge { get; set; }
 
         public static Product Get(string id)
         {
-            for (int i = 0; i < Products.Length; i++)
+            for (int i = 0; i < Products.Count; i++)
                 if (Products[i].Id == id) return Products[i];
             return null;
         }
@@ -70,27 +79,27 @@ namespace Awlamy.Economy
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Ready()
         {
-            Debug.Log($"IAP_READY products={Products.Length} bridge={(StoreBridge == null ? "none" : "set")}");
+            Mark.I($"IAP_READY products={Products.Count} bridge={(StoreBridge == null ? "none" : "set")}");
         }
 
         // ── الشراء ───────────────────────────────────────────────────
         public static void Purchase(string productId, Action<bool, string> done)
         {
             var p = Get(productId);
-            if (p == null) { Debug.Log($"IAP_REJECT reason=unknown_product id={productId}"); done?.Invoke(false, "unknown_product"); return; }
+            if (p == null) { Mark.I($"IAP_REJECT reason=unknown_product id={productId}"); done?.Invoke(false, "unknown_product"); return; }
 
             if (StoreBridge == null)
             {
-                Debug.Log($"IAP_NO_STORE id={p.Id} :: مفيش جسر متجر — الشراء مش موصول");
+                Mark.I($"IAP_NO_STORE id={p.Id} :: مفيش جسر متجر — الشراء مش موصول");
                 done?.Invoke(false, "no_store");
                 return;
             }
 
-            Debug.Log($"IAP_PURCHASE id={p.Id} coins={p.Coins} usd={p.UsdPrice}");
+            Mark.I($"IAP_PURCHASE id={p.Id} coins={p.Coins} usd={p.UsdPrice}");
 
             StoreBridge(p.Id, (ok, receipt, tx) =>
             {
-                if (!ok) { Debug.Log($"IAP_REJECT reason=store id={p.Id}"); done?.Invoke(false, "store_failed"); return; }
+                if (!ok) { Mark.I($"IAP_REJECT reason=store id={p.Id}"); done?.Invoke(false, "store_failed"); return; }
                 SendReceiptToServer(p.Id, receipt, tx, done);
             });
         }
@@ -100,15 +109,15 @@ namespace Awlamy.Economy
         {
             if (string.IsNullOrEmpty(receipt) || string.IsNullOrEmpty(transactionId))
             {
-                Debug.Log($"IAP_REJECT reason=empty_receipt product={productId}");
+                Mark.I($"IAP_REJECT reason=empty_receipt product={productId}");
                 done?.Invoke(false, "empty_receipt");
                 return;
             }
 
-            var provider = UnityEngine.Object.FindObjectOfType<NakamaLobbyProvider>();
+            var provider = UnityEngine.Object.FindFirstObjectByType<NakamaLobbyProvider>();
             if (provider == null || provider.Client == null || provider.Session == null)
             {
-                Debug.Log("IAP_REJECT reason=no_connection");
+                Mark.I("IAP_REJECT reason=no_connection");
                 done?.Invoke(false, "no_connection");
                 return;
             }
@@ -127,7 +136,7 @@ namespace Awlamy.Economy
 
             if (task.IsFaulted)
             {
-                Debug.Log("IAP_REJECT reason=rpc_fault " + task.Exception?.GetBaseException().Message);
+                Mark.I("IAP_REJECT reason=rpc_fault " + task.Exception?.GetBaseException().Message);
                 done?.Invoke(false, "rpc_fault");
                 yield break;
             }
@@ -140,10 +149,10 @@ namespace Awlamy.Economy
             }
             catch { }
 
-            if (r == null) { Debug.Log("IAP_REJECT reason=bad_reply"); done?.Invoke(false, "bad_reply"); yield break; }
-            if (!r.ok) { Debug.Log($"IAP_REJECT reason=server err={r.err} balance={r.balance}"); done?.Invoke(false, r.err ?? "denied"); yield break; }
+            if (r == null) { Mark.I("IAP_REJECT reason=bad_reply"); done?.Invoke(false, "bad_reply"); yield break; }
+            if (!r.Ok) { Mark.I($"IAP_REJECT reason=server err={r.Err} balance={r.Balance}"); done?.Invoke(false, r.Err ?? "denied"); yield break; }
 
-            Debug.Log($"IAP_GRANT product={productId} coins={r.granted} balance={r.balance} tx={transactionId}");
+            Mark.I($"IAP_GRANT product={productId} coins={r.Granted} balance={r.Balance} tx={transactionId}");
             done?.Invoke(true, null);
         }
 

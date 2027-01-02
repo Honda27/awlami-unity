@@ -24,7 +24,7 @@ public class BootManager : MonoBehaviour
         }
         NetBridge.NickName = name;
         if (GameManager.Instance != null) GameManager.Instance.LocalPlayerName = name;
-        Debug.Log("BOOT no_account_required name=" + name + " next=" + MAINMENU_SCENE);
+        Mark.I("BOOT no_account_required name=" + name + " next=" + MAINMENU_SCENE);
 
         SceneManager.LoadScene(MAINMENU_SCENE);
     }
