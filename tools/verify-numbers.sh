@@ -5,13 +5,16 @@
 set -uo pipefail
 ROOT="${1:-.}"
 fail=0
+total=0
+bad=0
 
 check() { # name expected actual
+  total=$((total+1))
   if [ "$2" = "$3" ]; then
     printf 'OK   %-22s = %s\n' "$1" "$3"
   else
     printf 'FAIL %-22s expected=%s actual=%s\n' "$1" "$2" "$3"
-    fail=1
+    fail=1; bad=$((bad+1))
   fi
 }
 
@@ -125,5 +128,7 @@ sens=$(grep -rn "CameraSensitivity" "$ROOT/Assets/_Project" --include=*.cs 2>/de
 check "sensitivity_wired" "1" "$sens"
 
 echo
+# ٢ يناير ٢٠٢٧: السطر ده بيقول كام فحص اتعمل — exit 0 لوحده مش شهادة إن فيه فحص حصل
+echo "VERIFY_NUMBERS checks=$total ok=$((total-bad)) fail=$bad"
 if [ "$fail" -eq 0 ]; then echo "GATE PASS — كل الأرقام مطابقة للمستند"; else echo "GATE FAIL — رقم في الكود اختلف عن المستند، حدّث المستند أو ارجع الكود"; fi
 exit "$fail"

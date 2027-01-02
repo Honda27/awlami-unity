@@ -29,7 +29,16 @@
 | D4 | **اللعبة اللي بتتباع مش من الريبو ده.** APK في المتجر من `awlami-zone` (Godot 4.4) | `Honda27/awlami-zone` release `vc306-d86c718-arm64` | `out.apk` ٧٣٤٬٤٣٥٬٩٢٢ بايت · sha256 `5bb5d4b4…` · نُشر 2026-12-31T23:16Z | **مفتوح — محتاج قرار** |
 | D5 | بوابة الجهاز موجودة في الريبو التاني ومش موجودة هنا (نموذج جاهز للنقل) | `awlami-zone/.github/workflows/device.yml` | `reactivecircus/android-emulator-runner@v2` + `tools/device_gate.sh` (تركيب + لمس + سكرين شوت + فحص كراش/شاشة سودة/فريمات) | **مفتوح** |
 | D6 | النسخة في المشروع `0.1.0` / code `1` بينما الباني بيكتب `1.6.0` / `300+رن` | `ProjectSettings/ProjectSettings.asset` vs `Assets/Editor/BuildScript.cs:145-167` | `grep -E 'bundleVersion\|AndroidBundleVersionCode' ProjectSettings/ProjectSettings.asset` | **مفتوح** |
-| D7 | بوابة `gates.yml` بتسمح بفشل `u_quality.py` و`u_size.py` (ALLOWED) فمش بتوقف الدمج | `.github/workflows/gates.yml` | `grep -n 'ALLOWED=' .github/workflows/gates.yml` | **مفتوح** |
+| D7 | بوابة `gates.yml` بتسمح بفشل `u_quality.py` و`u_size.py` (ALLOWED) فمش بتوقف الدمج | `.github/workflows/gates.yml` | `grep -n 'ALLOWED=' .github/workflows/gates.yml` | **اتقفل جزئيًا (٢ يناير):** البوابتين بقوا PASS · الاستثناء بقى ملف `gate/allowed.txt` بتاريخ انتهاء وسبب (`ALLOWED`/`ALLOWED_EXPIRED`/`ALLOWED_STALE`) · سطر الـYAML باقي مخبوز لكنه غير فعّال — تغييره محتاج صلاحية workflow |
+
+## ١-ب) قواعد مقيسة (٢ يناير ٢٠٢٧)
+
+| القاعدة | الدليل | إزاي بتنفّذ |
+|---|---|---|
+| **الموبايل هنا بيتحكم بـ`targetFrameRate`، والـvsync مقفول عن قصد.** أي فحص لجودة العرض لازم يقرا **الكود**، مش `QualitySettings.asset` — الكود بيغيّر القيمة عند أول مشهد | `Assets/_Project/Scripts/Core/DeviceTier.cs:21-22` (`QualitySettings.vSyncCount = 0` · `targetFrameRate = 30/60`) · `Assets/_Project/Scripts/World/EnvironmentRig.cs:192` | `gate/u_quality.py` بقى يقيس `vSyncCount = 0` ووجود `targetFrameRate` من الملفين دول. الـasset بيتقاس فيه الظلال والكاسكيدز والـmsaa بس |
+| **بوابة بتشترط نص العيب بالحرف = بوابة بتفشل على الإصلاح.** كل بوابة تتأكد من المعنى (رقم، سلوك، اتجاهين) مش من شكل السطر | `u_numbers.py:162-166` كانت بتشترط عرض المقبض ٢٤ بالظبط، فمقبض 396×24 (سليم) كان بيتقري صفر · `u_size` كان بيطبع 0.0% ويخبّي السبب · `u_quality` كان شرط الـvsync مقلوب | كل بوابة بتطبع الشرط اللي فشل بالاسم، و`--selftest` بيزرع العيب ويتوقع FAIL |
+
+---
 
 **حدّ لازم يتقال:** محاكي أندرويد x86_64 (اللي `awlami-zone` بيستخدمه) مش متاح لمشروع يونتي — يونتي مش بيطلّع x86_64. البديل: صورة **arm64** على المحاكي (بطيئة جدًا) أو جهاز حقيقي.
 

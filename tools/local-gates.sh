@@ -76,7 +76,8 @@ set +e
 python3 gate/audit.py --root . | tee /tmp/local-audit.txt
 code=${PIPESTATUS[0]}
 set -e
-ALLOWED="u_quality.py u_size.py"
+# قايمة الاستثناء من ملف واحد باسباب وتواريخ انتهاء — مش سطر مخبوز في السكربت
+ALLOWED=$(awk -F'|' -v today="$(date +%F)" '!/^[[:space:]]*#/ && NF>=3 {gsub(/^[[:space:]]+|[[:space:]]+$/,"",$1); gsub(/[[:space:]]/,"",$3); if ($3!="-" && $3>=today) print $1}' gate/allowed.txt 2>/dev/null | sort -u | tr '\n' ' ')
 grep -E '^GATE .* FAIL' /tmp/local-audit.txt | awk '{print $2}' | sort -u > /tmp/local-fails.txt || true
 echo "FAIL: $(tr '\n' ' ' < /tmp/local-fails.txt)"
 unexpected=$(comm -23 /tmp/local-fails.txt <(printf '%s\n' $ALLOWED | sort -u))

@@ -40,7 +40,7 @@ def unity(root, emulate=True, agp="7.4.2", compile_sdk=35, purchasing="5.3.1", e
     w(os.path.join(root, "ProjectSettings", "ProjectVersion.txt"), "m_EditorVersion: 2022.3.62f3\n")
     w(os.path.join(root, "Packages", "manifest.json"), '{"dependencies":{"com.unity.purchasing":"%s"}}' % purchasing)
     w(os.path.join(root, "ProjectSettings", "QualitySettings.asset"),
-      "QualitySettings:\n  m_QualitySettings:\n  - serializedVersion: 2\n    name: Mobile\n    shadowDistance: 45\n    shadowCascades: 1\n    msaaSampleCount: 2\n    vSyncCount: 0\n")
+      "QualitySettings:\n  m_QualitySettings:\n  - serializedVersion: 2\n    name: Mobile\n    shadowDistance: 45\n    shadowCascades: 1\n    msaaSampleCount: 2\n    vSyncCount: 1\n")
     w(os.path.join(root, "Assets", "Plugins", "Android", "baseProjectTemplate.gradle"),
       "buildscript { dependencies { classpath 'com.android.tools.build:gradle:%s' } }\n" % agp)
     w(os.path.join(root, "Assets", "Plugins", "Android", "gradleTemplate.properties"),
@@ -48,6 +48,11 @@ def unity(root, emulate=True, agp="7.4.2", compile_sdk=35, purchasing="5.3.1", e
     w(os.path.join(root, "Assets", "Scenes", "Main.unity"),
       "Canvas:\nGraphicRaycaster:\nEventSystem:\nm_OnClick:\n")
     w(os.path.join(root, "Assets", "Scripts", "A.cs"), "public class A { void F(){ var x = new System.Random(); } }\n")
+    # ٢ يناير ٢٠٢٧: u_quality بقى يقيس vSyncCount من الكود مش من الـasset
+    w(os.path.join(root, "Assets", "_Project", "Scripts", "Core", "DeviceTier.cs"),
+      "public static class DeviceTier { static void F(){ QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; } }\n")
+    w(os.path.join(root, "Assets", "_Project", "Scripts", "World", "EnvironmentRig.cs"),
+      "public class EnvironmentRig { void F(){ QualitySettings.vSyncCount = 0; } }\n")
     if eos_config:
         w(os.path.join(root, "Assets", "EOS", "eos.asset"),
           "EOSConfig:\n  ProductName: x\n  ProductId: 1\n  SandboxId: 2\n  ClientId: 3\n  ClientSecret: 4\n  DeploymentId: 5\n")
@@ -177,6 +182,11 @@ def build():
     r = os.path.join(TMP, "u_clean"); unity(r)
     case("unity سليم", "u_input.py", ["--root", r], "PASS")
     case("unity سليم — الجودة", "u_quality.py", ["--root", r], "PASS")
+    r = os.path.join(TMP, "u_vsync_on"); unity(r)
+    w(os.path.join(r, "Assets", "_Project", "Scripts", "Core", "DeviceTier.cs"),
+      "public static class DeviceTier { static void F(){ QualitySettings.vSyncCount = 1; Application.targetFrameRate = 60; } }\n")
+    case("unity vsync مفتوح في الكود — العيب", "u_quality.py", ["--root", r], "FAIL", code="vsync_not_off")
+    case("u_numbers — الاتجاهين: سليم=PASS · مكسور=FAIL", "u_numbers.py", ["--selftest"], "PASS")
     case("unity سليم — الكومبايل (فحص نصي، مش تصريف)", "u_compile.py", ["--root", r], "PASS")
     case("unity سليم — Gradle (purchasing 5.3.1)", "u_gradle.py", ["--root", r], "PASS")
     case("unity بدون EOS — لازم SKIP", "u_eos.py", ["--root", r], "SKIP")

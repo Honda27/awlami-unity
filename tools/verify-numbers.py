@@ -4,7 +4,10 @@
 import math, sys
 
 fails = []
+total = 0
 def check(name, expected, actual, tol=0.01):
+    global total
+    total += 1
     ok = abs(actual - expected) <= max(abs(expected) * tol, 1e-9)
     print(("OK   " if ok else "FAIL ") + f"{name:<26} expected={expected:<10} actual={round(actual,4)}")
     if not ok: fails.append(name)
@@ -31,6 +34,8 @@ def contrast(a, b):
     return (hi + 0.05) / (lo + 0.05)
 
 def need(name, minimum):
+    global total
+    total += 1          # فحص تباين — بيطبع OK من مكان تاني، فلازم يتعدّ هنا كمان
     a, b = hexof(name), hexof("Bg")
     if not a or not b:
         print(f"FAIL {name:<22} مش موجود في DesignSystem.cs"); fails.append(name); return
@@ -101,6 +106,8 @@ check("zone_initial_radius", 600, 800 * 0.75)
 check("zone_initial_area_km2", 1.13, math.pi * 600 ** 2 / 1e6)
 
 print()
+# ٢ يناير ٢٠٢٧: عدّ الفحوص في المخرج — exit 0 لوحده مش شهادة
+print(f"VERIFY_NUMBERS_CALC checks={total} ok={total-len(fails)} fail={len(fails)}")
 if fails:
     print(f"GATE FAIL — {len(fails)} رقم مختلف: {', '.join(fails)}")
     sys.exit(1)

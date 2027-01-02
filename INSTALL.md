@@ -29,9 +29,9 @@
 | `u_gradle.py` | `8150abcfd903940ff362ece603afa833` | U-GRADLE-1 v2 (Unity/Android) · مين بيجرّ androidx.core 1.15 على AGP 7.4.2 — والحل الصحيح. |
 | `u_input.py` | `b7a787bb096f5f75083f21b606c82b72` | U-INPUT-1 (Unity) · الواجهة بتستقبل لمس على أندرويد. |
 | `u_perf.py` | `5310e6544ccea84b652bc18860a889da` | U-PERF-1 (Unity) · قراءة تقرير أداء من ProfilerRecorder وفرض الحدود. |
-| `u_quality.py` | `e9e70942be0c3028f1a21c1e1de5b464` | U-QUALITY-1 (Unity) · مستويات الجودة للموبايل: shadowDistance <= 60 · cascades <= 2 · msaa |
+| `u_quality.py` | `39ff5c4ef79406b192413aef22c41234` | U-QUALITY-1 (Unity) · مستويات الجودة للموبايل: shadowDistance <= 60 · cascades <= 2 · msaa |
 | `u_scene.py` | `2a21c188421ce5b04dcf6142eee0bf80` | U-SCENE-1 (Unity) · سلامة المشاهد والـprefabs: سكربتات ميتة ومراجع guid. |
-| `u_size.py` | `50a29d04e9ae46f7df30173a39756bf5` | U-SIZE-1 (Unity) · حجم المشروع + تكرار الأصول + مكتبات تقيلة في manifest.json. |
+| `u_size.py` | `6ab90987de16da75d2e97771c43b4541` | U-SIZE-1 (Unity) · حجم المشروع + تكرار الأصول + مكتبات تقيلة في manifest.json. |
 
 ## التشغيل
 
@@ -68,4 +68,4 @@ python3 gate/run_all_unity.py --root .        # بوابات يونيتي الس
 
 **بعد الخمسة: `SELFTEST cases=53 ok=53 bad=0` · `AUDIT_SUMMARY gates=10 pass=6 fail=2 soft=1 skip=1`.**
 
-`u_gradle.py` و`u_quality.py` نسخة الريبو زي ما هي (قرار).
+`u_gradle.py` نسخة الريبو زي ما هي (قرار). **`u_quality.py` اتصلح ٢ يناير ٢٠٢٧:** شرط الـvsync كان مقلوب (كان بيعتبر `vSyncCount: 1` عيب، والصح العكس) + السطر بقى يطبع مين bad وليه.

@@ -1,0 +1,54 @@
+# fps_allow.txt · استثناء المصادر الخام في Assets — كل مسار وسببه.
+# القاعدة: صفر مصادر خام إلا المسجّل هنا بسببه. أي مسار جديد = البوابة تفشل لحد ما يتكتب سببه.
+# السطر اللي آخره / بيغطي المجلد كله. اللي بعد # هو السبب.
+# اتكتبت ٢٠٢٧-٠١-٠٢ — 49 مسار.
+
+Assets/BigRookGames/_AssetPacks/Stylized Weapon Pack/M4 Scoped Assault Rifle/Audio/SFX_Assault Single Shot.wav    # صوت باكدج Stylized Weapon Pack — الباكدج بيستورد wav بنفسه
+Assets/BigRookGames/_AssetPacks/Stylized Weapon Pack/M4 Scoped Assault Rifle/Audio/SFX_Equip Assault Rifle.wav    # صوت باكدج Stylized Weapon Pack — الباكدج بيستورد wav بنفسه
+Assets/Resources/Audio/Footsteps/Player_Footstep_01.wav    # خطوات اللعبة — نسخة بايت-ببايت من StarterAssets، مسجّلة كنقط تكرار في التقرير
+Assets/Resources/Audio/Footsteps/Player_Footstep_02.wav    # خطوات اللعبة — نسخة بايت-ببايت من StarterAssets، مسجّلة كنقط تكرار في التقرير
+Assets/Resources/Audio/Footsteps/Player_Footstep_03.wav    # خطوات اللعبة — نسخة بايت-ببايت من StarterAssets، مسجّلة كنقط تكرار في التقرير
+Assets/Resources/Audio/Footsteps/Player_Footstep_04.wav    # خطوات اللعبة — نسخة بايت-ببايت من StarterAssets، مسجّلة كنقط تكرار في التقرير
+Assets/Resources/Audio/Footsteps/Player_Footstep_05.wav    # خطوات اللعبة — نسخة بايت-ببايت من StarterAssets، مسجّلة كنقط تكرار في التقرير
+Assets/Resources/Audio/Footsteps/Player_Footstep_06.wav    # خطوات اللعبة — نسخة بايت-ببايت من StarterAssets، مسجّلة كنقط تكرار في التقرير
+Assets/Resources/Audio/Footsteps/Player_Footstep_07.wav    # خطوات اللعبة — نسخة بايت-ببايت من StarterAssets، مسجّلة كنقط تكرار في التقرير
+Assets/Resources/Audio/Footsteps/Player_Footstep_08.wav    # خطوات اللعبة — نسخة بايت-ببايت من StarterAssets، مسجّلة كنقط تكرار في التقرير
+Assets/Resources/Audio/Footsteps/Player_Footstep_09.wav    # خطوات اللعبة — نسخة بايت-ببايت من StarterAssets، مسجّلة كنقط تكرار في التقرير
+Assets/Resources/Audio/Footsteps/Player_Footstep_10.wav    # خطوات اللعبة — نسخة بايت-ببايت من StarterAssets، مسجّلة كنقط تكرار في التقرير
+Assets/Resources/Audio/Footsteps/Player_Land.wav    # خطوات اللعبة — نسخة بايت-ببايت من StarterAssets، مسجّلة كنقط تكرار في التقرير
+Assets/StarterAssets/ThirdPersonController/Character/Sfx/Player_Footstep_01.wav    # أصوات StarterAssets الأصلية — المصدر اللي Resources منسوخ منه
+Assets/StarterAssets/ThirdPersonController/Character/Sfx/Player_Footstep_02.wav    # أصوات StarterAssets الأصلية — المصدر اللي Resources منسوخ منه
+Assets/StarterAssets/ThirdPersonController/Character/Sfx/Player_Footstep_03.wav    # أصوات StarterAssets الأصلية — المصدر اللي Resources منسوخ منه
+Assets/StarterAssets/ThirdPersonController/Character/Sfx/Player_Footstep_04.wav    # أصوات StarterAssets الأصلية — المصدر اللي Resources منسوخ منه
+Assets/StarterAssets/ThirdPersonController/Character/Sfx/Player_Footstep_05.wav    # أصوات StarterAssets الأصلية — المصدر اللي Resources منسوخ منه
+Assets/StarterAssets/ThirdPersonController/Character/Sfx/Player_Footstep_06.wav    # أصوات StarterAssets الأصلية — المصدر اللي Resources منسوخ منه
+Assets/StarterAssets/ThirdPersonController/Character/Sfx/Player_Footstep_07.wav    # أصوات StarterAssets الأصلية — المصدر اللي Resources منسوخ منه
+Assets/StarterAssets/ThirdPersonController/Character/Sfx/Player_Footstep_08.wav    # أصوات StarterAssets الأصلية — المصدر اللي Resources منسوخ منه
+Assets/StarterAssets/ThirdPersonController/Character/Sfx/Player_Footstep_09.wav    # أصوات StarterAssets الأصلية — المصدر اللي Resources منسوخ منه
+Assets/StarterAssets/ThirdPersonController/Character/Sfx/Player_Footstep_10.wav    # أصوات StarterAssets الأصلية — المصدر اللي Resources منسوخ منه
+Assets/StarterAssets/ThirdPersonController/Character/Sfx/Player_Land.wav    # أصوات StarterAssets الأصلية — المصدر اللي Resources منسوخ منه
+Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Arms_AlbedoTransparency.tif    # تكستشرات الشخصية tif الخام من StarterAssets
+Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Arms_MetallicSmoothness.tif    # تكستشرات الشخصية tif الخام من StarterAssets
+Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Arms_Normal.tif    # تكستشرات الشخصية tif الخام من StarterAssets
+Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Arms_RGB.tif    # تكستشرات الشخصية tif الخام من StarterAssets
+Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Body_AlbedoTransparency.tif    # تكستشرات الشخصية tif الخام من StarterAssets
+Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Body_MetallicSmoothness.tif    # تكستشرات الشخصية tif الخام من StarterAssets
+Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Body_Normal.tif    # تكستشرات الشخصية tif الخام من StarterAssets
+Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Body_RGB.tif    # تكستشرات الشخصية tif الخام من StarterAssets
+Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Legs_AlbedoTransparency.tif    # تكستشرات الشخصية tif الخام من StarterAssets
+Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Legs_MetallicSmoothness.tif    # تكستشرات الشخصية tif الخام من StarterAssets
+Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Legs_Normal.tif    # تكستشرات الشخصية tif الخام من StarterAssets
+Assets/StarterAssets/ThirdPersonController/Character/Textures/Armature_Legs_RGB.tif    # تكستشرات الشخصية tif الخام من StarterAssets
+Assets/TextMesh Pro/Examples & Extras/Sprites/DropCap Numbers.psd    # أمثلة TextMesh Pro — psd بتتستورد مع الحزمة، مش أصول اللعبة
+Assets/TextMesh Pro/Examples & Extras/Textures/Mask Zig-n-Zag.psd    # أمثلة TextMesh Pro — psd بتتستورد مع الحزمة، مش أصول اللعبة
+Assets/TextMesh Pro/Examples & Extras/Textures/Wipe Pattern - Circle.psd    # أمثلة TextMesh Pro — psd بتتستورد مع الحزمة، مش أصول اللعبة
+Assets/TextMesh Pro/Examples & Extras/Textures/Wipe Pattern - Diagonal.psd    # أمثلة TextMesh Pro — psd بتتستورد مع الحزمة، مش أصول اللعبة
+Assets/TextMesh Pro/Examples & Extras/Textures/Wipe Pattern - Radial Double.psd    # أمثلة TextMesh Pro — psd بتتستورد مع الحزمة، مش أصول اللعبة
+Assets/TextMesh Pro/Examples & Extras/Textures/Wipe Pattern - Radial Quad.psd    # أمثلة TextMesh Pro — psd بتتستورد مع الحزمة، مش أصول اللعبة
+Assets/ThirdParty/OpenGameArt/CarEngineLoops/loop_0.wav    # لووبات محرك من OpenGameArt — wav مصدر مش نموذج
+Assets/ThirdParty/OpenGameArt/CarEngineLoops/loop_0_0.wav    # لووبات محرك من OpenGameArt — wav مصدر مش نموذج
+Assets/ThirdParty/OpenGameArt/CarEngineLoops/loop_1_0.wav    # لووبات محرك من OpenGameArt — wav مصدر مش نموذج
+Assets/ThirdParty/OpenGameArt/CarEngineLoops/loop_2_0.wav    # لووبات محرك من OpenGameArt — wav مصدر مش نموذج
+Assets/ThirdParty/OpenGameArt/CarEngineLoops/loop_3_0.wav    # لووبات محرك من OpenGameArt — wav مصدر مش نموذج
+Assets/ThirdParty/OpenGameArt/CarEngineLoops/loop_4_0.wav    # لووبات محرك من OpenGameArt — wav مصدر مش نموذج
+Assets/ThirdParty/OpenGameArt/CarEngineLoops/loop_5_0.wav    # لووبات محرك من OpenGameArt — wav مصدر مش نموذج
