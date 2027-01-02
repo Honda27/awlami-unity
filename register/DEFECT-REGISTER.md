@@ -830,3 +830,8 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 | 53279361303 | a0413ff (feat/furniture) | **فشل — build(arm64) الخطوة ١٢** | compile success · build فشل عند `game-ci/unity-builder@v6`: الرخصة رجعت (`Successfully returned the entitlement license`) وبعدها `Docker run exited with code 1` من غير سطر `error CS` ولا `No space`. السبب لسه مش مسمّى. |
 | 53284107043 | 8fa6874 | شغال | ٢٠ خطوة في compile |
 | 53284219839 · 53284351266 | af2bd49 · 79f5cef | **اتلغوا** | `steps=0` — كانوا مستنيين على مجموعة `unity-license`، والجوب الأحدث دخل فشالهم |
+
+## قواعد اتقفلت (٢ يناير ٢٠٢٧)
+- **مفيش إلغاء ومفيش دفع إلا بعد قراءة الحالة في نفس اللحظة.** أي رن `in_progress` بيتساب.
+- **الملفات اللي تتنقل في التنضيف أصول بس** (صور · موديلات · مشاهد). أي `.cs` يفضل مكانه، وتكرار الكود يتصلح بالكود مش بالنقل — النقل كسر `CS0246` مرتين (ItemData · Inventory).
+- **الأثاث القديم ميتشالش من الريبو** — يتشال من المانيفست/المشهد بس.
