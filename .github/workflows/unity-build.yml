@@ -86,7 +86,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "GATE disk_before_mb=$(df -Pm / | awk 'NR==2{print $4}')"
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
             /usr/local/share/swift /usr/share/swift /usr/local/share/boost \
             /usr/lib/google-cloud-sdk /opt/microsoft /usr/local/aws-cli /opt/az \
             /usr/local/share/chromium /usr/share/miniconda /usr/local/go /usr/lib/mono \
@@ -376,6 +376,11 @@ jobs:
   build:
     needs: [compile, plan]
     runs-on: ubuntu-latest
+    # 2027-01-02 (تدقيق): البناء بيفتح يونتي كمان، و٦ معماريات بتشتغل متوازي.
+    # نفس قفل الرخصة على الجوب ده — وإلا الاتنين بيتنافسوا على مقعد واحد.
+    concurrency:
+      group: unity-license
+      cancel-in-progress: false
     # سقف على الجوب كله. الخطوة لوحدها ١٨٠، فالجوب لازم يبقى أوسع منها.
     timeout-minutes: 200
     # 2027-01-02 (أمر المشرف): الاتنين رجعوا — مفيش شيل لأي مسار.
@@ -424,6 +429,7 @@ jobs:
             exit 1
           fi
       - name: keystore
+        if: inputs.cleanup_only != true
         run: |
           echo "::group::keystore + بصمة"
           set -euo pipefail
@@ -442,7 +448,7 @@ jobs:
           echo "== أكبر ١٠ مجلدات قبل =="
           sudo du -x -h -d1 /usr /opt /var /home /github 2>/dev/null | sort -rh | head -12 || true
           sudo rm -rf \
-            /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
+            /usr/share/dotnet /usr/local/lib/android /opt/ghc \
             /usr/local/share/swift /usr/share/swift /usr/local/share/boost \
             /usr/lib/google-cloud-sdk /opt/microsoft /usr/local/aws-cli \
             /opt/az /usr/local/share/chromium /usr/share/miniconda \
@@ -875,7 +881,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           lfs: false
-          sparse-checkout: ci
+          sparse-checkout: |
+            ci
+            gates
       - name: نزّل مخرجات كل وظيفة
         if: always()
         uses: actions/download-artifact@v5
