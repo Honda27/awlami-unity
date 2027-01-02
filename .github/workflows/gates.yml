@@ -54,6 +54,11 @@ jobs:
           set -euo pipefail
           python3 gate/u_orphans.py --root Assets --baseline gate/orphans-baseline.json --fail-on-new
 
+      - name: بوابات المستشار (G1 تنصيص · G2 مسار HTML · G3 meta)
+        run: |
+          set -euo pipefail
+          python3 gates/gate.py .
+
       - name: بوابة سكربتات الوركفلو (#٧٣)
         run: |
           set -euo pipefail

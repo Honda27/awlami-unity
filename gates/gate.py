@@ -17,23 +17,36 @@ def walk(root,exts):
 
 def _bad_literal(line):
     """يرجع True لو فيه سلسلة اتقفلت بدري: بعد إغلاق سلسلة غير فاضية ييجي حرف أو تنصيص تاني."""
-    in_s=False; esc=False; started=False; i=0
-    while i < len(line):
-        ch=line[i]
-        if in_s:
-            if esc: esc=False
-            elif ch=='\\': esc=True
-            elif ch=='"':
-                in_s=False
-                nxt=line[i+1] if i+1<len(line) else ''
-                if started and (nxt.isalpha() or nxt=='"'):
-                    return True
-        else:
-            if ch=='"':
-                in_s=True; started = not (i+1<len(line) and line[i+1]=='"')
-                if not started: i+=1
-        i+=1
+    # 2027-01-02: القاعدة القديمة كانت بتعدي "" و\" كأخطاء.
+    # القاعدة الصح: سلسلة بتقفل وبعدها حرف/رقم/underscore ملزوق فيها من غير مسافة
+    # = تنصيص داخلي غير مهرّب. `""` و`\"` و`$"..."` مش بتتلمس.
+    if '$"' in line or '@"' in line:
+        return False
+    i = 0
+    n = len(line)
+    while i < n:
+        if line[i] != '"':
+            i += 1
+            continue
+        # بداية سلسلة عادية
+        i += 1
+        closed = False
+        while i < n:
+            ch = line[i]
+            if ch == '\\':
+                i += 2
+                continue
+            if ch == '"':
+                closed = True
+                i += 1
+                break
+            i += 1
+        if not closed:
+            return False
+        if i < n and (line[i].isalnum() or line[i] == '_'):
+            return True
     return False
+
 
 def g1_cs_quotes(root):
     """سلسلة C# فيها تنصيص داخلي غير مهرّب (عطل LootTable.cs الحقيقي)."""
