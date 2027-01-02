@@ -43,6 +43,9 @@ namespace Awlamy.UI
         static readonly HashSet<int> _shaped = new HashSet<int>();
         static readonly FastStringBuilder _buf = new FastStringBuilder(RTLSupport.DefaultBufferSize);
 
+        // عدد المقاطع الرقمية اللي اترجعت لترتيبها — بيتطبع في RTL_NUMBERS
+        static int _numbersFixed;
+
         /// <summary>
         /// الكتابة الموحّدة لأي نص TMP. بتشكّل العربي بمكتبة RTLTMPro نفسها،
         /// وبتسلّم النص للباكدج لو النص أصله RTLTextMeshPro.
@@ -66,7 +69,43 @@ namespace Awlamy.UI
             RTLSupport.FixRTL(value, _buf, false, true, false);
             _buf.Reverse();
             t.isRightToLeftText = true;
-            t.text = _buf.ToString();
+            // العكس الكامل بيقلب الأرقام كمان: «٠٫٦٢» بقت «٢٦٫٠». بترجع كل مقطع رقمي لترتيبه.
+            int runs = 0;
+            t.text = RestoreNumbers(_buf.ToString(), ref runs);
+            _numbersFixed += runs;
+        }
+
+        /// <summary>
+        /// بترجع كل مقطع رقمي (أرقام عربية-هندية أو لاتينية + فاصل عشري/آلاف + ٪ + إشارة)
+        /// لترتيبه الأصلي بعد ما العكس الكامل قلبه. الأرقام في العربي بتتقرا من الشمال لليمين.
+        /// </summary>
+        static string RestoreNumbers(string s, ref int runs)
+        {
+            if (string.IsNullOrEmpty(s)) return s;
+
+            var a = s.ToCharArray();
+            int i = 0;
+            while (i < a.Length)
+            {
+                if (!IsNumberChar(a[i])) { i++; continue; }
+
+                int j = i;
+                while (j < a.Length && IsNumberChar(a[j])) j++;
+
+                for (int l = i, r = j - 1; l < r; l++, r--) { char tmp = a[l]; a[l] = a[r]; a[r] = tmp; }
+                runs++;
+                i = j;
+            }
+            return new string(a);
+        }
+
+        static bool IsNumberChar(char c)
+        {
+            if (c >= '0' && c <= '9') return true;          // لاتينية
+            if (c >= 0x0660 && c <= 0x0669) return true;    // عربية-هندية ٠-٩
+            if (c >= 0x06F0 && c <= 0x06F9) return true;    // فارسية ۰-۹
+            return c == '.' || c == ',' || c == '%' || c == '+' || c == '-'
+                || c == 0x066B || c == 0x066C || c == 0x066A;   // ٫ ٬ ٪
         }
 
         /// <summary>
@@ -102,6 +141,7 @@ namespace Awlamy.UI
             }
 
             Awlamy.Core.Mark.Line($"RTL_PASS arabic={arabic} shaped={shaped} total={texts.Length}");
+            Awlamy.Core.Mark.Line($"RTL_NUMBERS fixed={_numbersFixed}");
             Awlamy.Core.Mark.Line($"RTL_GLYPHS rendered={rendered} missing={missing}"
                                   + (firstMissing != 0 ? " first_missing=U+" + firstMissing.ToString("X4") : ""));
         }
