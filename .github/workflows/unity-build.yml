@@ -945,3 +945,50 @@ jobs:
             build/farm.html
           if-no-files-found: warn
           retention-days: 30
+
+  # ١٢ بوابة إصدار — كلها تمنع. مفيش SKIP بيتعدّى.
+  release-gate:
+    name: release-gate
+    needs: [compile, plan, build, device]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+          sparse-checkout: |
+            gate
+      - name: نزّل الأرتيفاكتس
+        if: always()
+        uses: actions/download-artifact@v5
+        with:
+          path: build/artifacts
+      - name: البوابات الاثنا عشر
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p build
+          APK=$(find build/artifacts -name '*.apk' -print -quit 2>/dev/null || true)
+          AAB=$(find build/artifacts -name '*.aab' -print -quit 2>/dev/null || true)
+          CLOG=$(find build/artifacts -name 'unity-builder.log' -print -quit 2>/dev/null || true)
+          LCAT=$(find build/artifacts -name 'logcat.txt' -print -quit 2>/dev/null || true)
+          echo "GATE inputs apk=${APK:-none} aab=${AAB:-none} compile_log=${CLOG:-none} logcat=${LCAT:-none}"
+          ART="${APK:-$AAB}"
+          python3 gate/release_gates.py --root . \
+            ${ART:+--apk "$ART"} ${CLOG:+--compile-log "$CLOG"} ${LCAT:+--logcat "$LCAT"} \
+            --sha "$GITHUB_SHA" --out build/release-gates.json --fail
+          echo "GATE release_gates_exit=$?"
+      - name: ارفع تقرير البوابات
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-gates
+          path: |
+            build/release-gates.json
+            build/ARTIFACT.json
+          if-no-files-found: warn
+          retention-days: 30
