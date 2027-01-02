@@ -3,6 +3,18 @@
  "source": "quaternius house_interior_pack (CC0 1.0)",
  "items": [
   {
+   "file": "Bed_Single.glb",
+   "tris": 536,
+   "native_m": [
+    1.979,
+    1.355,
+    3.94
+   ],
+   "real_h_m": 0.55,
+   "scale": 0.406,
+   "kb": 23
+  },
+  {
    "file": "Bed_King.glb",
    "tris": 676,
    "native_m": [
@@ -49,6 +61,18 @@
    "real_h_m": 0.75,
    "scale": 0.669,
    "kb": 22
+  },
+  {
+   "file": "Drawer_1.glb",
+   "tris": 404,
+   "native_m": [
+    2.794,
+    1.353,
+    1.119
+   ],
+   "real_h_m": 0.9,
+   "scale": 0.665,
+   "kb": 15
   },
   {
    "file": "Kitchen_2Drawers.glb",
@@ -157,42 +181,6 @@
    "real_h_m": 2.05,
    "scale": 0.489,
    "kb": 24
-  },
-  {
-   "file": "table-120x75x80.glb",
-   "tris": 196,
-   "native_m": [
-    1.2,
-    0.75,
-    0.8
-   ],
-   "real_h_m": 0.75,
-   "scale": 1.0,
-   "kb": 475
-  },
-  {
-   "file": "drawer-unit-80x90x45.glb",
-   "tris": 464,
-   "native_m": [
-    0.8,
-    0.9,
-    0.45
-   ],
-   "real_h_m": 0.9,
-   "scale": 1.0,
-   "kb": 17
-  },
-  {
-   "file": "bed-single-90x55x190.glb",
-   "tris": 536,
-   "native_m": [
-    0.9,
-    0.55,
-    1.9
-   ],
-   "real_h_m": 0.55,
-   "scale": 1.0,
-   "kb": 21
   }
  ]
 }
