@@ -17,6 +17,10 @@ on:
           - androidPackage
           - androidAppBundle
         default: androidPackage
+      onlyArch:
+        description: 'مسبار ترجمة: معمارية واحدة بس (arm64 / x86_64 / armeabi-v7a / x86 / universal / aab). فاضي = الستة كاملة'
+        type: string
+        default: ''
       deviceTest:
         description: 'جوب المحاكي — متخطى افتراضيًا. يونتي 2022.3 مش بتدعم محاكيات أندرويد، والمحاكي x86_64 مسار ميت'
         type: boolean
@@ -217,8 +221,31 @@ jobs:
           set -uo pipefail
           echo "GATE compile_ok=$([ -f build/compile-ok.txt ] && echo 1 || echo 0)"
 
+  # 2027-01-02: مصفوفة البناء بقت محسوبة في جوب لوحده، عشان نقدر نبني معمارية
+  # واحدة كمسبار ترجمة من غير ما نعدّل الوركفلو. الفاضي = الستة زي ما هي.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          ONLY: ${{ inputs.onlyArch }}
+        run: |
+          set -euo pipefail
+          ALL='[{"arch":"arm64","export":"androidPackage","label":"arm64"},{"arch":"x86_64","export":"androidPackage","label":"x86_64"},{"arch":"armeabi-v7a","export":"androidPackage","label":"armeabi-v7a"},{"arch":"x86","export":"androidPackage","label":"x86"},{"arch":"universal","export":"androidPackage","label":"universal"},{"arch":"arm64","export":"androidAppBundle","label":"aab"}]'
+          if [ -n "${ONLY:-}" ]; then
+            OUT=$(printf '%s' "$ALL" | jq -c --arg a "$ONLY" '[.[] | select(.arch==$a or .label==$a)]')
+            if [ "$OUT" = "[]" ]; then echo "PLAN_FAIL arch=$ONLY مش موجود"; exit 1; fi
+          else
+            OUT="$ALL"
+          fi
+          echo "PLAN matrix=$OUT"
+          echo "matrix=$OUT" >> "$GITHUB_OUTPUT"
+
   build:
-    needs: compile
+    needs: [compile, plan]
     runs-on: ubuntu-latest
     # سقف على الجوب كله. الخطوة لوحدها ١٨٠، فالجوب لازم يبقى أوسع منها.
     timeout-minutes: 200
@@ -227,14 +254,7 @@ jobs:
     # 2027-01-02 (أمر المشرف): ستة — إضافة فوق، مفيش شيل.
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { arch: arm64,       export: androidPackage,   label: arm64 }
-          - { arch: x86_64,      export: androidPackage,   label: x86_64 }
-          - { arch: armeabi-v7a, export: androidPackage,   label: armeabi-v7a }
-          - { arch: x86,         export: androidPackage,   label: x86 }
-          - { arch: universal,   export: androidPackage,   label: universal }
-          - { arch: arm64,       export: androidAppBundle, label: aab }
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     permissions:
       contents: read
     steps:
