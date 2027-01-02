@@ -23,6 +23,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEditor.Animations;
 
 public static class MatchAssembler
 {
@@ -85,6 +86,22 @@ public static class MatchAssembler
                 mso.ApplyModifiedPropertiesWithoutUndo();
                 idleAdded++;
             }
+            // ٢ يناير (main ٢:٤٩): الأنيميتور. الجسر بيغذّي Speed/Stance/Pitch/Dead، والكنترولر
+            // لازم يكون اللي فيه حركة فعلًا — ملف بمعاملات صح وحالة بلا كليب = صفر حركة.
+            // وبعد ما الكنترولر يبقى سليم، الجسر نفسه لازم يبقى له مستدعي: صفر استدعاء لـAnimate
+            // معناه Speed بيفضل صفر والحركة واقفة. السواق بيتضاف هنا مرة واحدة.
+            if (root.GetComponent<CharacterAnimatorDriver>() == null)
+            {
+                // السواق بيلاقي مكوناته بنفسه (الجسر · الوضعية · الحالة · الكاميرا)
+                root.AddComponent<CharacterAnimatorDriver>();
+                Debug.Log("AnimatorDriver=added prefab=" + path);
+            }
+            else Debug.Log("AnimatorDriver=present prefab=" + path);
+
+            string animReport;
+            if (!EnsureAnimatorController(root, path, out animReport)) failed++;
+            Debug.Log(animReport);
+
             // ٢ يناير (main ١:٤١): تلات مكونات كانت موجودة وصفر مستدعي — الأسلاك مقطوعة.
             // بتتضاف على أصل اللاعب (والمرافق على البوت) قبل الـSpawn، لأن Mirror بيسجّل
             // الـNetworkBehaviour وقت الـSpawn — إضافتها بعد كده مش بتتزامن.
@@ -275,5 +292,182 @@ public static class MatchAssembler
                   " failed=" + failed +
                   " scene=" + ARENA);
         if (failed > 0) EditorApplication.Exit(1);
+    }
+    // ── الأنيميتور ───────────────────────────────────────────────
+    // المشكلة المقاسة على fff6e6d: الأنيميتور مسنود عليه StarterAssetsThirdPerson.controller،
+    // وده حالته: 5 حالات، منهم 4 بكليب، لكن الـroot state machine فيه حالة واحدة (Fire_Rifle)
+    // و m_DefaultState فاضي، و4 انتقالات بتشاور على حالات مش جوّه الـstate machine.
+    // كنترولر بلا default state = مفيش حالة بتبدأ = صفر حركة، وده سبب «صفر حركة» على الجهاز.
+    // و AwlamyCharacter.controller (اللي في Assets/_Project/Animations) حالته واحدة Idle
+    // بـm_Motion فاضي و٠ انتقالات و٠ إشارة ليه في الريبو.
+    //
+    // فالحل هنا: نتحقق، ولو الكنترولر مش بينتج حركة نبني واحد صح من الكليبات الموجودة فعلًا.
+    // سطر التحقق: AnimatorController=<name> states=.. with_motion=.. default=.. ok=1
+
+    const string ANIM_PATH = "Assets/_Project/Animations/AwlamyCharacter.controller";
+
+    static readonly string[] BridgeParams = { "Speed", "Stance", "Pitch", "Dead" };
+
+    // الكليبات اللي بتبني الحركة — موجودة في الريبو بمنحنيات حقيقية
+    static readonly string[] ClipPaths =
+    {
+        "Assets/_Project/Animations/Weapons/Idle_Rifle.anim",
+        "Assets/_Project/Animations/Weapons/Walk_Rifle.anim",
+        "Assets/_Project/Animations/Weapons/Run_Rifle.anim",
+    };
+
+    /// <summary>
+    /// بيسند كنترولر بينتج حركة فعلًا. لو الحالي مش كده، بيبني واحد من الكليبات.
+    /// بيرجع false لو مفيش كليب واحد اتحمّل — يعني الحركة مستحيلة، والبناء بيفشل بصوت عالي.
+    /// </summary>
+    static bool EnsureAnimatorController(GameObject root, string label, out string report)
+    {
+        var animator = root.GetComponentInChildren<Animator>(true);
+        if (animator == null)
+        {
+            report = "AnimatorController=none ok=0 reason=no_animator prefab=" + label;
+            return false;
+        }
+
+        // الـAvatar قبل الكنترولر: لو مش valid، مفيش كليب هيلزق مهما كان الكنترولر سليم.
+        // الزوج المشكوك فيه: وصف الكليبات متسجل على Assets/StarterAssets/.../Models/Armature.fbx،
+        // والـAvatar اللي الأنيميتور بياخده من Assets/_Project/Charecter/character.fbx.
+        var av = animator.avatar;
+        Debug.Log("AnimatorAvatar name=" + (av == null ? "none" : av.name)
+                  + " is_human=" + (av != null && av.isHuman ? 1 : 0)
+                  + " valid=" + (av != null && av.isValid ? 1 : 0)
+                  + " prefab=" + label);
+
+        var current = animator.runtimeAnimatorController as AnimatorController;
+        int states, withMotion, bridgeParams;
+        string defaultState;
+        bool ok = EvaluateController(current, out states, out withMotion, out bridgeParams, out defaultState);
+
+        string replaced = "";
+        if (!ok)
+        {
+            var built = BuildController();
+            if (built != null && EvaluateController(built, out states, out withMotion, out bridgeParams, out defaultState))
+            {
+                replaced = " replaced=" + (current == null ? "(none)" : current.name);
+                animator.runtimeAnimatorController = built;
+                current = built;
+                ok = true;
+            }
+        }
+
+        report = "AnimatorController=" + (current == null ? "none" : current.name)
+                 + " states=" + states
+                 + " with_motion=" + withMotion
+                 + " default=" + defaultState
+                 + " bridge_params=" + bridgeParams + "/" + BridgeParams.Length
+                 + replaced
+                 + " ok=" + (ok ? 1 : 0)
+                 + (ok ? "" : " reason=no_motion_graph prefab=" + label);
+        return ok;
+    }
+
+    /// <summary>حركة ممكنة = حالة افتراضية بكليب + كل معاملات الجسر موجودة.</summary>
+    static bool EvaluateController(AnimatorController ctrl, out int states, out int withMotion,
+                                   out int bridgeParams, out string defaultState)
+    {
+        states = 0; withMotion = 0; bridgeParams = 0; defaultState = "none";
+        if (ctrl == null) return false;
+
+        for (int l = 0; l < ctrl.layers.Length; l++)
+            CountStates(ctrl.layers[l].stateMachine, ref states, ref withMotion);
+
+        var sm = ctrl.layers.Length > 0 ? ctrl.layers[0].stateMachine : null;
+        if (sm != null && sm.defaultState != null)
+            defaultState = sm.defaultState.name + (sm.defaultState.motion != null ? "" : "(no_clip)");
+
+        for (int i = 0; i < BridgeParams.Length; i++)
+            for (int p = 0; p < ctrl.parameters.Length; p++)
+                if (ctrl.parameters[p].name == BridgeParams[i]) { bridgeParams++; break; }
+
+        bool defaultHasClip = sm != null && sm.defaultState != null && sm.defaultState.motion != null;
+        return defaultHasClip && withMotion > 0 && bridgeParams == BridgeParams.Length;
+    }
+
+    // بتمشي على المكنات المتداخلة كمان — الكنترولر الحقيقي فيه Movement و InAir جوه بعض
+    static void CountStates(AnimatorStateMachine sm, ref int states, ref int withMotion)
+    {
+        if (sm == null) return;
+
+        var list = sm.states;
+        for (int i = 0; i < list.Length; i++)
+        {
+            states++;
+            if (list[i].state != null && list[i].state.motion != null) withMotion++;
+        }
+
+        var subs = sm.stateMachines;
+        for (int i = 0; i < subs.Length; i++) CountStates(subs[i].stateMachine, ref states, ref withMotion);
+    }
+
+    /// <summary>
+    /// بيبني كنترولر بحركة: Idle → Walk → Run بالسكربت Speed، والحالة الافتراضية Idle بكليب.
+    /// بيرجع null لو ولا كليب اتحمّل — مش بيبني كنترولر فاضي ويسكت.
+    /// </summary>
+    static AnimatorController BuildController()
+    {
+        var clips = new AnimationClip[ClipPaths.Length];
+        for (int i = 0; i < ClipPaths.Length; i++)
+        {
+            clips[i] = AssetDatabase.LoadAssetAtPath<AnimationClip>(ClipPaths[i]);
+            if (clips[i] == null) Debug.Log("AnimatorController=build reason=clip_missing path=" + ClipPaths[i]);
+        }
+        if (clips[0] == null) return null;
+
+        var ctrl = AnimatorController.CreateAnimatorControllerAtPath(ANIM_PATH);
+        if (ctrl == null) return null;
+
+        ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
+        ctrl.AddParameter("Stance", AnimatorControllerParameterType.Int);
+        ctrl.AddParameter("Pitch", AnimatorControllerParameterType.Float);
+        ctrl.AddParameter("Dead", AnimatorControllerParameterType.Bool);
+
+        var sm = ctrl.layers[0].stateMachine;
+        var idle = sm.AddState("Idle_Rifle");
+        idle.motion = clips[0];
+        sm.defaultState = idle;
+
+        if (clips[1] != null)
+        {
+            var walk = sm.AddState("Walk_Rifle");
+            walk.motion = clips[1];
+            walk.speed = 1f;
+
+            var toWalk = idle.AddTransition(walk);
+            toWalk.hasExitTime = false;
+            toWalk.duration = 0.1f;
+            toWalk.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
+
+            var toIdle = walk.AddTransition(idle);
+            toIdle.hasExitTime = false;
+            toIdle.duration = 0.1f;
+            toIdle.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
+
+            if (clips[2] != null)
+            {
+                var run = sm.AddState("Run_Rifle");
+                run.motion = clips[2];
+
+                var toRun = walk.AddTransition(run);
+                toRun.hasExitTime = false;
+                toRun.duration = 0.1f;
+                toRun.AddCondition(AnimatorConditionMode.Greater, 3f, "Speed");
+
+                var toWalk2 = run.AddTransition(walk);
+                toWalk2.hasExitTime = false;
+                toWalk2.duration = 0.1f;
+                toWalk2.AddCondition(AnimatorConditionMode.Less, 3f, "Speed");
+            }
+        }
+
+        AssetDatabase.SaveAssets();
+        Debug.Log("AnimatorController=build path=" + ANIM_PATH + " states=" + sm.states.Length
+                  + " default=" + sm.defaultState.name);
+        return ctrl;
     }
 }
