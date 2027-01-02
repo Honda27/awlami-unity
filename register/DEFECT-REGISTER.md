@@ -606,3 +606,15 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
 | 67 | 53227034000 | 1d5e4d9 | **ملغي** 01:07:19Z | اتلغى بعد ٢ ثانية من إنشاء #68 — رن منتظر في نفس الـconcurrency group |
 | 68 | 53227266615 | 556c9fc | **ملغي** بأمر المشرف | اتلغى عشان #69 يبقى النسخة الصح |
 | 69 | — | (هذا الكوميت) | — | كل الأكشنات Node 24 + matrix ستة |
+
+## قاعدة ٢٠٢٧-٠١-٠٢ — الملف اليتيم
+
+**ملف جديد مايتحسبش مقفول غير لما يبقى له مستدعي.** وجود الملف في `Assets/` مش دليل إنه شغال — لازم يكون فيه سطر بينداه، أو `[RuntimeInitializeOnLoadMethod]` جواه، أو مكوّن متسجل في سين.
+
+الفحص قبل قفل أي بند:
+```
+grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset | grep -v "ClassName.cs"
+```
+لو النتيجة فاضية → البند مفتوح، مهما كان الكود سليم.
+
+اتطبق على ٧ ملفات: `AnalyticsService` · `AppUpdateGate` · `PingWheelUI` · `DeathBoxSpawner` · `MovementTuning` · `HealStrategy` · `ShieldRechargeStrategy`.
