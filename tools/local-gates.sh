@@ -26,6 +26,19 @@ if [ -f tools/verify-numbers.py ]; then
 else
   echo "GATE verify_numbers_py=absent (script_not_in_tree)"
 fi
+# بوابة الحزمة قبل الدفع: أنواع مش معرّفة · ثوابت · مكونات · أعضاء · عدد الوسائط · using ناقص.
+# القاعدة: نوع تحت الـns بتاعنا ومش معرّف = ERROR (فشل)، وأي نوع تاني مش معروف = WARN.
+# عدّاد الملفات صفر = فشل، مش OK.
+prebuild_pkg() {
+  local root="$1" ns="$2"
+  if [ ! -d "$root" ]; then echo "GATE pkg=absent root=$root"; return; fi
+  python3 gate/check_unity_package.py --root "$root" --ns "$ns" 2>&1 | tee /tmp/pkggate.txt
+  local rc=${PIPESTATUS[0]}
+  echo "GATE pkg_exit=$rc root=$root ns=$ns $(grep -E '^FILES=' /tmp/pkggate.txt | head -1)"
+  [ "$rc" -eq 0 ] || fail=1
+}
+prebuild_pkg Assets/_Project/Scripts/Feel Awlamy.Feel
+
 # بوابة شكل الأزرار: مفيش أيقونة مدمجة ومفيش زر بلا صورة.
 if [ -f gate/u_button_skin.py ]; then
   run python3 gate/u_button_skin.py --root Assets/_Project/Scenes --fail-on-builtin \
