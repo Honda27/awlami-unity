@@ -39,6 +39,16 @@ prebuild_pkg() {
 }
 prebuild_pkg Assets/_Project/Scripts/Feel Awlamy.Feel
 
+# شرط الدفع: ملف C# من غير .meta = نوع مش موجود، والخطأ اللي بيطلع بعده (CS0246) بيضلّل.
+census_cs_missing() {
+  python3 gate/u_census.py --root . > /tmp/census.txt 2>&1 || true
+  local n
+  n=$(awk '/^-- ناقص/{f=1;next} /^-- /{f=0} f && /\.cs ::/' /tmp/census.txt | wc -l | tr -d ' ')
+  echo "GATE census cs_without_meta=$n | $(head -1 /tmp/census.txt)"
+  [ "$n" -eq 0 ] || fail=1
+}
+census_cs_missing
+
 # بوابة شكل الأزرار: مفيش أيقونة مدمجة ومفيش زر بلا صورة.
 if [ -f gate/u_button_skin.py ]; then
   run python3 gate/u_button_skin.py --root Assets/_Project/Scenes --fail-on-builtin \
