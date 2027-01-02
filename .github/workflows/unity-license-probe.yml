@@ -36,7 +36,7 @@ jobs:
         run: |
           set -uo pipefail
           docker run --rm -e UNITY_LICENSE -e UNITY_EMAIL -e UNITY_PASSWORD -e HOME=/root \
-            unityci/editor:ubuntu-2022.3.62f3-android-3 \
+            unityci/editor:ubuntu-6000.3.31f1-android-4 \
             /bin/bash -c '
               set -uo pipefail
               mkdir -p /root/.local/share/unity3d/Unity
@@ -79,7 +79,7 @@ jobs:
           mkdir -p alf
           docker run --rm --workdir /github/workspace -e HOME=/root \
             -v "$PWD/alf:/alf" \
-            unityci/editor:ubuntu-2022.3.62f3-android-3 \
+            unityci/editor:ubuntu-6000.3.31f1-android-4 \
             /bin/bash -c '
               set -uo pipefail
               rm -rf /root/.local/share/unity3d/Unity
