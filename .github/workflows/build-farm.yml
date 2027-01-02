@@ -1,36 +1,29 @@
 name: build-farm
-# مزرعة بناء: أكتر من معمارية في نفس الرن، وكل وظيفة بتسيب أثر.
-# الرقم الوحيد اللي بيتكلم هو build/farm-status.json + build/farm.html.
+# جامع حالة المزرعة: بيشتغل بعد ما unity-build-android يخلص (نجح أو فشل)
+# ويطلّع build/farm-status.json + build/farm.html كأرتيفاكت.
 on:
-  push:
-    branches: [main]
+  workflow_run:
+    workflows: [unity-build-android]
+    types: [completed]
   workflow_dispatch:
-
-# كل رن في مجموعة لوحده — مفيش إلغاء لأي رن شغال أو مستني.
-concurrency:
-  group: unity-build-${{ github.run_id }}
-  cancel-in-progress: false
+    inputs:
+      run_id:
+        description: 'رقم رن البناء المطلوب تجميع حالته (فاضي = آخر رن)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
   actions: read
 
-jobs:
-  farm:
-    name: build-${{ matrix.arch }}
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [arm64, x86_64]
-    uses: ./.github/workflows/unity-build.yml
-    with:
-      onlyArch: ${{ matrix.arch }}
-      exportType: androidPackage
+concurrency:
+  group: unity-build-${{ github.run_id }}
+  cancel-in-progress: false
 
+jobs:
   farm-status:
     name: farm-status
-    needs: [farm]
-    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -38,18 +31,20 @@ jobs:
         with:
           lfs: false
           sparse-checkout: ci
-      - name: نزّل مخرجات كل وظيفة
+      - name: نزّل مخرجات رن البناء
         if: always()
         uses: actions/download-artifact@v5
         with:
           path: build/artifacts
+          run-id: ${{ inputs.run_id || github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
       - name: اجمع الحالة
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.run_id }}
+          RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
           REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           set -uo pipefail
           mkdir -p build
@@ -59,7 +54,6 @@ jobs:
             "https://api.github.com/repos/$REPO/actions/runs/$RUN_ID/artifacts?per_page=100" > build/arts.json || echo '{"artifacts":[]}' > build/arts.json
           python3 ci/farm_status.py --jobs build/jobs.json --arts build/arts.json \
             --repo "$REPO" --run "$RUN_ID" --sha "$SHA" --artifacts-dir build/artifacts --out build
-          echo "FARM apk_count=$(python3 -c "import json;print(json.load(open('build/farm-status.json'))['apk_count'])")"
       - name: ارفع أثر المزرعة
         if: always()
         uses: actions/upload-artifact@v7

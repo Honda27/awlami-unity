@@ -1,7 +1,8 @@
 name: unity-build-android
 on:
-  # 2027-01-02: البناء على push اتنقل لـbuild-farm.yml (نفس الكوميت × arm64+x86_64)
-  # عشان ما يبقاش نفس الكوميت بيتبني ٣ مرات. النداء اليدوي زي ما هو تحت.
+  # 2027-01-02 (أمر المالك): كل كوميت على main يتبني لوحده.
+  push:
+    branches: [main]
   # استدعاء من مزرعة البناء: نفس الملف، مدخلات أقل.
   workflow_call:
     inputs:
@@ -315,13 +316,15 @@ jobs:
       - id: m
         env:
           # push مالوش مدخلات: يمشي arm64 (جهاز اللاعب) بدل الستة كلهم.
-          ONLY: ${{ github.event_name == 'push' && 'arm64' || inputs.onlyArch }}
+          ONLY: ${{ github.event_name == 'push' && 'arm64,x86_64' || inputs.onlyArch }}
           EXPORT: ${{ github.event_name == 'push' && 'androidPackage' || inputs.exportType }}
         run: |
           set -euo pipefail
           ALL='[{"arch":"arm64","export":"androidPackage","label":"arm64"},{"arch":"x86_64","export":"androidPackage","label":"x86_64"},{"arch":"armeabi-v7a","export":"androidPackage","label":"armeabi-v7a"},{"arch":"x86","export":"androidPackage","label":"x86"},{"arch":"universal","export":"androidPackage","label":"universal"},{"arch":"arm64","export":"androidAppBundle","label":"aab"}]'
           if [ -n "${ONLY:-}" ]; then
-            OUT=$(printf '%s' "$ALL" | jq -c --arg a "$ONLY" '[.[] | select(.arch==$a or .label==$a)]')
+            OUT=$(printf '%s' "$ALL" | jq -c --arg a "$ONLY" '
+              ($a | split(",") | map(gsub("^\\s+|\\s+$";""))) as $want
+              | [.[] | select((.arch as $x | $want | index($x)) or (.label as $y | $want | index($y)))]')
             if [ "$OUT" = "[]" ]; then echo "PLAN_FAIL arch=$ONLY مش موجود"; exit 1; fi
           else
             OUT="$ALL"
@@ -819,3 +822,52 @@ jobs:
           path: device/
           if-no-files-found: warn
           retention-days: 14
+
+  # مزرعة البناء: بعد ما كل وظيفة تخلص، الأرقام بتتجمع في ملف واحد + صفحة موبايل.
+  # بيشتغل even لو البناء فشل — عشان الصفحة تقول اللي حصل مش تسكت.
+  farm-status:
+    name: farm-status
+    needs: [compile, plan, build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+          sparse-checkout: ci
+      - name: نزّل مخرجات كل وظيفة
+        if: always()
+        uses: actions/download-artifact@v5
+        with:
+          path: build/artifacts
+      - name: اجمع الحالة
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -uo pipefail
+          mkdir -p build
+          curl -s -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" > build/jobs.json || echo '{"jobs":[]}' > build/jobs.json
+          curl -s -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/actions/runs/$RUN_ID/artifacts?per_page=100" > build/arts.json || echo '{"artifacts":[]}' > build/arts.json
+          python3 ci/farm_status.py --jobs build/jobs.json --arts build/arts.json \
+            --repo "$REPO" --run "$RUN_ID" --sha "$SHA" --artifacts-dir build/artifacts --out build
+          echo "FARM apk_count=$(python3 -c "import json;print(json.load(open('build/farm-status.json'))['apk_count'])")"
+      - name: ارفع أثر المزرعة
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: farm-status
+          path: |
+            build/farm-status.json
+            build/farm.html
+          if-no-files-found: warn
+          retention-days: 30
