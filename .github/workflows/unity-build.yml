@@ -60,6 +60,12 @@ jobs:
   compile:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # 2027-01-02: رخصة يونتي مقعد واحد. أي ترجمتين متزامنتين → التانية تاخد
+    # «No license activation found for this computer». القفل هنا بيصطّف الجوبات،
+    # مش بيلغيها (cancel-in-progress: false).
+    concurrency:
+      group: unity-license
+      cancel-in-progress: false
     permissions:
       contents: read
     steps:

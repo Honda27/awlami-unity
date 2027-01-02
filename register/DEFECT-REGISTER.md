@@ -731,3 +731,14 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 | 53240852368 | main f78ae16 | **فشل** — `unity build` | ١٦٨ سطر — نفس أول خطأ |
 | 53240531073 | main ac5d85b | **فشل** — `unity build` | ٢٨ سطر · **١٤ خطأ فريد** (الجدول فوق) · `GATE unity_exit=1 method=ulf` — الرخصة عدّت |
 | 53241076148 | compile/ranked-currency 9bf9eb5 | **فشل** — `unity build` | ١٤ خطأ فريد، **نفسهم بالحرف** → الملفين المضافين سليمين |
+
+## رخصة يونتي — مقعد واحد (اتصلح بالقفل)
+
+> رخصة يونتي مقعد واحد — أي ترجمتين متزامنتين بترمي الرخصة والتانية تفشل بـ`No license activation found`.
+
+| البند | التفاصيل |
+|---|---|
+| الدليل | `53242502863` · `53242126625` · `53242466304` — التلاتة `cs_total=0` و`GATE unity_exit=1 method=ulf` ثم `license_attempt=2 method=credentials` ثم `No valid Unity Editor license found` |
+| المقابل | `53240531073` بنفس الـ`ulf` **نجح** في الرخصة وترجم — الفرق إنه كان الرن الوحيد الشغال |
+| الحل | `concurrency: {group: unity-license, cancel-in-progress: false}` على **جوب** `compile` — الجوبات بتصطف، مفيش إلغاء |
+| اللي اتساب | مجموعة الوركفلو `unity-build-${{ github.run_id }}` زي ما هي — مفيش إلغاء على مستوى الرن |
