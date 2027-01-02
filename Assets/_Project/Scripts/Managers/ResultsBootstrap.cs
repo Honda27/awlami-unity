@@ -10,7 +10,9 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public static class ResultsBootstrap
+// 2027-01-02 — بقى MonoBehaviour عشان يتحط كـGameObject في Results.unity
+// (المدقق: الـGUID مش مربوط بأي مشهد). الـInit الثابت شغال زي ما هو.
+public class ResultsBootstrap : MonoBehaviour
 {
     private const string ArenaPrefix = "Arena";
 
@@ -29,26 +31,26 @@ public static class ResultsBootstrap
         // ResultsManager لازم يكون موجود في مشهد الماتش — هو اللي بيسمع EventBus.OnPlayerWon
         if (n.StartsWith(ArenaPrefix))
         {
-            if (Object.FindObjectOfType<ResultsManager>() == null)
+            if (Object.FindFirstObjectByType<ResultsManager>() == null)
             {
                 var go = new GameObject("ResultsManager");
                 go.AddComponent<ResultsManager>();
-                Debug.Log($"RESULTS_BOOT ok=1 scene={n}");
+                Mark.I($"RESULTS_BOOT ok=1 scene={n}");
             }
             else
             {
-                Debug.Log($"RESULTS_BOOT ok=1 scene={n} source=scene");
+                Mark.I($"RESULTS_BOOT ok=1 scene={n} source=scene");
             }
         }
 
         // Results.unity فاضي (٣٬٤٧٨ بايت · صفر GameObject) — الشاشة بتتبني بالكود
         if (n == ResultsManager.RESULTS_SCENE)
         {
-            if (Object.FindObjectOfType<ResultsScreen>() == null)
+            if (Object.FindFirstObjectByType<ResultsScreen>() == null)
             {
                 var go = new GameObject("ResultsScreen");
                 go.AddComponent<ResultsScreen>();
-                Debug.Log($"RESULTS_SCREEN_BOOT ok=1 scene={n} has_result={ResultsManager.HasResult}");
+                Mark.I($"RESULTS_SCREEN_BOOT ok=1 scene={n} has_result={ResultsManager.HasResult}");
             }
         }
     }

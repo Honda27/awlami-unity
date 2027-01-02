@@ -78,7 +78,7 @@ namespace Awlamy.Core
                 NetworkServer.Spawn(go);
                 made++;
             }
-            Debug.Log($"BOOT lootcontainer spawned={made} from_start_positions={NetworkManager.startPositions.Count}");
+            Mark.I($"BOOT lootcontainer spawned={made} from_start_positions={NetworkManager.startPositions.Count}");
         }
 
         IEnumerator DeathBoxRoutine()

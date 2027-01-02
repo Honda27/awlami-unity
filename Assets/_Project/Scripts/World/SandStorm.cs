@@ -39,7 +39,7 @@ namespace Awlamy.World
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
         {
-            if (FindObjectOfType<SandStorm>() != null) return;
+            if (FindFirstObjectByType<SandStorm>() != null) return;
             var go = new GameObject("SandStorm");
             go.AddComponent<SandStorm>();
             DontDestroyOnLoad(go);
@@ -99,7 +99,7 @@ namespace Awlamy.World
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
             renderer.material = new Material(Shader.Find("Sprites/Default")) { name = "SandMat" };
 
-            Debug.Log($"SAND_READY max={_maxParticles} rate={_rateOverSand} wind={_windSpeed}m/s radius={_spawnRadius}m");
+            Mark.I($"SAND_READY max={_maxParticles} rate={_rateOverSand} wind={_windSpeed}m/s radius={_spawnRadius}m");
         }
 
         void Update()
@@ -130,7 +130,7 @@ namespace Awlamy.World
 
             _emission.rateOverTime = on ? _rateOverSand : 0f;
 
-            Debug.Log(on ? "SAND_ON" : "SAND_OFF");
+            Mark.I(on ? "SAND_ON" : "SAND_OFF");
         }
 
         void FindTarget()
@@ -143,6 +143,6 @@ namespace Awlamy.World
             }
         }
 
-        public bool IsOn => _on;
+        public bool IsOn { get { return _on; } }
     }
 }
