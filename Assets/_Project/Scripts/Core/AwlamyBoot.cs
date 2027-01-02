@@ -6,6 +6,7 @@ using System.Collections;
 using Awlamy.Net;
 using Awlamy.Player;
 using Awlamy.BattleRoyale.DeathBox;
+using Awlamy.Loot;
 using Mirror;
 using UnityEngine;
 
@@ -33,6 +34,9 @@ namespace Awlamy.Core
 
             // ٤. صندوق الموت — لازم instance على السيرفر، ومحدش كان بيعمله
             StartCoroutine(DeathBoxRoutine());
+
+            // ٥. حاويات اللوت — كلاس LootContainer كان من غير أي instance في العالم
+            StartCoroutine(LootContainerRoutine());
         }
 
         void Start()
@@ -40,6 +44,40 @@ namespace Awlamy.Core
             // ٣. ضبط الحركة — الحركة بتتقاس على اللي في المشهد، فلازم بعد ما المشهد يجهز
             MovementTuning.ApplyToAll();
             Debug.Log("BOOT movement_tuning applied=1");
+        }
+
+        IEnumerator LootContainerRoutine()
+        {
+            float waited = 0f;
+            while (waited < 60f)
+            {
+                if (NetworkServer.active) break;
+                waited += 1f;
+                yield return new WaitForSeconds(1f);
+            }
+            if (!NetworkServer.active) { Debug.Log("BOOT lootcontainer SKIP :: مفيش سيرفر"); yield break; }
+
+            var nm = NetworkManager.singleton;
+            if (nm == null || nm.startPositions == null || nm.startPositions.Count == 0)
+            {
+                Debug.Log("BOOT lootcontainer SKIP :: مفيش startPositions في المشهد");
+                yield break;
+            }
+
+            int made = 0;
+            for (int i = 0; i < nm.startPositions.Count; i++)
+            {
+                var t = nm.startPositions[i];
+                if (t == null) continue;
+                var go = new GameObject("LootContainer_" + i);
+                go.transform.position = t.position + t.forward * 2f;
+                go.transform.rotation = t.rotation;
+                go.AddComponent<NetworkIdentity>();
+                go.AddComponent<LootContainer>();
+                NetworkServer.Spawn(go);
+                made++;
+            }
+            Debug.Log($"BOOT lootcontainer spawned={made} from_start_positions={nm.startPositions.Count}");
         }
 
         IEnumerator DeathBoxRoutine()

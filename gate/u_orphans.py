@@ -91,6 +91,7 @@ def main():
     classes = {p: [m.group(1) for m in DECL.finditer(stripped[p])] for p in code}
 
     rows = []
+    exempt = []
     for p, c in code.items():
         if not p.startswith(GAME_ROOTS + EDITOR_TOOLING):
             continue
@@ -110,6 +111,17 @@ def main():
                     callers += 1
                     break
         if refs == 0 and callers == 0:
+            # 2027-01-02: مش كل ملف مالوش مستدعي يبقى يتيم.
+            # [RuntimeInitializeOnLoadMethod] و[MenuItem] مداخل يشغّلها المحرك/الإيديتور
+            # من غير أي مرجع في الكود. بيتستثنوا وبيتسجلوا بالسبب — مش بيتشالوا بالسكوت.
+            entry = None
+            if re.search(r"RuntimeInitializeOnLoadMethod", c):
+                entry = "runtime_init"
+            elif re.search(r"\bMenuItem\s*\(", c):
+                entry = "menu_item"
+            if entry:
+                exempt.append({"path": p, "reason": entry})
+                continue
             rows.append({"path": p, "kind": "editor" if is_editor(p) else "runtime",
                          "bytes": len(c.encode("utf-8", "ignore")),
                          "classes": classes[p]})
@@ -117,8 +129,11 @@ def main():
     rows.sort(key=lambda r: r["path"])
     runtime = [r for r in rows if r["kind"] == "runtime"]
     editor = [r for r in rows if r["kind"] == "editor"]
-    print("ORPHANS total=%d runtime=%d editor=%d files=%d metas=%d unread=%d"
-          % (len(rows), len(runtime), len(editor), len(code), len(metas), len(unread)))
+    print("ORPHANS total=%d runtime=%d editor=%d files=%d metas=%d unread=%d exempt=%d"
+          % (len(rows), len(runtime), len(editor), len(code), len(metas), len(unread), len(exempt)))
+    for e in sorted(exempt, key=lambda x: x["path"]):
+        why = "RuntimeInitializeOnLoadMethod" if e["reason"] == "runtime_init" else "MenuItem"
+        print("  EXEMPT %s reason=%s" % (e["path"], why))
 
     if write_baseline:
         json.dump({"orphans": [r["path"] for r in rows]}, open(write_baseline, "w"), indent=1)
