@@ -96,7 +96,7 @@ public class ZoneController : NetworkBehaviour
             _radii = new float[RadiusRatios.Length];
         for (int i = 0; i < RadiusRatios.Length; i++)
             _radii[i] = _mapHalf * RadiusRatios[i];
-        Debug.Log($"ZONE_RADII half={_mapHalf:F0} r0={_radii[0]:F1} rN={_radii[_radii.Length - 1]:F1} n={_radii.Length} exposure_pct={(Mathf.PI * _radii[0] * _radii[0]) / (MapBounds.Size * MapBounds.Size) * 100f:F1}");
+        Debug.Log($"ZONE_RADII half={_mapHalf:F0} r0={_radii[0]:F1} rN={_radii[_radii.Length - 1]:F1} n={_radii.Length} exposure_pct={(Mathf.PI * _radii[0] * _radii[0]) / (Awlamy.World.MapBounds.Size * Awlamy.World.MapBounds.Size) * 100f:F1}");
     }
 
     public override void OnStartServer()

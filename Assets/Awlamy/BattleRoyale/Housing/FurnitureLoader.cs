@@ -27,7 +27,8 @@ namespace Awlamy.BattleRoyale.Housing
             {
                 using (var req = UnityWebRequest.Get(path))
                 {
-                    await req.SendWebRequest();
+                    var op = req.SendWebRequest();
+                    while (!op.isDone) await Task.Yield();
 #if UNITY_2020_2_OR_NEWER
                     if (req.result != UnityWebRequest.Result.Success)
 #else
