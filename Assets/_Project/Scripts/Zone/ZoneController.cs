@@ -3,8 +3,6 @@
 // وبذرة واحدة للماتش هي اللي بتحدد المركز الجديد. السيرفر هو اللي بيحسب، والكلاينت بيستقبل.
 // تركيب: عطّل مكوّن ZoneManager في Arena_01 — الملف ده بياخد مكانه بنفس أحداث EventBus.
 using Mirror;
-using Awlamy.Net;
-using Awlamy.Core;
 using UnityEngine;
 
 /// <summary>
@@ -39,6 +37,12 @@ public class ZoneController : NetworkBehaviour
 
     [Header("الحاجز المرئي — اختياري")]
     [SerializeField] private Transform _wall;
+
+    [Header("حرس سرعة الزون — قرار ٢ يناير")]
+    [Tooltip("أقصى سرعة حيطة مسموحة كنسبة من سرعة مشي اللاعب. فوقها = الزون بيقفل على لاعب بيمشي.")]
+    [SerializeField] private float _maxWallSpeedRatio = 0.6f;
+    [Tooltip("سرعة مشي اللاعب المرجعية — ٥٫٠٧ من apexlegends.wiki/wiki/Movement. كانت ٢٫٠.")]
+    [SerializeField] private float _playerWalkSpeed = 5.07f;
 
     // ── حالة متزامنة ────────────────────────────────────────────────
     [SyncVar] private Vector3 _center;
@@ -89,6 +93,7 @@ public class ZoneController : NetworkBehaviour
         UpdateWall();
 
         Debug.Log($"ZONE_READY radii={_radii.Length} r={_radius:F0} wait={_waitSeconds:F0}s shrink={_shrinkSeconds:F0}s seed={_seed} exposure={( _exposureScales ? "on" : "off")} step={ZoneDamageMath.ExposureStepSeconds:F0}s cap=x{ZoneDamageMath.ExposureCap:F0}");
+        CheckWallSpeed();
         EventBus.ZonePhaseChanged(0);
     }
 
@@ -288,6 +293,38 @@ public class ZoneController : NetworkBehaviour
         var a = new Vector3(p.x, 0f, p.z);
         var b = new Vector3(_center.x, 0f, _center.z);
         return Mathf.Max(0f, Vector3.Distance(a, b) - _radius);
+    }
+
+    /// <summary>
+    /// بيقيس سرعة الحيطة في كل مرحلة مقابل سرعة مشي اللاعب، وبيحذّر لو الزون بقى أسرع منه.
+    /// السبب: قبل ٢ يناير كان اللاعب بيمشي ٢٫٠ والحيطة بتتحرك ٢٫٢٥ — يعني الزون بيقفل عليه وهو مشي.
+    /// </summary>
+    [Server]
+    private void CheckWallSpeed()
+    {
+        if (_radii == null || _radii.Length < 2 || _shrinkSeconds <= 0f) return;
+
+        float worst = 0f;
+        int worstStage = 0;
+        for (int i = 0; i < _radii.Length - 1; i++)
+        {
+            float drop = _radii[i] - _radii[i + 1];
+            float speed = drop / _shrinkSeconds;
+            if (speed > worst) { worst = speed; worstStage = i + 1; }
+        }
+
+        float ratio = _playerWalkSpeed <= 0.01f ? 99f : worst / _playerWalkSpeed;
+        string verdict = ratio <= _maxWallSpeedRatio ? "ok" : "WARN";
+
+        Debug.Log($"ZONE_SPEED {verdict} wall_max={worst:F2}m/s stage={worstStage} " +
+                  $"player_walk={_playerWalkSpeed:F2} ratio={ratio:P0} limit={_maxWallSpeedRatio:P0}");
+
+        if (ratio > _maxWallSpeedRatio)
+        {
+            Debug.LogWarning($"ZONE_SPEED_WARN :: الحيطة أسرع من {_maxWallSpeedRatio:P0} من مشي اللاعب " +
+                             $"({worst:F2} مقابل {_playerWalkSpeed:F2}) — الزون هيقفل على اللي بيمشي. " +
+                             "يا تتطوّل shrink أو يتغيّر نصف القطر.");
+        }
     }
 
     private void UpdateWall()

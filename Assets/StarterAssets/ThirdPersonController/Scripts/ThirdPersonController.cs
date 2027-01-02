@@ -57,6 +57,11 @@ namespace StarterAssets
         private float _verticalVelocity;
         private float _terminalVelocity = 53.0f;
 
+        [Header("مدخل المشي/الجري")]
+        [Range(0.1f, 0.9f)] public float _walkStickThreshold = 0.55f;
+        [Range(0.2f, 1.0f)] public float _sprintStickThreshold = 0.80f;
+        private bool _sprinting;
+
         // timeout deltatime
         private float _jumpTimeoutDelta;
         private float _fallTimeoutDelta;
@@ -170,7 +175,14 @@ namespace StarterAssets
 
         private void Move()
         {
-            float targetSpeed = _input.move.magnitude > 0.5f ? SprintSpeed : MoveSpeed;
+            // المشي/الجري على مدى العصا، مش على عتبة ٠٫٥.
+            // تحت ٠٫٥٥ = مشي · فوق ٠٫٨٠ = جري · بينهم = تدرّج.
+            // الهيستيريسيس (٠٫٥٥ مختلفة عن ٠٫٨٠) بتمنع الرفرفة لما العصا تفضل على الحد.
+            float stick = _input.move.magnitude;
+            if (stick > _sprintStickThreshold) _sprinting = true;
+            else if (stick < _walkStickThreshold) _sprinting = false;
+
+            float targetSpeed = _sprinting ? SprintSpeed : MoveSpeed;
 
             if (_input.move == Vector2.zero) targetSpeed = 0.0f;
 
