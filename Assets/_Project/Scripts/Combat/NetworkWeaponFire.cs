@@ -53,6 +53,10 @@ public class NetworkWeaponFire : NetworkBehaviour
     {
         if (!isServer) return;
 
+        // 2027-01-02: فحصين قبل التنفيذ — معدل النار والضرر. اللي يفشل بيترفض قبل أي أثر.
+        if (!ServerValidation.ValidateFireRate(connectionToClient, weaponId)) return;
+        if (!ServerValidation.ValidateDamage(connectionToClient, weaponId, amount)) return;
+
         double now = NetworkTime.time;
         double minInterval = 1.0 / Mathf.Max(1f, _fireRate);
         if (_lastShotAt > 0 && now - _lastShotAt < minInterval * 0.9)
