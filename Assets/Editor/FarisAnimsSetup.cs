@@ -37,9 +37,9 @@ namespace Awlamy.EditorTools
             // ١) الشخصية Humanoid عشان الـAvatar يبقى موجود
             Avatar avatar = null;
             var charMi = AssetImporter.GetAtPath(CHAR_FBX) as ModelImporter;
-            if (charMi != null && charMi.animationType != ModelImporterAnimationType.Humanoid)
+            if (charMi != null && charMi.animationType != ModelImporterAnimationType.Human)
             {
-                charMi.animationType = ModelImporterAnimationType.Humanoid;
+                charMi.animationType = ModelImporterAnimationType.Human;
                 charMi.SaveAndReimport();
             }
             avatar = AssetDatabase.LoadAllAssetsAtPath(CHAR_FBX).OfType<Avatar>().FirstOrDefault();
@@ -57,7 +57,7 @@ namespace Awlamy.EditorTools
                 var mi = AssetImporter.GetAtPath(path) as ModelImporter;
                 if (mi == null) continue;
                 bool dirty = false;
-                if (mi.animationType != ModelImporterAnimationType.Humanoid) { mi.animationType = ModelImporterAnimationType.Humanoid; dirty = true; }
+                if (mi.animationType != ModelImporterAnimationType.Human) { mi.animationType = ModelImporterAnimationType.Human; dirty = true; }
                 if (mi.sourceAvatar != avatar) { mi.avatarSetup = ModelImporterAvatarSetup.CopyFromOther; mi.sourceAvatar = avatar; dirty = true; }
                 if (!mi.importAnimation) { mi.importAnimation = true; dirty = true; }
                 if (dirty) { mi.SaveAndReimport(); configured++; }
