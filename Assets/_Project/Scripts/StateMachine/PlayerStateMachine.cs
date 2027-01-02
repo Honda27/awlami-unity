@@ -35,11 +35,26 @@ public class PlayerStateMachine : NetworkBehaviour, IDamageable
 
     // ٢ يناير — اللاعب بقى هدف للضرر الشبكي زي البوت. قبل كده HitboxRouter كان بيرجع false عليه.
     public bool IsAlive { get { return !_isDead; } }
+    [SerializeField] private ArmorSystem _armorSystem;
+
     public void ApplyDamage(in DamageInfo info)
     {
         if (!isServer) return;                  // 2027-01-02: الحساب سيرفر-سلطة، مش على العميل
         if (!IsAlive || !info.IsValid) return;
-        TakeDamage(Mathf.RoundToInt(info.Amount), info.AttackerId);
+
+        int amount = Mathf.RoundToInt(info.Amount);
+
+        // ٢ يناير: الدرع كان صفر مستدعي — ServerAbsorb موجود ومحدش بيناديه، فالضرر بيعدّي كامل.
+        if (_armorSystem == null) _armorSystem = GetComponent<ArmorSystem>();
+        if (_armorSystem != null)
+        {
+            int after = _armorSystem.ServerAbsorb(amount, info.Headshot);
+            Debug.Log($"DAMAGE_ARMOR netId={netId} before={amount} after={after} headshot={(info.Headshot ? 1 : 0)}");
+            amount = after;
+        }
+
+        if (amount <= 0) return;
+        TakeDamage(amount, info.AttackerId);
     }
 
     [Header("Weapon")]

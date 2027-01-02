@@ -58,7 +58,8 @@ public sealed class ArmorSystem : NetworkBehaviour
 
         if (headshot)
         {
-            dmg *= 2f;                                        // الراس ×٢
+            // ٢ يناير: مفيش ×٢ هنا — التضاعف بيحصل مرة واحدة في HitboxRouter.Scale.
+            // لو ضاعفناه هنا كمان يبقى الراس ×٤. اللي هنا: الخوذة بس.
             if (_helmetLevel > 0)
             {
                 float absorb = AbsorbByLevel[Mathf.Clamp(_helmetLevel, 0, MaxLevel)];
