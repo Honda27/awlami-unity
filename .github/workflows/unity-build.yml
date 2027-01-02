@@ -957,11 +957,11 @@ jobs:
       contents: read
       actions: read
     steps:
+      # 2027-01-02: البوابات ١ و٣ و٤ و١٠ بتقرا Assets وProjectSettings وPackages،
+      # فالمستودع بيتنزّل كامل — الـsparse-checkout كان بيخلي البوابات تفشل بحق كذبة.
       - uses: actions/checkout@v7
         with:
           lfs: false
-          sparse-checkout: |
-            gate
       - name: نزّل الأرتيفاكتس
         if: always()
         uses: actions/download-artifact@v5
