@@ -118,6 +118,10 @@ namespace Awlamy.EditorTools
             Debug.Log($"GATE_FARIS_CLIPS ok={cOk} bad={cBad} empty={cEmpty} total={cOk + cBad + cEmpty} " +
                       $"bindings={cBindings} bones={bones} anim_type={animType} first_bad={(firstBad == "" ? "-" : firstBad)}");
 
+            // ٥) كليبات FARIS: استيراد Humanoid + Loop Time + القياس
+            try { FarisAnimsSetup.Run(); }
+            catch (System.Exception e) { Debug.LogError("GATE_FARIS_CLIPS ok=0 total=11 reason=threw_" + e.GetType().Name + " " + e.Message); }
+
             Debug.Log($"GATE_FARIS materials={mats} badge_cutout={cutout} opaque={opaque} converted_to_urp={converted} " +
                       $"scale={(mi != null ? mi.globalScale : -1f)} scale_changed={scaleChanged} badge_alpha={(ti != null ? ti.alphaIsTransparency : false)}");
         }
