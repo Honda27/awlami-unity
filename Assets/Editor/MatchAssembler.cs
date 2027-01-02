@@ -347,12 +347,19 @@ public static class MatchAssembler
         if (!ok)
         {
             var built = BuildController();
-            if (built != null && EvaluateController(built, out states, out withMotion, out bridgeParams, out defaultState))
+            if (built == null)
+            {
+                // السطر ده هو اللي بيفرّق بين «مفيش كليب يتبني منه» و«الكنترولر الحالي وحش»
+                replaced = " build=failed";
+            }
+            else
             {
                 replaced = " replaced=" + (current == null ? "(none)" : current.name);
                 animator.runtimeAnimatorController = built;
                 current = built;
-                ok = true;
+                // التقييم بعد الاستبدال: الأرقام بتتقري من الكنترولر المسنود فعلًا.
+                // قبل كده كانت بتتقري من built قبل ما يتسند، فلو السند فشل الأرقام تبان متسقة وهي مش كده.
+                ok = EvaluateController(current, out states, out withMotion, out bridgeParams, out defaultState);
             }
         }
 
