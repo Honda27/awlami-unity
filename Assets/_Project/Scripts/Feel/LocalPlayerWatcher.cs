@@ -33,6 +33,8 @@ namespace Awlamy.Feel
 
 #if AWLAMI_PLAYER_HEALTH_PRESENT
         PlayerHealth _player;
+        GameObject _phOwner;
+        PlayerHealth _phCached;
 #endif
         int _lastHealth = -1;
         bool _lastAlive = true;
@@ -71,7 +73,12 @@ namespace Awlamy.Feel
             }
 
 #if AWLAMI_PLAYER_HEALTH_PRESENT
-            var ph = net.GetComponent<PlayerHealth>();
+            if (_phOwner != net.gameObject)
+            {
+                _phOwner = net.gameObject;
+                _phCached = net.GetComponent<PlayerHealth>();
+            }
+            var ph = _phCached;
             if (ph == null) return;
             if (_player != ph)
             {

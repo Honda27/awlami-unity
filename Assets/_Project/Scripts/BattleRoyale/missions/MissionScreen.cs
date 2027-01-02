@@ -36,6 +36,7 @@ namespace Awlamy.BattleRoyale.Missions
         readonly List<RectTransform> _dailyNodes = new List<RectTransform>();
         readonly List<RectTransform> _weeklyNodes = new List<RectTransform>();
         readonly List<RectTransform> _sparks = new List<RectTransform>();
+        readonly List<Image> _sparkImgs = new List<Image>();
         readonly List<Vector2> _sparkFrom = new List<Vector2>();
         readonly List<Vector2> _sparkTo = new List<Vector2>();
 
@@ -148,6 +149,7 @@ namespace Awlamy.BattleRoyale.Missions
             foreach (var rt in cache) if (rt != null) Destroy(rt.gameObject);
             cache.Clear();
             _sparks.Clear();
+            _sparkImgs.Clear();
             _sparkFrom.Clear();
             _sparkTo.Clear();
 
@@ -222,6 +224,7 @@ namespace Awlamy.BattleRoyale.Missions
                         srt.sizeDelta = new Vector2(_sparkSize, _sparkSize);
                         spark.GetComponent<Image>().color = _accent;
                         _sparks.Add(srt);
+                        _sparkImgs.Add(srt.GetComponent<Image>());
                         _sparkFrom.Add(new Vector2(_nodeWidth * 0.5f, -(y + _nodeHeight)));
                         _sparkTo.Add(new Vector2(_nodeWidth * 0.5f, -(y + _nodeHeight + _gap)));
                         cache.Add(srt);
@@ -256,7 +259,8 @@ namespace Awlamy.BattleRoyale.Missions
                 srt.anchoredPosition = Vector2.Lerp(_sparkFrom[i], _sparkTo[i], travel);
 
                 float alpha = k <= travelTime ? 1f : Mathf.Clamp01(1f - (k - travelTime) / Mathf.Max(0.0001f, _sparkPause));
-                var img = srt.GetComponent<Image>();
+                var img = i < _sparkImgs.Count ? _sparkImgs[i] : null;
+                if (img == null) continue;
                 var c = img.color;
                 img.color = new Color(c.r, c.g, c.b, alpha);
             }

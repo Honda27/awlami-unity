@@ -28,6 +28,7 @@ public class HealingController : NetworkBehaviour
     [SerializeField] private PlayerStateMachine _state;
     [SerializeField] private ArmorSystem _armor;
     [SerializeField] private ThirdPersonController _move;
+    private CharacterController _cc;
     [SerializeField] private MobileInputHandler _input;
 
     [Header("الإلغاء")]
@@ -56,6 +57,7 @@ public class HealingController : NetworkBehaviour
         if (_state == null) _state = GetComponent<PlayerStateMachine>();
         if (_armor == null) _armor = GetComponent<ArmorSystem>();
         if (_move == null) _move = GetComponent<ThirdPersonController>();
+        if (_move != null && _cc == null) _cc = _move.GetComponent<CharacterController>();
         if (_input == null) _input = GetComponent<MobileInputHandler>();
     }
 
@@ -116,7 +118,7 @@ public class HealingController : NetworkBehaviour
         // ١) الحركة بتلغي
         if (_move != null)
         {
-            var cc = _move.GetComponent<CharacterController>();
+            var cc = _cc;
             if (cc != null && cc.velocity.magnitude > _moveCancelSpeed) { Cancel("move"); return; }
         }
         if (_input != null && _input.MoveInput.sqrMagnitude > 0.04f) { Cancel("move"); return; }
