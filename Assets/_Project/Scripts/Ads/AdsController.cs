@@ -3,7 +3,12 @@
 // لما التعريف AWLAMI_ADMOB يكون مفعّل، الكود بينادي الـSDK مباشرة (أنواع، مش reflection).
 // لو التعريف مش مفعّل، بيرجع لمسار reflection ويسجل ADS_SKIP — اللعبة بتكمل بدون إعلانات.
 //
-// سطور التحقق: ADS_READY · ADS_SKIP · ADS_FAIL · ADS_SHOW · ADS_HIDE
+// نسخة ٢ بعد مراجعة ٢ يناير: بوابة الموافقة موصولة.
+//   • Init() بتبدأ بـAdsConsent.CanShowAds — مفيش MobileAds.Initialize قبل موافقة (عيب حاجز ٣)
+//   • كل ShowRewarded / ShowInterstitial / ShowBanner ليها نفس البوابة
+//   • HideBanner مش محتاج بوابة (مفيش تحميل ولا عرض)
+//
+// سطور التحقق: ADS_READY · ADS_SKIP · ADS_FAIL · ADS_SHOW · ADS_HIDE · CONSENT_BLOCK
 
 using System;
 using UnityEngine;
@@ -22,6 +27,23 @@ namespace Awlamy.Ads
         public const string InterstitialBetweenMatches = "ca-app-pub-5593303308001107/3692897914";
         public const string BannerLobby = "ca-app-pub-5593303308001107/8753652900";
 
+        static bool _consentLoaded;
+
+        /// <summary>بيتنادى مرة عند الإقلاع من البوتستراب. بيقرا قرار اللاعب المحفوظ.</summary>
+        public static void Boot()
+        {
+            if (_consentLoaded) return;
+            _consentLoaded = true;
+            AdsConsent.Load();
+        }
+
+        /// <summary>الحرس الوحيد. كل مسار إعلان بيعدي من هنا.</summary>
+        static bool Gate(string placement)
+        {
+            Boot();
+            return AdsConsent.CanShowAds(placement);
+        }
+
 #if AWLAMI_ADMOB
 
         static bool _init;
@@ -31,6 +53,8 @@ namespace Awlamy.Ads
 
         static bool Init()
         {
+            // قبل أي حاجة: موافقة. لو مفيش، مفيش Initialize خالص.
+            if (!Gate("init")) return false;
             if (_init) return true;
             _init = true;
             try
@@ -46,6 +70,7 @@ namespace Awlamy.Ads
         // ── Rewarded ────────────────────────────────────────────
         public static void ShowRewarded(string placement, Action onReward)
         {
+            if (!Gate("rewarded:" + placement)) return;
             if (!Init()) return;
             try
             {
@@ -88,6 +113,7 @@ namespace Awlamy.Ads
         // ── Interstitial ────────────────────────────────────────
         public static void ShowInterstitial(string placement)
         {
+            if (!Gate("interstitial:" + placement)) return;
             if (!Init()) return;
             try
             {
@@ -117,6 +143,7 @@ namespace Awlamy.Ads
         // ── Banner (اللوبي بس) ──────────────────────────────────
         public static void ShowBanner(string placement)
         {
+            if (!Gate("banner:" + placement)) return;
             if (!Init()) return;
             try
             {
@@ -157,6 +184,7 @@ namespace Awlamy.Ads
 
         static bool Init()
         {
+            if (!Gate("init")) return false;
             if (_tried) return _ready;
             _tried = true;
             var mobileAds = T("GoogleMobileAds.Api.MobileAds");
@@ -172,18 +200,21 @@ namespace Awlamy.Ads
 
         public static void ShowRewarded(string placement, Action onReward)
         {
+            if (!Gate("rewarded:" + placement)) return;
             if (!Init()) return;
             Debug.Log("ADS_SKIP rewarded :: مسار reflection — التعريف AWLAMI_ADMOB مش مفعّل");
         }
 
         public static void ShowInterstitial(string placement)
         {
+            if (!Gate("interstitial:" + placement)) return;
             if (!Init()) return;
             Debug.Log("ADS_SKIP interstitial :: مسار reflection — التعريف AWLAMI_ADMOB مش مفعّل");
         }
 
         public static void ShowBanner(string placement)
         {
+            if (!Gate("banner:" + placement)) return;
             if (!Init()) return;
             Debug.Log("ADS_SKIP banner :: مسار reflection — التعريف AWLAMI_ADMOB مش مفعّل");
         }

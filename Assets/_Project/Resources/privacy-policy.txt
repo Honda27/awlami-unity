@@ -1,0 +1,157 @@
+سياسة الخصوصية — لعبة Awlamy Zone
+آخر تحديث: ٢ يناير ٢٠٢٧
+الإصدار: ١٫١
+
+ملاحظة داخلية (تتشال قبل النشر): النص ده مكتوب من الكود الفعلي على الكوميت c0b5a57، مش من قالب.
+كل بند تحت متأكد منه بملف.
+ده نص مسودة، ومحتاج مراجعة محامي قبل النشر.
+
+---
+
+١. مين إحنا
+اللعبة دي مملوكة لـ Mohanad Mahmoud Ahmed Elsayed Hassan (HONDA)، وده المالك الوحيد للبيانات اللي بتتجمع عن طريقها.
+
+٢. إيه اللي بنجمعه
+
+أ) بيانات الحساب
+- معرّف حساب على السيرفر (معرّف رقمي، مش اسمك الحقيقي).
+- اسم اللاعب اللي بتختاره.
+- لو دخلت بحساب جوجل: بريدك على جوجل ومعرّف العميل العام. التوكن نفسه بيتمرر لسيرفر اللعبة للتحقق وبيتستخدم للدخول بس.
+
+ب) تقدّم اللعب
+- النقاط الكلية، عدد الماتشات، القتلات، الوفيات، الانتصارات.
+- رصيد المحفظة داخل اللعبة. الرصيد عايش على السيرفر، والجهاز بيقراه بس.
+
+ج) إحصائيات الماتش
+- نتيجة كل ماتش: قتلات، وفيات، مجموع النقاط، فوز أو خسارة.
+
+د) تقارير الأعطال
+- لو اللعبة وقفت أو حصل خطأ: موديل الجهاز، نسخة نظام التشغيل، نسخة التطبيق، نص الخطأ، والوقت.
+- بتتخزن على جهازك الأول، وبتترفع لسيرفرنا أول ما تفتح اللعبة تاني، وبتتمسح من جهازك بعد الرفع.
+
+هـ) الإعلانات
+- الإعلانات بتقدمها جوجل (AdMob). جوجل بتاخد معرّف الإعلان وبيانات تقنية عن الجهاز.
+- الإعلانات مش بتشتغل قبل ما توافق. لو رفضت، اللعبة بتكمل عادي من غير إعلانات.
+- إحنا مش بناخد من جوجل بياناتك الشخصية، ومش بنبني عليها أي حاجة.
+
+و) إحصائيات الاستخدام
+- بنبعت أربعة أحداث لعب مجهولة: بداية الجلسة (نسخة التطبيق)، بداية ماتش (الوضع)، نهاية ماتش (قتلات · وفيات · المدة · المركز · فوز أو خسارة)، واسم الشاشة اللي اتفتحت.
+- الأحداث دي مفيهاش اسم لاعب، ولا بريد، ولا معرّف حساب، ولا موقع.
+- تقدر تقفلها من إعدادات اللعبة في أي وقت، واللعبة بتشتغل عادي بعدها.
+
+٣. إيه اللي مش بنجمعه أصلاً
+- الموقع الجغرافي.
+- الكاميرا والميكروفون.
+- جهات الاتصال والصور والملفات على جهازك.
+- بيانات الدفع. مفيش شراء داخل التطبيق في النسخة دي، ومفيش أي بطاقة بتتحفظ عندنا.
+
+٤. ليه بنجمعها
+- بيانات الحساب والتقدم: عشان تقدر تلعب وتكمل من حيث ما وقفت على أي جهاز.
+- إحصائيات الماتش: عشان الترتيب والإنجازات تتحسب من غير غش.
+- تقارير الأعطال: عشان نعرف اللعبة بتقع فين ونصلحه.
+- الإعلانات: عشان اللعبة تفضل مجانية.
+- إحصائيات الاستخدام: عشان نعرف الماتشات بتخلص إمتى والناس بتقف فين، من غير ما نعرف مين إنت.
+
+٥. مين بيشوفها
+- المالك (المشرف على السيرفر) — للدعم والإصلاح.
+- جوجل (AdMob) — للإعلانات بس.
+- مزوّد استضافة السيرفر — تحت نطاقنا وإدارتنا.
+- مفيش بيع أو تأجير لأي بيانات لأي طرف تالت.
+
+٦. فين بتتخزن وقد إيه
+- بيانات الحساب والتقدم والماتشات: على سيرفر اللعبة.
+- تقارير الأعطال: على جهازك لحد الرفع، وبعدها على السيرفر.
+- بنحتفظ بيها طول ما الحساب شغال، أو لحد ما تطلب الحذف.
+
+٧. حقك في الحذف
+- تقدر تطلب حذف حسابك وكل بياناته في أي وقت من شاشة الدعم جوه اللعبة.
+- بنمسح الحساب والتقدم وإحصائيات الماتشات وتقارير الأعطال المرتبطة بيه.
+- التنفيذ خلال ٣٠ يومًا من الطلب.
+- مش بنقدر نمسح حاجة لازم نحتفظ بيها بحكم القانون، ولو حصل ده بنقولك إيه هي.
+
+٨. الأطفال
+اللعبة مش موجهة لأقل من ١٣ سنة. لو عرفنا إن فيه حساب لطفل تحت السن ده، بنمسحه.
+
+٩. تغييرات على السياسة
+لو اتغيرت، بنرفع رقم الإصدار والتاريخ فوق. التغيير الجوهري بيبان في اللعبة قبل ما يسري.
+
+١٠. التواصل
+- من جوه اللعبة: شاشة الدعم — أسرع طريق وبيوصل معاه تفاصيل الحساب.
+- بالبريد: awlamy.net@gmail.com
+
+---
+
+Privacy Policy — Awlamy Zone
+Last updated: 2 January 2027
+Version: 1.1
+
+1. Who we are
+This game is owned by Mohanad Mahmoud Ahmed Elsayed Hassan (HONDA), who is the sole owner of the data collected through it.
+
+2. What we collect
+
+a) Account data
+- A server-side account ID (a number, not your real name).
+- The player name you choose.
+- If you sign in with Google: your Google email and a public client ID. The token itself is passed to the game server for verification and used only to sign you in.
+
+b) Game progress
+- Total score, matches played, kills, deaths, wins.
+- Your in-game wallet balance. The balance lives on the server; the device only reads it.
+
+c) Match statistics
+- Each match result: kills, deaths, total score, win or loss.
+
+d) Crash reports
+- If the game crashes or errors: device model, OS version, app version, error text, and time.
+- Stored on your device first, uploaded to our server the next time you open the game, then deleted from your device.
+
+e) Advertising
+- Ads are served by Google (AdMob). Google receives an advertising ID and technical device data.
+- Ads do not run before you consent. If you decline, the game still works, without ads.
+- We do not receive your personal data from Google or build profiles from it.
+
+f) Usage analytics
+- We send four anonymous gameplay events: session start (app version), match started (mode), match ended (kills, deaths, duration, placement, win or loss), and the name of the screen opened.
+- These events contain no player name, no email, no account ID and no location.
+- You can turn this off in the game settings at any time, and the game keeps working.
+
+3. What we do not collect
+- Location.
+- Camera and microphone.
+- Contacts, photos or files on your device.
+- Payment data. There are no in-app purchases in this version, and no card is ever stored by us.
+
+4. Why we collect it
+- Account and progress data: so you can play and resume on any device.
+- Match statistics: so leaderboards and achievements are computed without cheating.
+- Crash reports: so we can find and fix where the game breaks.
+- Advertising: so the game can stay free.
+- Usage analytics: so we can see when matches end and where players stop, without knowing who you are.
+
+5. Who can see it
+- The owner (server administrator), for support and fixes.
+- Google (AdMob), for advertising only.
+- Our server hosting provider, under our domain and our administration.
+- No data is sold or rented to any third party.
+
+6. Where it is stored and for how long
+- Account, progress and match data: on the game server.
+- Crash reports: on your device until uploaded, then on the server.
+- Kept for as long as the account is active, or until you ask for deletion.
+
+7. Your right to deletion
+- You can request deletion of your account and all its data at any time from the in-game support screen.
+- We delete the account, progress, match statistics and associated crash reports.
+- Completed within 30 days of the request.
+- We cannot delete what we are legally required to keep; if that applies, we will tell you what and why.
+
+8. Children
+The game is not directed at anyone under 13. If we learn an account belongs to a child under that age, we delete it.
+
+9. Changes to this policy
+If it changes, the version number and date above are updated. A material change is shown in-game before it takes effect.
+
+10. Contact
+- In game: the support screen — the fastest route, and it carries your account details with it.
+- By email: awlamy.net@gmail.com
