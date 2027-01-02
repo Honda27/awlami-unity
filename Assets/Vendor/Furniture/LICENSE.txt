@@ -1,0 +1,5 @@
+Kenney Furniture Kit — CC0 1.0
+Source: https://kenney.nl/assets/furniture-kit — "3D Furniture Kit · CC0 License · 140 assets · Released October 20, 2018"
+Policy: https://kenney.nl/support — "Yes, all game assets on the asset pages are public domain licensed (CC0)."
+Origin: moved from Vendor~/AssetsPack/z4/models/ (a folder Unity ignores because of the trailing "~").
+Files: 120 FBX. Textures ship separately in the kit (Textures/); the FBX reference material names only.
