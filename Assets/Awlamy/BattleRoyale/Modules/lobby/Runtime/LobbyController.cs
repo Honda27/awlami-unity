@@ -19,6 +19,23 @@ namespace Awlamy.BattleRoyale.Lobby
 
         readonly LobbyFlow _flow = new LobbyFlow();
 
+        // GATE_ARENA: هل الملعب اتحمّل فعلًا بعد ServerChangeScene؟ (ستاتيك عشان يعيش بعد تدمير اللوبي)
+        static bool _arenaRequested;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void HookArenaLog()
+        {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= LogArenaLoaded;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += LogArenaLoaded;
+        }
+
+        static void LogArenaLoaded(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m)
+        {
+            if (!_arenaRequested) return;
+            _arenaRequested = false;
+            Debug.Log("GATE_ARENA loaded=" + (s.name == "Arena_01" ? 1 : 0) + " scene=" + s.name);
+        }
+
         // شاشة الإعدادات — بتتعمل أول مرة تتفتح بس، مش في المشهد.
         public void OpenSettings()
         {
@@ -90,6 +107,8 @@ namespace Awlamy.BattleRoyale.Lobby
             if (NetworkServer.active && nm != null)
             {
                 Debug.Log("LOBBY_START scene=Arena_01");
+                _arenaRequested = true;
+                Debug.Log("GATE_ARENA request=1 scene=Arena_01");
                 nm.ServerChangeScene("Arena_01");
             }
         }

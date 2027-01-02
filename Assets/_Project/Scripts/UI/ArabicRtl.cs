@@ -39,9 +39,46 @@ namespace Awlamy.UI
             Apply();
         }
 
-        // النصوص اللي اتشكلت خلاص — التشكيل بيتنفّذ مرة واحدة لكل نص، مش كل تحميل مشهد
+        // النصوص اللي عدّت على الدالة — التشكيل مرة واحدة لكل نص
         static readonly HashSet<int> _shaped = new HashSet<int>();
         static readonly FastStringBuilder _buf = new FastStringBuilder(RTLSupport.DefaultBufferSize);
+
+        /// <summary>
+        /// الكتابة الموحّدة لأي نص TMP. بتشكّل العربي بمكتبة RTLTMPro نفسها،
+        /// وبتسلّم النص للباكدج لو النص أصله RTLTextMeshPro.
+        /// </summary>
+        public static void Set(TMP_Text t, string value)
+        {
+            if (t == null) return;
+            _shaped.Add(t.GetInstanceID());
+
+            var r = t as RTLTextMeshPro;
+            if (r != null) { r.text = value; return; }
+
+            if (!HasArabic(value))
+            {
+                t.isRightToLeftText = false;
+                t.text = value;
+                return;
+            }
+
+            _buf.Clear();
+            RTLSupport.FixRTL(value, _buf, false, true, false);
+            _buf.Reverse();
+            t.isRightToLeftText = true;
+            t.text = _buf.ToString();
+        }
+
+        /// <summary>
+        /// للمخزن (UnityEngine.UI.Text القديم): تشكيل من غير عكس — العكس بيتعمل عند الرسم.
+        /// </summary>
+        public static string ShapeForLegacyText(string value)
+        {
+            if (string.IsNullOrEmpty(value) || !HasArabic(value)) return value;
+            _buf.Clear();
+            RTLSupport.FixRTL(value, _buf, false, true, false);
+            return _buf.ToString();
+        }
 
         public static void Apply()
         {
@@ -56,16 +93,8 @@ namespace Awlamy.UI
                 arabic++;
 
                 int id = t.GetInstanceID();
-                if (!_shaped.Add(id)) continue;
-
-                // نفس مسار RTLTMPro: تشكيل ثم عكس، وisRightToLeftText = true
-                _buf.Clear();
-                RTLSupport.FixRTL(t.text, _buf, true, true, false);
-                _buf.Reverse();
-                t.text = _buf.ToString();
-                t.isRightToLeftText = true;
-                t.horizontalAlignment = HorizontalAlignmentOptions.Right;
-                t.ForceMeshUpdate();
+                if (_shaped.Contains(id)) continue;
+                Set(t, t.text);
                 shaped++;
             }
 
