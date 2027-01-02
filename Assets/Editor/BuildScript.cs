@@ -121,26 +121,43 @@ public static class BuildScript
     // الحل من الريبو مش من الوركفلو: نعمل نسخة من لوج يونتي على المسار اللي الخطوة بتقراه.
     static bool _mirrorHooked;
 
-    static void MirrorEditorLog()
+    // نسخة من لوج المحرر. fatal=true معناها: مفيش لوج = مفيش بناء، فبنخرج بـ1.
+    // ممنوع نكتب ملف بديل فيه سطر GATE — الملف اللي بيقول «مفيش لوج» كان بيخلّي
+    // خطوة الـredact تعدّي على لوج مزيّف (عيب D17، أمر المالك ٢ يناير).
+    static void MirrorEditorLog(bool fatal = false)
     {
+        bool ok = false;
+        string src = Application.consoleLogPath;
         try
         {
             System.IO.Directory.CreateDirectory("build");
             string dst = System.IO.Path.Combine("build", "unity-editor.log");
-            string src = Application.consoleLogPath;
             if (!string.IsNullOrEmpty(src) && System.IO.File.Exists(src))
+            {
                 System.IO.File.Copy(src, dst, true);
-            else if (!System.IO.File.Exists(dst))
-                System.IO.File.WriteAllText(dst, "GATE build_log=mirror_no_console console=" + src + "\n");
+                var fi = new System.IO.FileInfo(dst);
+                ok = fi.Exists && fi.Length > 0;
+            }
+            if (!ok)
+                Debug.LogError("GATE build_log=missing console_path=" + (src ?? "<null>") +
+                               " — مسار لوج المحرر فاضي أو الملف صفر بايت");
         }
-        catch (Exception e) { Debug.Log("GATE build_log_mirror_failed=" + e.Message); }
+        catch (Exception e)
+        {
+            Debug.LogError("GATE build_log=missing reason=" + e.GetType().Name + " " + e.Message);
+        }
+        if (!ok && fatal)
+        {
+            Debug.LogError("GATE build_log=fatal — مفيش لوج بناء، البناء مرفوض");
+            EditorApplication.Exit(1);
+        }
     }
 
     public static void BuildAndroid()
     {
         // نسخة اللوج من أول البناء، وتاني عند الخروج — عشان خطوة الـredact تلاقي الملف دايمًا.
         MirrorEditorLog();
-        if (!_mirrorHooked) { _mirrorHooked = true; EditorApplication.quitting += MirrorEditorLog; }
+        if (!_mirrorHooked) { _mirrorHooked = true; EditorApplication.quitting += () => MirrorEditorLog(false); }
 
         // التوقيع أول حاجة: لو ناقص نفشل فورًا بدل ما نستنى البناء كله
         if (!SetupSigning())
@@ -267,5 +284,7 @@ public static class BuildScript
                   " errors=" + s.totalErrors + " warnings=" + s.totalWarnings +
                   " unity=" + Application.unityVersion);
         if (s.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+        // بناء ناجح بلا لوج = بناء مرفوض: الخطوة اللي بعدها بتتحقق من اللوج.
+        MirrorEditorLog(true);
     }
 }
