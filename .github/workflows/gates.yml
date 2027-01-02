@@ -54,6 +54,11 @@ jobs:
           set -euo pipefail
           python3 gate/u_orphans.py --root Assets --baseline gate/orphans-baseline.json --fail-on-new
 
+      - name: بوابة سكربتات الوركفلو (#٧٣)
+        run: |
+          set -euo pipefail
+          python3 gate/u_yaml_shell.py --dir .github/workflows
+
       - name: بوابات مدرسة الكود
         run: |
           set -euo pipefail

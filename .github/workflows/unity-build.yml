@@ -82,6 +82,7 @@ jobs:
           python3 gate/u_wiring.py --root Assets --config gate/wiring_required.json --fail-on-dead
           python3 gate/u_orphans.py --root Assets --baseline gate/orphans-baseline.json --fail-on-new
           python3 gate/u_codeschool.py --root Assets/_Project/Scripts --baseline gate/codeschool-baseline.json --fail-on-increase
+          python3 gate/u_yaml_shell.py --dir .github/workflows
 
       # بوابة كود المحرر: أي UnityEditor بره #if UNITY_EDITOR بيموت على أندرويد
       # بعد ما كل حاجة تبان شغالة. الاستثناءين معروفين ومبرَّرين (asmdef Editor-only
