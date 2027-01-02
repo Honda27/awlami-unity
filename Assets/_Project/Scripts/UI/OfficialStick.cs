@@ -33,7 +33,22 @@ public sealed class OfficialStick : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
     {
-        if (Instance != null) return;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+        OnSceneLoaded(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), UnityEngine.SceneManagement.LoadSceneMode.Single);
+    }
+
+    // الجويستيك للماتش بس — اللوبي مالوش فيه حاجة.
+    static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+    {
+        bool arena = scene.name.StartsWith("Arena");
+        Debug.Log("UI_GATE stick scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (Instance != null ? 1 : 0));
+        if (!arena)
+        {
+            if (Instance != null) Instance.gameObject.SetActive(false);
+            return;
+        }
+        if (Instance != null) { Instance.gameObject.SetActive(true); return; }
         var go = new GameObject("OfficialStick");
         Instance = go.AddComponent<OfficialStick>();
         DontDestroyOnLoad(go);

@@ -50,7 +50,23 @@ namespace Awlamy.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
         {
-            if (FindObjectOfType<PingWheelUI>() != null) return;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+            OnSceneLoaded(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), UnityEngine.SceneManagement.LoadSceneMode.Single);
+        }
+
+        // عجلة البينج للماتش بس.
+        static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+        {
+            bool arena = scene.name.StartsWith("Arena");
+            var existing = FindObjectOfType<PingWheelUI>();
+            Debug.Log("UI_GATE pingwheel scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (existing != null ? 1 : 0));
+            if (!arena)
+            {
+                if (existing != null) existing.gameObject.SetActive(false);
+                return;
+            }
+            if (existing != null) { existing.gameObject.SetActive(true); return; }
             var go = new GameObject("PingWheelUI");
             go.AddComponent<PingWheelUI>();
             DontDestroyOnLoad(go);

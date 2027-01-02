@@ -19,7 +19,23 @@ namespace Awlamy.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
         {
-            if (FindObjectOfType<AwlamyCombatHud>() != null) return;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+            OnSceneLoaded(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), UnityEngine.SceneManagement.LoadSceneMode.Single);
+        }
+
+        // واجهة الماتش بس. اللوبي مش بيستدعيها: العنصر مش بيتعمل أصلًا بره مشهد Arena.
+        static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+        {
+            bool arena = scene.name.StartsWith("Arena");
+            var existing = FindObjectOfType<AwlamyCombatHud>();
+            Debug.Log("UI_GATE hud scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (existing != null ? 1 : 0));
+            if (!arena)
+            {
+                if (existing != null) existing.gameObject.SetActive(false);
+                return;
+            }
+            if (existing != null) { existing.gameObject.SetActive(true); return; }
             var go = new GameObject("AwlamyCombatHud");
             go.AddComponent<AwlamyCombatHud>();
             DontDestroyOnLoad(go);

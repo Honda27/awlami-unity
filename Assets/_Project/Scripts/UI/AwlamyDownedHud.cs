@@ -25,7 +25,23 @@ namespace Awlamy.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
         {
-            if (FindObjectOfType<AwlamyDownedHud>() != null) return;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+            OnSceneLoaded(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), UnityEngine.SceneManagement.LoadSceneMode.Single);
+        }
+
+        // شاشة السقوط للماتش بس.
+        static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+        {
+            bool arena = scene.name.StartsWith("Arena");
+            var existing = FindObjectOfType<AwlamyDownedHud>();
+            Debug.Log("UI_GATE downed scene=" + scene.name + " arena=" + (arena ? 1 : 0) + " existing=" + (existing != null ? 1 : 0));
+            if (!arena)
+            {
+                if (existing != null) existing.gameObject.SetActive(false);
+                return;
+            }
+            if (existing != null) { existing.gameObject.SetActive(true); return; }
             var go = new GameObject("AwlamyDownedHud");
             go.AddComponent<AwlamyDownedHud>();
             DontDestroyOnLoad(go);
