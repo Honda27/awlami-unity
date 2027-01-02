@@ -839,3 +839,8 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 - **قاعدة:** أي اسم نوع/خاصية من كلام أي حد يتأكد من الـAPI قبل ما يدخل كود. `ModelImporterAnimationType.Humanoid` مش موجودة — الصح `.Human` (CS0117 · رن 53287197308).
 - **2027-01-02 · رن 53322943712 (d74c72d):** build ✓ · release-gate ✗ ٦/١١ (٥ التوقيع مش مقيس · ٦–٩ مفيش logcat). APK vc439 نُشر build-439. مفيش تشغيل جهاز ⇒ صفر سطور UI_GATE/UIDUMP/DEVICE_FPS.
 - **2027-01-02 · استثناء G0:** `Assets/StarterAssets/TutorialInfo/Icons/ReadMeImg.PNG` (oid `fbb2202154cd755f85ca729ff8e64566f57bcbc4b1af735c0cba2b7d181826cf`) — أوبجكت LFS مش موجود على السيرفر (404)، والكوميت الوحيد اللي بيشاور عليه (`1f1f131`) فيه pointer بس، ومفيش نسخة غير LFS في التاريخ. صورة README في StarterAssets، مش أصل في اللعبة. **قرار الأب: مستثنى من معيار G0، والملف مايتلمسش ومايتحذفش.**
+
+## ٢ يناير ٢٠٢٧ — دفعات الأصول
+- **أثاث:** الأثاث اتنقل للنسخ في `Assets/Vendor/Furniture` (120 fbx · 4.1 ميجا · كوميت `a20d6da`)، والقديم في `Vendor~/AssetsPack/z4/models` (240 ملف · 4.6 ميجا) **سايب زي ما هو، مش داخل البناء** (يونتي بيتجاهل مجلد فيه `~`). **مش هيتمسح** إلا بأمر صريح من مهند.
+- **أصول ١:** `a717e39` — 161 ملف · 10,331,748 بايت (88 glb · 55 fbx · 10 jpg · 3 png · 2 hdr · 2 txt · 1 csv) تحت `Assets/Vendor/<المصدر>/`.
+- **أصول ٢:** `a20d6da` — 416 ملف · 6,445,735 بايت (292 ogg · 120 fbx · 4 txt) + `SOURCES.csv` مدموج 161 → 577 سطر (إضافة بس، صفر سطر قديم اتمسح).
