@@ -596,3 +596,13 @@ grep -c 'GATE build_sha\|GATE scene_list\|warning CS' .github/workflows/*.yml
 - الخطأ الحرفي: `Could not parse input actions in JSON format from 'Assets/Resources/AwlamyControls.inputactions' (System.ArgumentException: JSON parse error: Invalid value.` + `CreateAsset() should not be used to create a file of type 'inputactions'`.
 - **السبب:** سطر ٥٢ كان `AssetDatabase.CreateAsset(asset, Path)` — بيكتب الملف كـScriptableObject مش كـJSON، فالـ`InputActionImporter` بيرفضه.
 - **الإصلاح ٢:** `System.IO.File.WriteAllText(Path, asset.ToJson())` + `AssetDatabase.ImportAsset(Path, ImportAssetOptions.ForceUpdate)` + `Refresh()`.
+
+## ٢ يناير ٢٠٢٧ — سجل الرنات
+
+| # | الرن | الكوميت | النتيجة | السبب |
+|---|---|---|---|---|
+| 65 | 53220223158 | 3c50a0d | فشل | `bash: line 5: /apksigner: No such file or directory` — `BT` فاضي في بوابة التوقيع (arm64 + x86_64) |
+| 66 | 53226428930 | 89b3800 | **ملغي** 01:26:54Z | اتلغى من بره الوركفلو بعد ١٧ د في جوب `build`. الـAPI مفيهاش `cancelled_by` |
+| 67 | 53227034000 | 1d5e4d9 | **ملغي** 01:07:19Z | اتلغى بعد ٢ ثانية من إنشاء #68 — رن منتظر في نفس الـconcurrency group |
+| 68 | 53227266615 | 556c9fc | **ملغي** بأمر المشرف | اتلغى عشان #69 يبقى النسخة الصح |
+| 69 | — | (هذا الكوميت) | — | كل الأكشنات Node 24 + matrix ستة |

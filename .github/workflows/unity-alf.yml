@@ -7,7 +7,7 @@ jobs:
     steps:
       # ١-١ (main): الـcheckout بـlfs:true بيقع بـ404 على أوبجكتس LFS مش مرفوعة،
       # وده بيمنع توليد .alf أصلاً. الـ.alf مش محتاج أي أصل من المشروع — فبنستغنى عن LFS هنا.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           lfs: false
       - name: free disk
@@ -28,7 +28,7 @@ jobs:
           ' 2>&1 | tail -40
           echo "GATE alf_files=$(ls alf/*.alf 2>/dev/null | wc -l)"
           ls -l alf/ 2>/dev/null || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: unity-manual-activation-file
           path: alf
@@ -58,7 +58,7 @@ jobs:
             ls -la /ulf/ulf 2>/dev/null
           ' 2>&1 | tail -70
           echo "GATE ulf_files=$(find ulf -name '*.ulf' 2>/dev/null | wc -l)"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: unity-ulf
           path: ulf
@@ -82,7 +82,7 @@ jobs:
             find / -name "*.ulf" 2>/dev/null | head -5
           ' 2>&1 | tail -60
           echo "GATE ulf_files=$(ls out/*.ulf 2>/dev/null | wc -l) log_bytes=$(stat -c %s out/editor.log 2>/dev/null || echo 0)"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: unity-lic-logs
           path: out

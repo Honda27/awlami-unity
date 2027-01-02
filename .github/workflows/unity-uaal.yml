@@ -62,7 +62,7 @@ jobs:
           restore-keys: |
             bee-Android-${{ runner.os }}-
       # ١) تصدير مشروع Gradle من يونتي
-      - uses: game-ci/unity-builder@v4
+      - uses: game-ci/unity-builder@v6
         timeout-minutes: 180
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}

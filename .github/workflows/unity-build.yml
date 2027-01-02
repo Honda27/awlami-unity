@@ -139,7 +139,7 @@ jobs:
           if [ "$RC" -ne 0 ]; then exit 1; fi
       - name: ارفع لوج البناء
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unity-builder-log
           path: build/unity-builder.log
@@ -167,7 +167,7 @@ jobs:
           done
       - name: ارفع لوجات يونتي
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unity-logs
           path: ci-logs
@@ -351,7 +351,7 @@ jobs:
 
       # ١-١: الرن 53095927497 قعد ٤٥ دقيقة في الخطوة دي وآخر خرج كان 06:13:58Z وبعدها
       # صمت ١٣ دقيقة = معلّق. سقف واضح بدل انتظار مفتوح.
-      - uses: game-ci/unity-builder@v4
+      - uses: game-ci/unity-builder@v6
         if: inputs.cleanup_only != true
         timeout-minutes: 180
         env:
@@ -420,7 +420,7 @@ jobs:
       - name: ارفع لوج الفشل
         # بيرفع الملف المخفي بس، وبس لو المسح عدّى. الـAPK مش داخل هنا.
         if: failure() && steps.redact.outputs.ok == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-fail-log-${{ matrix.label }}
           path: build/unity-editor.redacted.log
@@ -569,7 +569,7 @@ jobs:
           lfs: false
 
       - name: نزّل الـAPK من جوب البناء
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build-Android-x86_64
           path: apk
@@ -672,7 +672,7 @@ jobs:
           if [ "$F" -eq 0 ]; then echo "VERDICT BLOCKED no_frame"; exit 1; fi
           if [ "$BLACK" -ge "$F" ]; then echo "VERDICT FAIL all_frames_black"; exit 1; fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: device-frames
