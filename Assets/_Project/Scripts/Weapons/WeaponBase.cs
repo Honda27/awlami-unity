@@ -57,7 +57,16 @@ public abstract class WeaponBase : MonoBehaviour
     protected float _nextFireTime;
     protected bool _isReloading;
 
-    public int CurrentAmmo => _currentAmmo;
+    /// <summary>الرقم الرسمي من السيرفر لو موجود، وإلا المحلي.</summary>
+    public int CurrentAmmo => (_netFire != null && _netFire.HasServerAmmo) ? _netFire.ServerAmmo : _currentAmmo;
+
+    /// <summary>بيتنادى من SyncVar في NetworkWeaponFire على العميل.</summary>
+    public void SyncAmmoFromServer(int serverAmmo)
+    {
+        if (serverAmmo < 0) return;
+        _currentAmmo = serverAmmo;
+        EventBus.AmmoChanged(_currentAmmo, MagSize);
+    }
     public bool IsReloading => _isReloading;
 
     /// <summary>معرّف السلاح اللي السيرفر بيستخدمه للكتالوج — مش اسم الكلاس.</summary>
@@ -106,6 +115,8 @@ public abstract class WeaponBase : MonoBehaviour
             else Debug.Log($"WEAPON_CATALOG_MISS id={catalogId} object={name}");
         }
         _currentAmmo = MagSize;
+        if (_netFire == null) _netFire = GetComponent<NetworkWeaponFire>();
+        if (_netFire != null && NetworkServer.active) _netFire.ServerSetMag(MagSize);
     }
 
     public virtual void TryShoot()

@@ -33,6 +33,34 @@ public class NetworkWeaponFire : NetworkBehaviour
     public int ShotsFired { get; private set; }
     public int ServerHits { get; private set; }
 
+    // ── ذخيرة السيرفر (٢ يناير): السلاح MonoBehaviour فمفيش SyncVar فيه، فالعدد الرسمي هنا ──
+    [Header("ذخيرة السيرفر")]
+    [SyncVar(hook = nameof(OnServerAmmoChanged))] private int _serverAmmo = -1;   // ‎-1 = مش متظبط → السلوك القديم
+
+    /// <summary>عدد الطلقات الرسمي. ‎-1 يعني السلاح ما بلّغش السيرفر لسه.</summary>
+    public int ServerAmmo => _serverAmmo;
+    public bool HasServerAmmo => _serverAmmo >= 0;
+
+    [Server]
+    public void ServerSetMag(int mag) => _serverAmmo = Mathf.Max(0, mag);
+
+    /// <summary>سحب طلقة على السيرفر. لو العدد مش متظبط بيرجع true عشان السلوك القديم ما يتغيّرش.</summary>
+    [Server]
+    public bool ServerConsumeRound()
+    {
+        if (_serverAmmo < 0) return true;
+        if (_serverAmmo <= 0) return false;
+        _serverAmmo--;
+        return true;
+    }
+
+    private void OnServerAmmoChanged(int oldValue, int newValue)
+    {
+        if (isServer) return;
+        var w = GetComponent<WeaponBase>();
+        if (w != null) w.SyncAmmoFromServer(newValue);
+    }
+
     private void Awake()
     {
         if (_hitMask == 0) _hitMask = LayerMask.GetMask("Player", "Bot", "Default");
@@ -43,7 +71,12 @@ public class NetworkWeaponFire : NetworkBehaviour
                      string weaponId, string attackerId, int projectiles = 1, float spread = 0f)
     {
         ShotsFired++;
-        if (isServer) { ServerResolve(origin, direction, range, amount, weaponId, attackerId, projectiles, spread); return; }
+        if (isServer)
+        {
+            if (!ServerConsumeRound()) { RpcAmmoEmpty(); return; }
+            ServerResolve(origin, direction, range, amount, weaponId, attackerId, projectiles, spread);
+            return;
+        }
         CmdFire(origin, direction, range, amount, weaponId, attackerId, projectiles, spread);
     }
 
@@ -57,6 +90,7 @@ public class NetworkWeaponFire : NetworkBehaviour
         if (!ServerValidation.ValidateFireRate(connectionToClient, weaponId)) return;
         if (!ServerValidation.ValidateDamage(connectionToClient, weaponId, amount)) return;
         if (!ServerValidation.ValidateAmmo(connectionToClient, weaponId)) return;
+        if (!ServerConsumeRound()) { RpcAmmoEmpty(); return; }
 
         double now = NetworkTime.time;
         double minInterval = 1.0 / Mathf.Max(1f, _fireRate);
@@ -149,6 +183,9 @@ public class NetworkWeaponFire : NetworkBehaviour
         float pitch = Random.Range(-half, half);
         return Quaternion.Euler(pitch, yaw, 0f) * direction;
     }
+
+    [ClientRpc]
+    private void RpcAmmoEmpty() { }
 
     [ClientRpc]
     private void RpcOnHit(Vector3 point, Vector3 normal, bool damaged)
