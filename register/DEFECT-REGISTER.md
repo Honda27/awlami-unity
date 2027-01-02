@@ -821,3 +821,9 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 | التوصيل | `gate/u_wiring.py` → `tools/local-gates.sh --prebuild` | pass → exit 0 · سكربت مكسور → `GATE prebuild_gates fail=1` وexit 1 |
 
 `unity-build.yml` بينادي `gate/u_wiring.py` كبوابة بتوقف البناء، فالبوابتين بقوا جوه المسار ده من غير أي تعديل على ملف وركفلو.
+
+## قاعدة (٢ يناير ٢٠٢٧): الرنز اللي بتتلغي هي اللي مستنية
+
+`unity-build.yml:68-70` فيه `concurrency` على مستوى الجوب باسم `unity-license`. GitHub بيسمح بجوب **واحد pending** في المجموعة، فأول ما جوب جديد يدخلها بيلغي اللي مستني.
+**الدليل:** عدد خطوات الجوب هو الحكم — الجوب اللي `steps=0` مات قبل أول خطوة (كان مستني)، واللي شغال بيعرض خطواته.
+**القاعدة:** مفيش تعديل على الوركفلو. التشغيل = **رن واحد في المرة**. والريبو public فمفيش سقف دفع.
