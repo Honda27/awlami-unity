@@ -9,16 +9,15 @@ using UnityEngine;
 namespace Awlamy.EditorTools
 {
     /// <summary>
-    /// قياس أثاث البيوت من الـGLB اللي بيتشحن في البناء: مقاس العقدة + الصندوق المحيط بالمتر.
-    /// الرقم من الملف نفسه مش من تقرير. المتوقع لـChair_1: الطول ٠٫٩٠٠ م و node scale = ١٫٠.
+    /// قياس أثاث البيوت من الـGLB اللي بيتشحن في البناء — بالـnode transforms، مش بالـaccessor الخام.
+    /// الارتفاع في المشهد = ارتفاع الميش بعد الـnode × معامل المانيفست (الكتالوج بيطبّقه وقت التركيب).
+    /// المتوقع: كرسي ٠٫٩٠٠ · طربيزة ٠٫٧٥٠ · أدراج ٠٫٩٠٠ · سرير ٠٫٥٥٠ — سماحية ١٠٪.
     /// </summary>
     public static class FurnitureMeasure
     {
-        const string CHAIR = "Assets/StreamingAssets/Furniture/Chair_1.glb";
-
         const string FURN = "Assets/StreamingAssets/Furniture/";
+        const string MANIFEST = "Assets/Awlamy/BattleRoyale/Housing/Furniture/Resources/furniture-manifest.json";
 
-        // المتوقع = الارتفاع بالمتر من مانيفست الحزمة
         static readonly (string file, string label, float height)[] All =
         {
             ("Chair_1.glb",              "Chair_1",      0.900f),
@@ -28,12 +27,23 @@ namespace Awlamy.EditorTools
         };
 
         [MenuItem("Awlamy/Furniture/Measure All")]
-        public static void MeasureAll()
+        public static void MeasureAll() { foreach (var (f, l, h) in All) Measure(FURN + f, l, h); }
+        public static void MeasureChair() { MeasureAll(); }
+
+        static JObject ReadManifest()
         {
-            foreach (var (file, label, h) in All) Measure(FURN + file, label, h);
+            if (!File.Exists(MANIFEST)) return null;
+            try { return JObject.Parse(File.ReadAllText(MANIFEST)); } catch { return null; }
         }
 
-        public static void MeasureChair() { MeasureAll(); }
+        static float ManifestScale(JObject man, string file)
+        {
+            var items = man?["items"] as JArray;
+            if (items == null) return 1f;
+            foreach (var it in items)
+                if ((string)it["file"] == file && it["scale"] != null) return (float)it["scale"];
+            return 1f;
+        }
 
         public static void Measure(string path, string label, float expectedMeters)
         {
@@ -46,63 +56,98 @@ namespace Awlamy.EditorTools
                 int len = System.BitConverter.ToInt32(bytes, off); off += 4;
                 int type = System.BitConverter.ToInt32(bytes, off); off += 4;
                 if (len < 0 || off + len > bytes.Length) break;
-                if (type == 0x4E4F534A) json = Encoding.UTF8.GetString(bytes, off, len);   // "JSON"
+                if (type == 0x4E4F534A) json = Encoding.UTF8.GetString(bytes, off, len);
                 off += len;
             }
             if (json == null) { Debug.Log("GATE_FURNITURE bad_glb=" + path); return; }
 
             var root = JObject.Parse(json);
-            var scales = new List<double>();
-            if (root["nodes"] is JArray nodes)
-                foreach (var n in nodes)
-                {
-                    var s = n["scale"] as JArray;
-                    scales.Add(s != null && s.Count == 3 ? (double)s[0] : 1.0);
-                }
-            double nodeScale = 1.0; bool uniform = true;
-            if (scales.Count > 0)
-            {
-                nodeScale = scales[0];
-                foreach (var s in scales) if (Mathf.Abs((float)(s - nodeScale)) > 0.0001f) uniform = false;
-            }
-
-            // الصندوق المحيط: min/max بتاع كل accessor من نوع VEC3 مستخدم كـPOSITION
-            var posIdx = new HashSet<int>();
-            if (root["meshes"] is JArray meshes)
-                foreach (var m in meshes)
-                    if (m["primitives"] is JArray prims)
-                        foreach (var p in prims)
-                            if (p["attributes"]?["POSITION"] != null) posIdx.Add((int)p["attributes"]["POSITION"]);
+            var nodes = root["nodes"] as JArray;
+            var meshes = root["meshes"] as JArray;
+            var accs = root["accessors"] as JArray;
+            if (nodes == null || meshes == null || accs == null) { Debug.Log("GATE_FURNITURE empty=" + path); return; }
 
             Vector3 bmin = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
             Vector3 bmax = new Vector3(float.MinValue, float.MinValue, float.MinValue);
-            int used = 0;
-            if (root["accessors"] is JArray accs)
-                foreach (var i in posIdx)
-                {
-                    if (i < 0 || i >= accs.Count) continue;
-                    var a = accs[i];
-                    var mn = a["min"] as JArray; var mx = a["max"] as JArray;
-                    if (mn == null || mx == null) continue;
-                    used++;
-                    for (int k = 0; k < 3; k++)
-                    {
-                        bmin[k] = Mathf.Min(bmin[k], (float)mn[k]);
-                        bmax[k] = Mathf.Max(bmax[k], (float)mx[k]);
-                    }
-                }
+            var scaleVals = new List<float>();
+
+            Walk(root, nodes, meshes, accs, root["scenes"]?[root["scene"] != null ? (int)root["scene"] : 0]?["nodes"] as JArray,
+                 Matrix4x4.identity, ref bmin, ref bmax, scaleVals);
 
             Vector3 size = bmax - bmin;
-            // glTF: Y فوق، والوحدات متر
-            float height = size.y * (float)nodeScale;
-            float length = Mathf.Max(size.x, size.z) * (float)nodeScale;
-            float diff = Mathf.Abs(height - expectedMeters);
-            Debug.Log($"GATE_FURNITURE label={label} node_scale={nodeScale.ToString("0.###")} uniform={uniform} " +
-                      $"nodes={scales.Count} accessors_used={used} " +
+            float manScale = ManifestScale(ReadManifest(), Path.GetFileName(path));
+            float rawH = size.y;
+            float sceneH = rawH * manScale;
+            float diff = Mathf.Abs(sceneH - expectedMeters);
+            float nodeScale = scaleVals.Count > 0 ? scaleVals[0] : 1f;
+            bool uniform = true;
+            foreach (var s in scaleVals) if (Mathf.Abs(s - nodeScale) > 0.0001f) uniform = false;
+
+            Debug.Log($"GATE_FURNITURE label={label} file={Path.GetFileName(path)} " +
+                      $"node_scale={nodeScale.ToString("0.###")} uniform={uniform} nodes={nodes.Count} " +
                       $"size_m=({size.x.ToString("0.###")},{size.y.ToString("0.###")},{size.z.ToString("0.###")}) " +
-                      $"height_m={height.ToString("0.###")} length_m={length.ToString("0.###")} " +
-                      $"expected={expectedMeters.ToString("0.###")} diff_m={diff.ToString("0.###")} " +
-                      $"verdict={(diff <= expectedMeters * 0.10f ? "OK" : "OFF")}");
+                      $"raw_h_m={rawH.ToString("0.###")} manifest_scale={manScale.ToString("0.###")} " +
+                      $"scene_h_m={sceneH.ToString("0.###")} expected={expectedMeters.ToString("0.###")} " +
+                      $"diff_m={diff.ToString("0.###")} verdict={(diff <= expectedMeters * 0.10f ? "OK" : "OFF")}");
+        }
+
+        static void Walk(JObject root, JArray nodes, JArray meshes, JArray accs, JArray roots,
+                         Matrix4x4 parent, ref Vector3 bmin, ref Vector3 bmax, List<float> scaleVals)
+        {
+            if (roots == null) return;
+            foreach (var tok in roots)
+            {
+                int i = (int)tok;
+                if (i < 0 || i >= nodes.Count) continue;
+                var n = nodes[i];
+                var m = NodeMatrix(n);
+                if (n["scale"] is JArray sc && sc.Count == 3) scaleVals.Add((float)sc[0]);
+                var world = parent * m;
+                if (n["mesh"] != null)
+                {
+                    int mi = (int)n["mesh"];
+                    if (mi >= 0 && mi < meshes.Count && meshes[mi]["primitives"] is JArray prims)
+                        foreach (var pr in prims)
+                        {
+                            var pi = pr["attributes"]?["POSITION"];
+                            if (pi == null) continue;
+                            int ai = (int)pi;
+                            if (ai < 0 || ai >= accs.Count) continue;
+                            var a = accs[ai];
+                            var lo = a["min"] as JArray; var hi = a["max"] as JArray;
+                            if (lo == null || hi == null) continue;
+                            for (int cx = 0; cx < 2; cx++)
+                                for (int cy = 0; cy < 2; cy++)
+                                    for (int cz = 0; cz < 2; cz++)
+                                    {
+                                        var p = new Vector3(cx == 0 ? (float)lo[0] : (float)hi[0],
+                                                            cy == 0 ? (float)lo[1] : (float)hi[1],
+                                                            cz == 0 ? (float)lo[2] : (float)hi[2]);
+                                        var w = world.MultiplyPoint3x4(p);
+                                        bmin = Vector3.Min(bmin, w); bmax = Vector3.Max(bmax, w);
+                                    }
+                        }
+                }
+                Walk(root, nodes, meshes, accs, n["children"] as JArray, world, ref bmin, ref bmax, scaleVals);
+            }
+        }
+
+        static Matrix4x4 NodeMatrix(JToken n)
+        {
+            if (n["matrix"] is JArray mj && mj.Count == 16)
+            {
+                var m = new Matrix4x4();
+                for (int c = 0; c < 4; c++)
+                    for (int r = 0; r < 4; r++)
+                        m[r, c] = (float)mj[c * 4 + r];
+                return m;
+            }
+            var t = n["translation"] as JArray; var rq = n["rotation"] as JArray; var s = n["scale"] as JArray;
+            var pos = t != null ? new Vector3((float)t[0], (float)t[1], (float)t[2]) : Vector3.zero;
+            var rot = rq != null ? new Quaternion((float)rq[0], (float)rq[1], (float)rq[2], (float)rq[3]) : Quaternion.identity;
+            var scl = s != null ? new Vector3((float)s[0], (float)s[1], (float)s[2]) : Vector3.one;
+            return Matrix4x4.TRS(pos, rot, scl);
         }
     }
 }
+#endif
