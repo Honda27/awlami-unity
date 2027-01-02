@@ -798,3 +798,16 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 | 53244096026 | 30d1cef | فشل — `unity build` | **أونلاين**: `Code 404 · 0 entitlement groups` · `cs_total=0` |
 | 53245184500 | 7a5e6bb | ملغي | استُبدل |
 | 53245253555 | 3c7079f | فشل — `unity build` | أونلاين (قبل رجوع الـulf) · `cs_total=0` |
+
+### سطور الرنز (تكملة ٤) — ٢ يناير، فرع `ci/security-actions`
+
+| الرن | الكوميت | النتيجة | السبب المقيس |
+|---|---|---|---|
+| 53262775594 | d0f9af0 | نجح — `security` | codeql-csharp · gitleaks · dependency-review كلهم success |
+| 53262775636 | d0f9af0 | فشل — `فحص المشروع` / خطوة «بوابات مدرسة الكود» | `cs_debug_log 808 > 782` · `cs_public_fields 637 > 628` · `cs_find_object 44 > 39` · `cs_long_functions 26 > 25` — كلها كود اتضاف في c7b59e0 و052299c وf49ac7a |
+| 53262775613 | d0f9af0 | لسه شغال | — |
+| 53264066289 | 8ffab16 | نجح — `security` | التلاتة success |
+| 53264066310 | 8ffab16 | **نجح — `فحص المشروع`** | بعد الإصلاح: `cs_debug_log 778/782 improved` · `cs_public_fields 628/628 ok` · `cs_find_object 39/39 ok` · `cs_long_functions 25/25 ok` · `cs_long_files 9/9` · `cs_camera_main 25/25` |
+| 53264161692 | 66e54b5 | نجح — `build-farm` | تجميع حالة، مش بناء |
+
+**إصلاح 8ffab16:** `Mark.I` بدل `Debug.Log` المتفرق (Core/Mark.cs) · `FindFirstObjectByType` بدل `FindObjectOfType` · خصائص بدل الحقول العامة في IapService · تقسيم `PlayMarkers.Start` لـ٣ دوال · `ResultsBootstrap` بقى MonoBehaviour ومربوط في `Results.unity` بـGUID a2b6f4a7e7814bf59e206ce8c0c32ba9. الأساس ما اترفعش ومفيش ملف اتمسح.
