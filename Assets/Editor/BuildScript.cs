@@ -130,7 +130,9 @@ public static class BuildScript
         try { GraphicsSetup.Apply(); } catch (Exception e) { Debug.Log("GATE_GFX threw=" + e.Message); }
 
         // التركيب الأول — المشهد بيتجهّز قبل أي بناء، والعدد بيتطبع في GATE mounted
-        try { SceneBuilder.Mount(); } catch (Exception e) { Debug.Log("GATE_MOUNT threw=" + e.Message); }
+        // مش إضافي: من غيره الـAPK بيطلع ناجح ومفيش مشهد. بيفشّل البناء.
+        try { SceneBuilder.Mount(); }
+        catch (Exception e) { Debug.LogError("GATE_MOUNT threw=" + e.Message); EditorApplication.Exit(1); return; }
 
         // ١-١ (main): تجميع الماتش — NetworkIdentity + تسجيل البوتس + bootstrap + instance اللاعب.
         // إضافي بالكامل، وبيطبع GATE_ASM/GATE_ASSEMBLED في لوج البناء.
@@ -142,12 +144,15 @@ public static class BuildScript
         try { Awlamy.EditorTools.MaterialUpgrade.UpgradeAll(); }
         catch (Exception e) { Debug.Log("GATE_MAT threw=" + e.Message); }
 
-        try { MatchAssembler.Assemble(); } catch (Exception e) { Debug.Log("GATE_ASM threw=" + e.Message); }
+        // مش إضافي: من غيره مفيش NetworkIdentity ولا بوتس ولا bootstrap.
+        try { MatchAssembler.Assemble(); }
+        catch (Exception e) { Debug.LogError("GATE_ASM threw=" + e.Message); EditorApplication.Exit(1); return; }
 
         // ١-١: موديول اللوبي — بيبني Lobby_BR.unity (844×390 · Match=1) ويحطه أول Build Settings،
         // فالتطبيق بيفتح على شاشة AWLAMY ZONE فيها HOST وJOIN.
+        // اللوبي أول مشهد في البناء — لو وقع، التطبيق بيفتح على مشهد غلط.
         try { Awlamy.BattleRoyale.Lobby.EditorTools.LobbySceneBuilder.Build(); }
-        catch (Exception e) { Debug.Log("GATE_LOBBY threw=" + e.Message); }
+        catch (Exception e) { Debug.LogError("GATE_LOBBY threw=" + e.Message); EditorApplication.Exit(1); return; }
 
         string outDir = Environment.GetEnvironmentVariable("BUILD_OUT_DIR") ?? "build";
         Directory.CreateDirectory(outDir);

@@ -375,30 +375,42 @@ jobs:
           androidKeyaliasName: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
           androidKeyaliasPass: ${{ secrets.ZONE_KEYSTORE_PASS }}
       # لو البناء مات: الخطأ الحرفي من لوج يونتي نفسه، مش استنتاج.
-      - name: build errors
-        if: failure()
+      - name: build errors + redact
+        id: redact
+        if: always()
+        env:
+          AWLAMI_KEYSTORE_PASSWORD: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
+          ZONE_KEYSTORE_PASS: ${{ secrets.ZONE_KEYSTORE_PASS }}
+          ZONE_KEYSTORE_ALIAS: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
+          AWLAMI_KEYSTORE_B64: ${{ secrets.AWLAMI_KEYSTORE_B64 }}
         run: |
           set -uo pipefail
+          echo "ok=false" >> "$GITHUB_OUTPUT"
           LOG=build/unity-editor.log
           SAFE=build/unity-editor.redacted.log
-          if [ -f "$LOG" ]; then
-            sudo -E python3 ci/redact-log.py "$LOG" "$SAFE"
-            sudo chown "$(id -u):$(id -g)" "$SAFE" 2>/dev/null || true
-            echo "::group::أخطاء البناء من اللوج (بعد إخفاء الأسرار)"
-            grep -a -nE 'error CS|error:|Exception|No space left|[Kk]eystore|What went wrong' "$SAFE" | head -80 || true
-            echo "::endgroup::"
-            tail -60 "$SAFE" || true
-          else
-            echo "GATE build_log=missing path=$LOG"
+          rm -f "$SAFE" 2>/dev/null || sudo rm -f "$SAFE" 2>/dev/null || true
+          if [ ! -f "$LOG" ]; then echo "GATE build_log=missing path=$LOG"; df -h /; exit 0; fi
+          # المسح الأول — ولو فشل مفيش رفع خالص
+          if ! sudo -E python3 ci/redact-log.py "$LOG" "$SAFE"; then
+            echo "::error::إخفاء الأسرار فشل — اللوج مش هيترفع"
+            sudo rm -f "$SAFE" 2>/dev/null || true
+            df -h /
+            exit 0
           fi
+          sudo chown "$(id -u):$(id -g)" "$SAFE" 2>/dev/null || true
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+          echo "::group::أخطاء البناء من اللوج (بعد إخفاء الأسرار)"
+          grep -a -nE 'error CS|error:|Exception|No space left|[Kk]eystore|What went wrong' "$SAFE" | head -80 || true
+          echo "::endgroup::"
+          tail -60 "$SAFE" || true
           df -h /
 
       - name: ارفع لوج الفشل
-        if: failure()
+        # بيرفع الملف المخفي بس، وبس لو المسح عدّى. الـAPK مش داخل هنا.
+        if: failure() && steps.redact.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: build-fail-log-${{ matrix.arch }}
-          # اللوج بعد الإخفاء — الأسرار متشالة، والـartifacts مش بتخضع لإخفاء جيتهاب
           path: build/unity-editor.redacted.log
           if-no-files-found: warn
           retention-days: 14
