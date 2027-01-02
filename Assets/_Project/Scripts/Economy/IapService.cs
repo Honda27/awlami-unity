@@ -108,6 +108,45 @@ namespace Awlamy.Economy
             });
         }
 
+        // ── حارس إعادة الاستخدام (٢ يناير) ─────────────────────────────
+        // التحقق الحقيقي من الإيصال على السيرفر (awlamy_iap_grant). اللي هنا حارس محلي
+        // بيمنع نفس transaction_id يتبعت مرتين من نفس الجهاز — دفاع شكلي مش بديل.
+        const string UsedTxKey = "awlamy.iap.used_tx";
+        static readonly HashSet<string> _usedTx = new HashSet<string>();
+        static bool _usedTxLoaded;
+
+        static void LoadUsedTx()
+        {
+            if (_usedTxLoaded) return;
+            _usedTxLoaded = true;
+            var raw = PlayerPrefs.GetString(UsedTxKey, "");
+            if (string.IsNullOrEmpty(raw)) return;
+            foreach (var t in raw.Split('\n'))
+                if (!string.IsNullOrEmpty(t)) _usedTx.Add(t);
+        }
+
+        static bool IsReplay(string transactionId)
+        {
+            LoadUsedTx();
+            return _usedTx.Contains(transactionId);
+        }
+
+        static void MarkUsed(string transactionId)
+        {
+            LoadUsedTx();
+            if (!_usedTx.Add(transactionId)) return;
+            // بنحتفظ بآخر ٢٠٠ معرّف عشان PlayerPrefs ما يكبرش بلا حدود
+            if (_usedTx.Count > 200)
+            {
+                var keep = new List<string>(_usedTx);
+                keep.RemoveRange(0, keep.Count - 200);
+                _usedTx.Clear();
+                foreach (var k in keep) _usedTx.Add(k);
+            }
+            PlayerPrefs.SetString(UsedTxKey, string.Join("\n", new List<string>(_usedTx)));
+            PlayerPrefs.Save();
+        }
+
         // ── التحقق على السيرفر ───────────────────────────────────────
         public static void SendReceiptToServer(string productId, string receipt, string transactionId, Action<bool, string> done)
         {
@@ -115,6 +154,13 @@ namespace Awlamy.Economy
             {
                 Mark.Line($"IAP_REJECT reason=empty_receipt product={productId}");
                 done?.Invoke(false, "empty_receipt");
+                return;
+            }
+
+            if (IsReplay(transactionId))
+            {
+                Mark.Line($"IAP_REJECT reason=replay product={productId} tx={transactionId}");
+                done?.Invoke(false, "replay");
                 return;
             }
 
@@ -156,6 +202,7 @@ namespace Awlamy.Economy
             if (r == null) { Mark.Line("IAP_REJECT reason=bad_reply"); done?.Invoke(false, "bad_reply"); yield break; }
             if (!r.Ok) { Mark.Line($"IAP_REJECT reason=server err={r.Err} balance={r.Balance}"); done?.Invoke(false, r.Err ?? "denied"); yield break; }
 
+            MarkUsed(transactionId);
             Mark.Line($"IAP_GRANT product={productId} coins={r.Granted} balance={r.Balance} tx={transactionId}");
             done?.Invoke(true, null);
         }
