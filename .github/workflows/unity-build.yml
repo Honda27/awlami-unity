@@ -47,8 +47,8 @@ jobs:
         run: |
           set -uo pipefail
           git lfs install --local
-          git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed_continue"
-          git lfs checkout || echo "GATE lfs_checkout=failed_continue"
+          git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed"
+          git lfs checkout || echo "GATE lfs_checkout=failed"
       - name: free disk
         run: |
           set -uo pipefail
@@ -88,7 +88,11 @@ jobs:
       - name: editor-only gate
         run: |
           set -uo pipefail
-          python3 gate/u_editor.py --root Assets > /tmp/editor_gate.txt 2>&1 || true
+          if ! python3 gate/u_editor.py --root Assets > /tmp/editor_gate.txt 2>&1; then
+            echo "::error::u_editor.py وقع — البوابة مش بتقرا حاجة، والنتيجة مش pass"
+            tail -20 /tmp/editor_gate.txt || true
+            exit 1
+          fi
           tail -5 /tmp/editor_gate.txt || true
           ALL=$(grep -c '^EDITOR_USE' /tmp/editor_gate.txt || true)
           KNOWN=$(grep -cE '^EDITOR_USE file=(Mirror/CompilerSymbols/PreprocessorDefine\.cs|Photon/PhotonRealtime/Code/Unity/PhotonAppSettings\.cs)' /tmp/editor_gate.txt || true)
@@ -128,7 +132,9 @@ jobs:
               mkdir -p /root/.local/share/unity3d/Unity
               if [ -n "${UNITY_LICENSE:-}" ]; then printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf; echo "GATE ulf_written bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"; fi
               xvfb-run --auto-servernum --server-args="-screen 0 640x480x24"                 /opt/unity/Editor/Unity -batchmode -nographics -quit                 -projectPath /github/workspace -buildTarget Android                 -executeMethod BuildScript.CompileOnly                 -logFile /dev/stdout
-              echo "GATE unity_exit=$?"
+              rc=$?
+              echo "GATE unity_exit=$rc"
+              exit $rc
             ' 2>&1 | tee build/unity-builder.log
           RC=${PIPESTATUS[0]}
           echo "GATE docker_rc=$RC"
@@ -233,6 +239,7 @@ jobs:
       - id: m
         env:
           ONLY: ${{ inputs.onlyArch }}
+          EXPORT: ${{ inputs.exportType }}
         run: |
           set -euo pipefail
           ALL='[{"arch":"arm64","export":"androidPackage","label":"arm64"},{"arch":"x86_64","export":"androidPackage","label":"x86_64"},{"arch":"armeabi-v7a","export":"androidPackage","label":"armeabi-v7a"},{"arch":"x86","export":"androidPackage","label":"x86"},{"arch":"universal","export":"androidPackage","label":"universal"},{"arch":"arm64","export":"androidAppBundle","label":"aab"}]'
@@ -241,6 +248,10 @@ jobs:
             if [ "$OUT" = "[]" ]; then echo "PLAN_FAIL arch=$ONLY مش موجود"; exit 1; fi
           else
             OUT="$ALL"
+          fi
+          if [ -n "${EXPORT:-}" ]; then
+            OUT=$(printf '%s' "$OUT" | jq -c --arg e "$EXPORT" '[.[] | select(.export==$e)]')
+            if [ "$OUT" = "[]" ]; then echo "PLAN_FAIL export=$EXPORT مش موجود"; exit 1; fi
           fi
           echo "PLAN matrix=$OUT"
           echo "matrix=$OUT" >> "$GITHUB_OUTPUT"
@@ -270,11 +281,17 @@ jobs:
           echo "::group::LFS"
           set -uo pipefail
           git lfs install --local
-          git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed_continue"
-          git lfs checkout || echo "GATE lfs_checkout=failed_continue"
+          git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed"
+          git lfs checkout || echo "GATE lfs_checkout=failed"
           echo "GATE lfs_objects=$(find .git/lfs/objects -type f 2>/dev/null | wc -l)"
-          echo "GATE lfs_missing=$(git lfs ls-files 2>/dev/null | grep -c '^-' || true)"
+          MISSING=$(git lfs ls-files 2>/dev/null | grep -c '^-' || true)
+          echo "GATE lfs_missing=$MISSING"
           echo "::endgroup::"
+          if [ "${MISSING:-0}" -gt 0 ]; then
+            echo "::error::فيه $MISSING أوبجكت LFS ناقص — الأصول مش كاملة والبناء مش هيعكس الريبو"
+            git lfs ls-files 2>/dev/null | grep '^-' | head -20 || true
+            exit 1
+          fi
       - name: keystore
         run: |
           echo "::group::keystore + بصمة"
@@ -455,6 +472,10 @@ jobs:
           set -uo pipefail
           APK=$(find build \( -name '*.apk' -o -name '*.aab' \) | head -1)
           echo "GATE cache_hit=${{ steps.cache.outputs.cache-hit }}"
+          if [ -z "$APK" ] || [ ! -f "$APK" ]; then
+            echo "::error::مفيش APK/AAB في build/ — مفيش حاجة تتوقّع"
+            echo "GATE artifact=none"; exit 1
+          fi
           APKB=$(stat -c %s "$APK")
           echo "GATE artifact=$APK artifact_bytes=$APKB"
           echo "GATE artifact_sha256=$(sha256sum "$APK" | cut -d' ' -f1)"
@@ -554,7 +575,9 @@ jobs:
           name: build-Android-${{ matrix.label }}
           if-no-files-found: warn
           # الـAPK بس. اللوج بيتطبع مخفي في خطوة build errors وبيترفع مخفي في build-fail-log.
-          path: build/**/*.apk
+          path: |
+            build/**/*.apk
+            build/**/*.aab
 
       # حكم واحد واضح في آخر اللوج
       - name: verdict
@@ -592,7 +615,7 @@ jobs:
       - name: نزّل الـAPK من جوب البناء
         uses: actions/download-artifact@v8
         with:
-          name: build-Android-x86_64
+          name: build-Android-arm64
           path: apk
       - name: حدد الـAPK وطبع بصمته
         id: apk
@@ -614,7 +637,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
-          arch: x86_64
+          arch: arm64
           target: google_apis
           profile: pixel_5
           disable-animations: true
