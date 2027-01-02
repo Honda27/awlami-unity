@@ -161,7 +161,7 @@ namespace Awlamy.Loot
             var player = GameObject.FindWithTag("Player");
             if (player == null) return;
             if (Vector3.Distance(player.transform.position, transform.position) > 1.6f) return;
-            inv.CmdAdd(_item.id, 1);
+            inv.CmdAdd(_item.id, 1, 99);
             Destroy(gameObject);
         }
     }

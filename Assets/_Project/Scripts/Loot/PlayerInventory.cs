@@ -115,7 +115,10 @@ namespace Awlamy.Loot
         // ── العميل ────────────────────────────────────────────────────
         /// <summary>الالتقاط بينادي هنا — بيتحوّل لطلب على السيرفر.</summary>
         [Command]
-        public void CmdAdd(string itemId, int amount, int stackLimit = 99)
+        // 2027-01-02: Mirror بيرفض أي معامل اختياري على [Command] —
+        // «CmdAdd cannot have optional parameters». الافتراضي اتشال من التوقيع
+        // والقيمة بقت تتبعت من كل مستدعي (٩٩ = نفس الافتراضي القديم بالحرف).
+        public void CmdAdd(string itemId, int amount, int stackLimit)
         {
             ServerAdd(itemId, amount, stackLimit);
         }

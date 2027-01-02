@@ -210,7 +210,7 @@ jobs:
                   -logFile /dev/stdout 2>&1 | tee /tmp/unity-try0.log
                 rc0=${PIPESTATUS[0]}
                 echo "GATE unity_exit=$rc0 method=entitlement"
-                echo "GATE entitlement_try_cs_errors=$(grep -acE "error CS[0-9]+" /tmp/unity-try0.log 2>/dev/null || true)"
+                echo "GATE entitlement_try_cs_errors=$(grep -acE "error CS[0-9]+|Mirror\\.Weaver.*error|ILPostProcessor.*error|Scripts have compiler errors" /tmp/unity-try0.log 2>/dev/null || true)"
               else
                 echo "GATE entitlement_missing=1"
               fi
@@ -230,7 +230,7 @@ jobs:
                 rc=1
                 echo "GATE ulf_missing=1"
               fi
-              CS1=$(grep -acE "error CS[0-9]+" /tmp/unity-try1.log 2>/dev/null || true)
+              CS1=$(grep -acE "error CS[0-9]+|Mirror\\.Weaver.*error|ILPostProcessor.*error|Scripts have compiler errors" /tmp/unity-try1.log 2>/dev/null || true)
               echo "GATE first_try_cs_errors=$CS1"
               # احتياطي: بيانات الدخول — بس لو الـulf فشل والكود مش فيه أخطاء ترجمة
               if [ "$rc" -ne 0 ] && [ "${CS1:-0}" -eq 0 ] && [ -n "${UNITY_EMAIL:-}" ] && [ -n "${UNITY_PASSWORD:-}" ]; then

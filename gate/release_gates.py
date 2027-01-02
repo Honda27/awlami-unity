@@ -59,6 +59,12 @@ def g2(root, g, compile_log):
         g.fail("error CS فريد=%d" % len(errs), sorted(errs)[0])
     else:
         g.ok("error_cs=0")
+    # 2027-01-02: خطأ الـWeaver مش «error CS» — البوابة قالت PASS والترجمة فاشلة في رن 53249846282.
+    hard = set(re.findall(r"^.*(?:Mirror\.Weaver|ILPostProcessor).*error.*$", txt, re.M))
+    if hard:
+        g.fail("خطأ Weaver/ILPP فريد=%d" % len(hard), sorted(hard)[0][:200])
+    if "Scripts have compiler errors" in txt and not errs and not hard:
+        g.fail("اللوج بيقول Scripts have compiler errors من غير سطر خطأ معروف")
     warns = len(set(re.findall(r"^Assets/[^\s]+\(\d+,\d+\): warning CS\d+", txt, re.M)))
     g.ok("warning_cs_unique=%d" % warns)
 

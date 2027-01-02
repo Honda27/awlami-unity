@@ -120,7 +120,7 @@ namespace Awlamy.Items
 
             if (Awlamy.Loot.PlayerInventory.Local != null)
             {
-                Awlamy.Loot.PlayerInventory.Local.CmdAdd(item.id, 1);
+                Awlamy.Loot.PlayerInventory.Local.CmdAdd(item.id, 1, 99);
                 Debug.Log("ITEMCOLLECT_OK id=" + definitionId + " granted=1");
             }
             else

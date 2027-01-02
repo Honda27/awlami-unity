@@ -93,7 +93,7 @@ namespace Awlamy.Loot
             var item = Resources.Load<Reshyl.Inventory.Item>("Items/" + definitionId);
             if (item == null) { Debug.Log("PICKUP_GRANT_NULL id=" + definitionId); return; }
 
-            inv.CmdAdd(item.id, 1);
+            inv.CmdAdd(item.id, 1, 99);
             Awlamy.UI.AwlamyInventoryBoot.Add(definitionId, 1);
             Debug.Log("PICKUP_GRANT id=" + definitionId + " amount=1");
         }
