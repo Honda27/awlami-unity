@@ -1,0 +1,103 @@
+name: unity-license-probe
+
+# تشخيص الرخصة بس — مفيش بناء ومفيش مشروع بيتفتح للترجمة.
+# الهدف: الرسالة الأصلية من يونتي بالحرف، مش تخمين.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: شكل الرخصة
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          set -uo pipefail
+          echo "LIC_NAMES license=${UNITY_LICENSE:+present} email=${UNITY_EMAIL:+present} password=${UNITY_PASSWORD:+present} serial=${UNITY_SERIAL:+present}"
+          n=${#UNITY_LICENSE}
+          echo "LIC_BYTES=$n"
+          if [ "$n" -gt 20 ]; then
+            echo "LIC_HEAD=$(printf '%s' "$UNITY_LICENSE" | head -c 6)"
+            echo "LIC_TAIL=$(printf '%s' "$UNITY_LICENSE" | tail -c 6)"
+          fi
+          echo "LIC_HAS_CRLF=$(printf '%s' "$UNITY_LICENSE" | grep -c $'\r' || true)"
+
+      - name: تفعيل وطبع اللوج كامل
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          set -uo pipefail
+          docker run --rm -e UNITY_LICENSE -e UNITY_EMAIL -e UNITY_PASSWORD -e HOME=/root \
+            unityci/editor:ubuntu-2022.3.62f3-android-3 \
+            /bin/bash -c '
+              set -uo pipefail
+              mkdir -p /root/.local/share/unity3d/Unity
+              printf "%s" "${UNITY_LICENSE:-}" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
+              echo "PROBE ulf_bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"
+              echo "PROBE ulf_head=$(head -c 200 /root/.local/share/unity3d/Unity/Unity_lic.ulf | tr -d "\r" | head -3)"
+              echo "PROBE start=$(date -u +%FT%TZ)"
+              xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+                /opt/unity/Editor/Unity -batchmode -nographics -quit \
+                -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
+                -logFile /dev/stdout
+              echo "PROBE unity_exit=$?"
+            ' 2>&1 | tee license-probe.log
+          echo "PROBE log_bytes=$(stat -c %s license-probe.log)"
+
+      - name: أول ٤٠ سطر بالحرف
+        if: always()
+        run: |
+          echo "::group::HEAD 40"
+          head -40 license-probe.log || true
+          echo "::endgroup::"
+          echo "::group::سطور الرخصة"
+          grep -a -inE "licens|entitlement|seat|serial|username|password|activation|invalid|expired|denied|token" license-probe.log | head -60 || true
+          echo "::endgroup::"
+
+      - name: رفع اللوج
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: license-probe-log
+          path: license-probe.log
+
+  alf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: توليد ملف طلب التفعيل
+        run: |
+          set -uo pipefail
+          mkdir -p alf
+          docker run --rm --workdir /github/workspace -e HOME=/root \
+            -v "$PWD/alf:/alf" \
+            unityci/editor:ubuntu-2022.3.62f3-android-3 \
+            /bin/bash -c '
+              set -uo pipefail
+              rm -rf /root/.local/share/unity3d/Unity
+              cd /alf
+              xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+                /opt/unity/Editor/Unity -batchmode -nographics -quit \
+                -createManualActivationFile -logFile /dev/stdout
+              echo "ALF unity_exit=$?"
+              ls -la /alf
+            ' 2>&1 | tee alf.log
+          echo "ALF_LOG_BYTES=$(stat -c %s alf.log)"
+          echo "ALF_PATH_LINE=$(grep -a -iE '\.alf' alf.log | head -3)"
+
+      - name: ارفع الـalf
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Unity-2022.3.62f3-alf
+          path: |
+            alf/**/*.alf
+            alf.log
