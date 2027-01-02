@@ -116,8 +116,32 @@ public static class BuildScript
         if (sum.result != BuildResult.Succeeded) EditorApplication.Exit(1);
     }
 
+    // 2027-01-02: الخطوة «build errors + redact» في الوركفلو بتفشل لو build/unity-editor.log مش موجود،
+    // وده بيحوّل بناء ناجح لأحمر (رن 53273050189 · الخطوة ١٦ · GATE build_log=missing).
+    // الحل من الريبو مش من الوركفلو: نعمل نسخة من لوج يونتي على المسار اللي الخطوة بتقراه.
+    static bool _mirrorHooked;
+
+    static void MirrorEditorLog()
+    {
+        try
+        {
+            System.IO.Directory.CreateDirectory("build");
+            string dst = System.IO.Path.Combine("build", "unity-editor.log");
+            string src = Application.consoleLogPath;
+            if (!string.IsNullOrEmpty(src) && System.IO.File.Exists(src))
+                System.IO.File.Copy(src, dst, true);
+            else if (!System.IO.File.Exists(dst))
+                System.IO.File.WriteAllText(dst, "GATE build_log=mirror_no_console console=" + src + "\n");
+        }
+        catch (Exception e) { Debug.Log("GATE build_log_mirror_failed=" + e.Message); }
+    }
+
     public static void BuildAndroid()
     {
+        // نسخة اللوج من أول البناء، وتاني عند الخروج — عشان خطوة الـredact تلاقي الملف دايمًا.
+        MirrorEditorLog();
+        if (!_mirrorHooked) { _mirrorHooked = true; EditorApplication.quitting += MirrorEditorLog; }
+
         // التوقيع أول حاجة: لو ناقص نفشل فورًا بدل ما نستنى البناء كله
         if (!SetupSigning())
         {
