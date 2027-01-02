@@ -30,6 +30,9 @@ public class WorldBuilder : MonoBehaviour
 
     [Header("المواد")]
     [SerializeField] private Material _groundMat;
+    [Header("سطح الأرض — SurfaceField")]
+    [SerializeField] private Material _sandMat;
+    [SerializeField] private Material _roadMat;
 
     /// <summary>خلص بناء ولا لأ — عشان البناء يتحمّل يتنادى من أكتر من نقطة من غير تكرار.</summary>
     public bool Built { get; private set; }
@@ -49,6 +52,7 @@ public class WorldBuilder : MonoBehaviour
         var t0 = System.DateTime.UtcNow;
         EnsureMaterial();
         BuildTerrain();
+        SurfaceField.Probe();
         var houses = gameObject.GetComponent<HouseBuilder>();
         int houseTris = houses != null ? houses.Build(_groundMat) : 0;
 
@@ -63,12 +67,25 @@ public class WorldBuilder : MonoBehaviour
     // ── المادة ──────────────────────────────────────────────────────
     private void EnsureMaterial()
     {
-        if (_groundMat != null) return;
+        if (_groundMat != null)
+        {
+            EnsureSurfaceMaterials();
+            return;
+        }
         var shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         _groundMat = new Material(shader);
         _groundMat.color = new Color(0.42f, 0.46f, 0.32f);
         _groundMat.name = "GroundMat";
+        EnsureSurfaceMaterials();
+    }
+
+    /// <summary>كل مادة بتتفحص لوحدها — مفيش return واحد بيوقف الباقي.</summary>
+    private void EnsureSurfaceMaterials()
+    {
+        if (_groundMat == null) return;
+        if (_sandMat == null) _sandMat = new Material(_groundMat) { name = "SandMat", color = SurfaceField.Sand };
+        if (_roadMat == null) _roadMat = new Material(_groundMat) { name = "RoadMat", color = SurfaceField.Road };
     }
 
     // ── الأرض ───────────────────────────────────────────────────────
@@ -119,7 +136,9 @@ public class WorldBuilder : MonoBehaviour
 
         var verts = new Vector3[vps * vps];
         var uvs = new Vector2[vps * vps];
-        var tris = new int[cells * cells * 6];
+        var grassTris = new System.Collections.Generic.List<int>(cells * cells * 6);
+        var sandTris  = new System.Collections.Generic.List<int>(cells * cells * 6);
+        var roadTris  = new System.Collections.Generic.List<int>(cells * cells * 6);
 
         for (int iz = 0; iz < vps; iz++)
         {
@@ -133,15 +152,21 @@ public class WorldBuilder : MonoBehaviour
             }
         }
 
-        int t = 0;
         for (int iz = 0; iz < cells; iz++)
         {
             for (int ix = 0; ix < cells; ix++)
             {
                 int a = iz * vps + ix;
                 int b = a + vps;
-                tris[t++] = a; tris[t++] = a + 1; tris[t++] = b;
-                tris[t++] = a + 1; tris[t++] = b + 1; tris[t++] = b;
+
+                float cx = x0 + (ix + 0.5f) * step;
+                float cz = z0 + (iz + 0.5f) * step;
+                float road = SurfaceField.RoadWeight(cx, cz);
+                float sand = SurfaceField.SandWeight(cx, cz);
+                var target = road > 0.5f ? roadTris : (sand > 0.5f ? sandTris : grassTris);
+
+                target.Add(a); target.Add(a + 1); target.Add(b);
+                target.Add(a + 1); target.Add(b + 1); target.Add(b);
             }
         }
 
@@ -150,7 +175,10 @@ public class WorldBuilder : MonoBehaviour
         if (verts.Length > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
         mesh.vertices = verts;
         mesh.uv = uvs;
-        mesh.triangles = tris;
+        mesh.subMeshCount = 3;
+        mesh.SetTriangles(grassTris, 0);
+        mesh.SetTriangles(sandTris, 1);
+        mesh.SetTriangles(roadTris, 2);
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
 
@@ -159,7 +187,7 @@ public class WorldBuilder : MonoBehaviour
         var mf = go.AddComponent<MeshFilter>();
         mf.sharedMesh = mesh;
         var mr = go.AddComponent<MeshRenderer>();
-        mr.sharedMaterial = _groundMat;
+        mr.sharedMaterials = new Material[] { _groundMat, _sandMat, _roadMat };
         mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         return mf;
     }
@@ -183,7 +211,7 @@ public class WorldBuilder : MonoBehaviour
             h -= _skirtDrop * tt * tt;
             _skirtVerts++;
         }
-        return h;
+        return SurfaceField.HeightAt(x, z, h);
     }
 
     private static int TrisOf(MeshFilter mf)

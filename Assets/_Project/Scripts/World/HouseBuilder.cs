@@ -179,6 +179,14 @@ public class HouseBuilder : MonoBehaviour
                 AddBox(full, new Vector3(sx * 0.5f, y + DoorH + sideH, 0), new Vector3(WallT, FloorH - DoorH, sz));
                 AddBox(full, new Vector3(sx * 0.5f, y + DoorH * 0.5f, -(sz * 0.5f - DoorW * 0.5f)), new Vector3(WallT, DoorH, DoorW));
                 AddBox(full, new Vector3(sx * 0.5f, y + DoorH * 0.5f, sz * 0.5f - DoorW * 0.5f), new Vector3(WallT, DoorH, DoorW));
+
+                // إطار الباب — ٣ مكعبات بارزة
+                const float frameT = 0.10f;
+                float frameZ = DoorW * 0.5f + frameT * 0.5f;
+                float frameX = sx * 0.5f + frameT * 0.5f;
+                AddBox(full, new Vector3(frameX, y + DoorH * 0.5f, -frameZ), new Vector3(frameT, DoorH, frameT));
+                AddBox(full, new Vector3(frameX, y + DoorH * 0.5f,  frameZ), new Vector3(frameT, DoorH, frameT));
+                AddBox(full, new Vector3(frameX, y + DoorH + frameT * 0.5f, 0), new Vector3(frameT, frameT, DoorW + frameT * 2f));
             }
             else
             {
@@ -191,20 +199,32 @@ public class HouseBuilder : MonoBehaviour
         }
 
         float roofY = floors * FloorH;
-        AddBox(full, new Vector3(0, roofY + 0.15f, 0), new Vector3(sx + 0.4f, 0.3f, sz + 0.4f));        // السطح
+        // ── سطح مائل بجمالون — ٥ مكعبات بدل البلاطة ──────────────
+        const float roofH = 1.35f;
+        float halfZ = sz * 0.5f + 0.2f;
+        float slopeLen = Mathf.Sqrt(halfZ * halfZ + roofH * roofH);
+        float slopeDeg = Mathf.Atan2(roofH, halfZ) * Mathf.Rad2Deg;
+
+        AddBox(full, new Vector3(0, roofY + roofH * 0.5f, -halfZ * 0.5f),
+               new Vector3(sx + 0.5f, 0.22f, slopeLen), Quaternion.Euler(-slopeDeg, 0f, 0f));
+        AddBox(full, new Vector3(0, roofY + roofH * 0.5f, halfZ * 0.5f),
+               new Vector3(sx + 0.5f, 0.22f, slopeLen), Quaternion.Euler(slopeDeg, 0f, 0f));
+        AddBox(full, new Vector3(-sx * 0.5f, roofY + roofH * 0.5f, 0), new Vector3(WallT, roofH, sz));
+        AddBox(full, new Vector3(sx * 0.5f, roofY + roofH * 0.5f, 0), new Vector3(WallT, roofH, sz));
+        AddBox(full, new Vector3(0, roofY + roofH, 0), new Vector3(sx + 0.6f, 0.16f, 0.30f));
 
         var fullMesh = Combine(full, "full");
         var fullGo = Attach(go, fullMesh, mat);
 
         // LOD متوسط: صندوق واحد بنفس الحجم
         var mid = new List<CombineInstance>();
-        AddBox(mid, new Vector3(0, roofY * 0.5f, 0), new Vector3(sx, roofY, sz));
+        AddBox(mid, new Vector3(0, (roofY + roofH) * 0.5f, 0), new Vector3(sx, roofY + roofH, sz));
         var midMesh = Combine(mid, "mid");
         var midGo = Attach(go, midMesh, mat);
 
         // LOD بعيد: مربع واحد
         var far = new List<CombineInstance>();
-        AddBox(far, new Vector3(0, roofY * 0.5f, 0), new Vector3(sx * 1.02f, roofY * 1.02f, sz * 1.02f));
+        AddBox(far, new Vector3(0, (roofY + roofH) * 0.5f, 0), new Vector3(sx * 1.02f, (roofY + roofH) * 1.02f, sz * 1.02f));
         var farMesh = Combine(far, "far");
         var farGo = Attach(go, farMesh, mat);
 
@@ -219,13 +239,16 @@ public class HouseBuilder : MonoBehaviour
 
         // كوليزن الصندوق الكامل — الأبواب مش كوليزن عشان اللاعب يدخل
         var bc = go.AddComponent<BoxCollider>();
-        bc.center = new Vector3(0, roofY * 0.5f, 0);
-        bc.size = new Vector3(sx, roofY, sz);
+        bc.center = new Vector3(0, (roofY + roofH) * 0.5f, 0);
+        bc.size = new Vector3(sx, roofY + roofH, sz);
 
         return fullGo;
     }
 
     private static void AddBox(List<CombineInstance> list, Vector3 center, Vector3 size)
+        => AddBox(list, center, size, Quaternion.identity);
+
+    private static void AddBox(List<CombineInstance> list, Vector3 center, Vector3 size, Quaternion rot)
     {
         var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
         var mesh = Object.Instantiate(cube.GetComponent<MeshFilter>().sharedMesh);
@@ -233,7 +256,7 @@ public class HouseBuilder : MonoBehaviour
         list.Add(new CombineInstance
         {
             mesh = mesh,
-            transform = Matrix4x4.TRS(center, Quaternion.identity, size)
+            transform = Matrix4x4.TRS(center, rot, size)
         });
     }
 

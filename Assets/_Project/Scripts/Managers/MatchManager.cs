@@ -169,19 +169,68 @@ public class MatchManager : SceneSingleton<MatchManager>
     private void CheckWinCondition()
     {
         if (!IsMatchActive) return;
+
+        // ── 2027-01-02: نهاية بالفريق — آخر سكواد واقف ────────────────────
+        // بتتفحص الأول عشان ماتش ٤×٤ مايخلصش على آخر لاعب بس.
+        string lastTeam = LastTeamStanding();
+        if (lastTeam != null)
+        {
+            FinishMatch("team", lastTeam);
+            return;
+        }
+
         if (PlayersAlive > 1) return;
+
+        FinishMatch("solo", null);
+    }
+
+    /// <summary>
+    /// لو كل اللاعبين الأحياء على سكواد واحد، بيرجّع الـteamId.
+    /// بيرجّع null لو فيه أكتر من سكواد، أو فيه لاعب من غير سكواد، أو مفيش لاعبين.
+    /// </summary>
+    static string LastTeamStanding()
+    {
+        var alive = GameObject.FindGameObjectsWithTag("Player");
+        if (alive.Length == 0) return null;
+
+        string only = null;
+        int untagged = 0;
+
+        for (int i = 0; i < alive.Length; i++)
+        {
+            var member = alive[i].GetComponent<Awlamy.BattleRoyale.Teams.MirrorTeamMember>();
+            string team = member != null ? member.TeamId : null;
+
+            if (string.IsNullOrEmpty(team)) { untagged++; continue; }
+
+            if (only == null) only = team;
+            else if (only != team) return null;
+        }
+
+        if (only == null || untagged > 0) return null;
+        return only;
+    }
+
+    /// <summary>بيعلن الفايز، وبعدها يقفل الماتش ويودّي على النتائج.</summary>
+    void FinishMatch(string why, string teamWinnerId)
+    {
         IsMatchActive = false;
 
-        // find last surviving player
+        string winnerId = null;
+
         var survivors = GameObject.FindGameObjectsWithTag("Player");
         if (survivors.Length > 0)
         {
             var survivor = survivors[0].GetComponent<NetworkIdentity>();
             string rawId = survivor != null ? survivor.netId.ToString() : "Unknown";
             // ١-١: النتايج متسجلة بـuserId والـnetId مختلف — بنوحّدهم قبل ما نعلن الفايز
-            string winnerId = ScoreManager.Instance != null ? ScoreManager.Instance.ResolveKey(rawId) : rawId;
+            winnerId = ScoreManager.Instance != null ? ScoreManager.Instance.ResolveKey(rawId) : rawId;
+        }
+
+        if (winnerId != null)
+        {
             Guard.Or(EliminationManager.Instance, "EliminationManager")?.BroadcastWinner(winnerId);
-            Debug.Log($"[MatchManager] Winner: {winnerId}");
+            Debug.Log($"[MatchManager] Winner: {winnerId} why={why} team={teamWinnerId ?? "none"}");
 
             string localKey = LocalPlayerKey;
             if (!string.IsNullOrEmpty(localKey) && winnerId == localKey) _localPlacement = 1;
@@ -193,29 +242,31 @@ public class MatchManager : SceneSingleton<MatchManager>
             Guard.Or(EliminationManager.Instance, "EliminationManager")?.BroadcastWinner("Unknown");
             ReportMatchResult("match_end_no_survivor");
         }
+
+        // 2027-01-02: كان مفيش أي حاجة بتنادي EndMatch — الماتش مكان بيخلص
+        EndMatch(winnerId);
     }
 
-    // هبوط بالمظلة أول الماتش — على أساس مانح parachute-simulation
-    public void BeginDrop()
-    {
-        try
-        {
-            var p = GameObject.FindWithTag("Player");
-            if (p != null) Awlamy.Match.ParachuteDrop.Instance?.Begin(p.transform);
-            else Debug.Log("PARA_SKIP no_player_tag");
-        }
-        catch (System.Exception e) { Debug.Log("PARA_FAIL :: " + e.GetType().Name); }
-    }
-
-    public void EndMatch()
+    /// <summary>
+    /// نهاية الماتش. <paramref name="forcedWinnerId"/> هو الفايز الحقيقي (آخر واقف) —
+    /// من غيره بيرجع لـScoreManager.GetWinner() اللي بيرجّع أعلى سكور مش آخر واقف.
+    /// </summary>
+    public void EndMatch(string forcedWinnerId = null)
     {
         IsMatchActive = false;
-        var winner = Guard.Or(ScoreManager.Instance, "ScoreManager")?.GetWinner();
-        if (winner != null)
-            EventBus.PlayerWon(winner.PlayerId);
+
+        string winnerId = forcedWinnerId;
+        if (string.IsNullOrEmpty(winnerId))
+        {
+            var winner = Guard.Or(ScoreManager.Instance, "ScoreManager")?.GetWinner();
+            if (winner != null) winnerId = winner.PlayerId;
+        }
+
+        if (!string.IsNullOrEmpty(winnerId))
+            EventBus.PlayerWon(winnerId);
 
         // ١-١: الحدث كان بيروح في الفاضي واللاعب واقف في الأرينا
-        Guard.Or(ResultsManager.Instance, "ResultsManager")?.Show(winner != null ? winner.PlayerId : null);
+        Guard.Or(ResultsManager.Instance, "ResultsManager")?.Show(winnerId);
 
         // اللوت بيقف مع نهاية الماتش — من غيرها بيفضل يتفرّخ بعد النهاية
         var loot = FindObjectOfType<Awlamy.BattleRoyale.Loot.LootSpawner>();
