@@ -119,6 +119,9 @@ namespace Awlamy.EditorTools
                       $"bindings={cBindings} bones={bones} anim_type={animType} first_bad={(firstBad == "" ? "-" : firstBad)}");
 
             // ٥) كليبات FARIS: استيراد Humanoid + Loop Time + القياس
+            try { Awlamy.EditorTools.FurnitureMeasure.MeasureChair(); }
+            catch (System.Exception e) { Debug.LogError("GATE_FURNITURE reason=threw_" + e.GetType().Name + " " + e.Message); }
+
             try { FarisAnimsSetup.Run(); }
             catch (System.Exception e) { Debug.LogError("GATE_FARIS_CLIPS ok=0 total=11 reason=threw_" + e.GetType().Name + " " + e.Message); }
 
