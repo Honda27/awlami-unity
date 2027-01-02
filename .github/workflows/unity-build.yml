@@ -161,6 +161,8 @@ jobs:
           # 53234316832 أثبت إن التفعيل بالإيميل والباسورد نجح (entitlement resolved)،
           # والـ.ulf القديم (٢٤٢٥ بايت) كان بيترفض ويعطّل البناء. السر نفسه متلمسش.
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          # 2027-01-02: الرخصة الجديدة (entitlement XML) من `unity license activate --personal`.
+          UNITY_ENTITLEMENT: ${{ secrets.UNITY_ENTITLEMENT }}
         run: |
           set -euo pipefail
           mkdir -p build
@@ -172,7 +174,7 @@ jobs:
           if [ -n "${UNITY_SERIAL:-}" ]; then echo "GATE serial_bytes=${#UNITY_SERIAL}"; fi
           # محاولة ١: الإيميل والباسورد (الأساسي). محاولة ٢: الـ.ulf (احتياطي) لو الأولى فشلت.
           docker run --rm --workdir /github/workspace \
-            -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_SERIAL -e UNITY_LICENSE \
+            -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_SERIAL -e UNITY_LICENSE -e UNITY_ENTITLEMENT \
             -e HOME=/root \
             -v "$GITHUB_WORKSPACE:/github/workspace" \
             unityci/editor:ubuntu-2022.3.62f3-android-3 \
@@ -192,8 +194,27 @@ jobs:
               # محاولة الإيميل رجّعت "Found 0 entitlement groups and 0 free entitlements
               # matching requested entitlement ids" (رن 53235079674 سطور ٩٢-١٠٠)،
               # والـ.ulf نجح وترجم ٦٠ ثانية. بيانات الدخول بقت احتياطي.
+              # 2027-01-02: الرخصة الجديدة entitlement (مش .ulf) — تُكتب في مسار عميل الترخيص الجديد.
+              echo "GATE license_attempt=0 method=entitlement"
+              rc0=1
+              if [ -n "${UNITY_ENTITLEMENT:-}" ]; then
+                mkdir -p /root/.config/unity3d/Unity/licenses
+                printf "%s" "$UNITY_ENTITLEMENT" > /root/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml
+                echo "GATE entitlement_written bytes=$(stat -c %s /root/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml)"
+                xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+                  /opt/unity/Editor/Unity -batchmode -nographics -quit \
+                  -projectPath /github/workspace -buildTarget Android \
+                  -executeMethod BuildScript.CompileOnly \
+                  -logFile /dev/stdout 2>&1 | tee /tmp/unity-try0.log
+                rc0=${PIPESTATUS[0]}
+                echo "GATE unity_exit=$rc0 method=entitlement"
+                echo "GATE entitlement_try_cs_errors=$(grep -acE "error CS[0-9]+" /tmp/unity-try0.log 2>/dev/null || true)"
+              else
+                echo "GATE entitlement_missing=1"
+              fi
+              rc=$rc0
               echo "GATE license_attempt=1 method=ulf"
-              if [ -n "${UNITY_LICENSE:-}" ]; then
+              if [ "$rc0" -ne 0 ] && [ -n "${UNITY_LICENSE:-}" ]; then
                 printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
                 echo "GATE ulf_written bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"
                 xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
