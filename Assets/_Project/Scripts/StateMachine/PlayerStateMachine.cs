@@ -34,6 +34,10 @@ public class PlayerStateMachine : NetworkBehaviour
     private DownedState _downed;
     public bool IsDead => _isDead;
     public bool IsDowned => _downed != null && _downed.IsDowned;
+
+    // 2027-01-02: حالة الشفاء — HealingController بيحطها في Start()
+    public bool IsHealing => _healing != null && _healing.IsHealing;
+    private Awlamy.Player.HealingController _healing;
     public float DownedProgress01 => _downed == null ? 0f : _downed.Progress01;
     public float BleedOutRemaining => _downed == null ? 0f : _downed.BleedOutRemaining;
 
@@ -53,6 +57,7 @@ public class PlayerStateMachine : NetworkBehaviour
 
     void Start()
     {
+        _healing = GetComponent<Awlamy.Player.HealingController>();
         if (!isOwned) return;
 
         CurrentHP = MaxHP;
@@ -328,5 +333,17 @@ public class PlayerStateMachine : NetworkBehaviour
     {
         if (!isOwned) return;
         TakeDamage(damage, null);
+    }
+
+    /// <summary>شفاء على السيرفر بس. CurrentHP سترها private — من هنا بس تتزوّد.</summary>
+    [Server]
+    public void ServerHeal(int amount)
+    {
+        if (amount <= 0 || IsDead) return;
+        int before = CurrentHP;
+        CurrentHP = Mathf.Min(MaxHP, CurrentHP + amount);
+        if (CurrentHP != before)
+            EventBus.PlayerHealthChanged(CurrentHP, MaxHP);
+        Debug.Log($"HP_HEAL before={before} after={CurrentHP} amount={amount}");
     }
 }
