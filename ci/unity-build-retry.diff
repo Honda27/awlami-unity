@@ -1,0 +1,178 @@
+diff --git a/.github/workflows/unity-build.yml b/.github/workflows/unity-build.yml
+index 642fcb5..c4da0c2 100644
+--- a/.github/workflows/unity-build.yml
++++ b/.github/workflows/unity-build.yml
+@@ -175,80 +175,99 @@ jobs:
+           if [ -n "${UNITY_LICENSE:-}" ]; then echo "GATE license_bytes=${#UNITY_LICENSE}"; fi
+           if [ -n "${UNITY_SERIAL:-}" ]; then echo "GATE serial_bytes=${#UNITY_SERIAL}"; fi
+           # محاولة ١: الإيميل والباسورد (الأساسي). محاولة ٢: الـ.ulf (احتياطي) لو الأولى فشلت.
+-          docker run --rm --workdir /github/workspace \
+-            -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_SERIAL -e UNITY_LICENSE -e UNITY_ENTITLEMENT \
+-            -e HOME=/root \
+-            -v "$GITHUB_WORKSPACE:/github/workspace" \
+-            unityci/editor:ubuntu-2022.3.62f3-android-3 \
+-            /bin/bash -c '
+-              # بلا -e عن قصد: لازم نكمل لمحاولة الـulf التانية لو الأولى فشلت.
+-              set -uo pipefail
+-              mkdir -p /root/.local/share/unity3d/Unity
+-              run_unity() {
+-                xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+-                  /opt/unity/Editor/Unity -batchmode -nographics -quit \
+-                  -projectPath /github/workspace -buildTarget Android \
+-                  -executeMethod BuildScript.CompileOnly \
+-                  -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
+-                  -logFile /dev/stdout
+-              }
+-              # 2027-01-02: الترتيب اتقلب بالأمر. الـ.ulf هو اللي بيفعّل فعلًا:
+-              # محاولة الإيميل رجّعت "Found 0 entitlement groups and 0 free entitlements
+-              # matching requested entitlement ids" (رن 53235079674 سطور ٩٢-١٠٠)،
+-              # والـ.ulf نجح وترجم ٦٠ ثانية. بيانات الدخول بقت احتياطي.
+-              # 2027-01-02: الرخصة الجديدة entitlement (مش .ulf) — تُكتب في مسار عميل الترخيص الجديد.
+-              echo "GATE license_attempt=0 method=entitlement"
+-              rc0=1
+-              if [ -n "${UNITY_ENTITLEMENT:-}" ]; then
+-                mkdir -p /root/.config/unity3d/Unity/licenses
+-                printf "%s" "$UNITY_ENTITLEMENT" > /root/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml
+-                echo "GATE entitlement_written bytes=$(stat -c %s /root/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml)"
+-                xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+-                  /opt/unity/Editor/Unity -batchmode -nographics -quit \
+-                  -projectPath /github/workspace -buildTarget Android \
+-                  -executeMethod BuildScript.CompileOnly \
+-                  -logFile /dev/stdout 2>&1 | tee /tmp/unity-try0.log
+-                rc0=${PIPESTATUS[0]}
+-                echo "GATE unity_exit=$rc0 method=entitlement"
+-                echo "GATE entitlement_try_cs_errors=$(grep -acE "error CS[0-9]+|Mirror\\.Weaver.*error|ILPostProcessor.*error|Scripts have compiler errors" /tmp/unity-try0.log 2>/dev/null || true)"
+-              else
+-                echo "GATE entitlement_missing=1"
+-              fi
+-              rc=$rc0
+-              echo "GATE license_attempt=1 method=ulf"
+-              if [ "$rc0" -ne 0 ] && [ -n "${UNITY_LICENSE:-}" ]; then
+-                printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
+-                echo "GATE ulf_written bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"
+-                xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+-                  /opt/unity/Editor/Unity -batchmode -nographics -quit \
+-                  -projectPath /github/workspace -buildTarget Android \
+-                  -executeMethod BuildScript.CompileOnly \
+-                  -logFile /dev/stdout 2>&1 | tee /tmp/unity-try1.log
+-                rc=${PIPESTATUS[0]}
+-                echo "GATE unity_exit=$rc method=ulf"
+-              else
+-                rc=1
+-                echo "GATE ulf_missing=1"
+-              fi
+-              CS1=$(grep -acE "error CS[0-9]+|Mirror\\.Weaver.*error|ILPostProcessor.*error|Scripts have compiler errors" /tmp/unity-try1.log 2>/dev/null || true)
+-              echo "GATE first_try_cs_errors=$CS1"
+-              # احتياطي: بيانات الدخول — بس لو الـulf فشل والكود مش فيه أخطاء ترجمة
+-              if [ "$rc" -ne 0 ] && [ "${CS1:-0}" -eq 0 ] && [ -n "${UNITY_EMAIL:-}" ] && [ -n "${UNITY_PASSWORD:-}" ]; then
+-                echo "GATE license_attempt=2 method=credentials reason=ulf_failed"
+-                rm -f /root/.local/share/unity3d/Unity/Unity_lic.ulf
+-                xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+-                  /opt/unity/Editor/Unity -batchmode -nographics -quit \
+-                  -projectPath /github/workspace -buildTarget Android \
+-                  -executeMethod BuildScript.CompileOnly \
+-                  -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
+-                  -logFile /dev/stdout
+-                rc=$?
+-                echo "GATE unity_exit=$rc method=credentials"
+-              fi
+-              exit $rc
+-            ' 2>&1 | tee build/unity-builder.log
+-          RC=${PIPESTATUS[0]}
+-          echo "GATE docker_rc=$RC"
++          # ٢ يناير (أمر المالك): إعادة محاولة واحدة لو الفشل سببه شبكة الباكدجات.
++          # ECONNRESET من مستضيف واحد كان بيوقف رن كامل. المحاولة التانية بتتسجل retry=1.
++          run_compile() {
++            docker run --rm --workdir /github/workspace \
++              -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_SERIAL -e UNITY_LICENSE -e UNITY_ENTITLEMENT \
++              -e HOME=/root \
++              -v "$GITHUB_WORKSPACE:/github/workspace" \
++              unityci/editor:ubuntu-2022.3.62f3-android-3 \
++              /bin/bash -c '
++                # بلا -e عن قصد: لازم نكمل لمحاولة الـulf التانية لو الأولى فشلت.
++                set -uo pipefail
++                mkdir -p /root/.local/share/unity3d/Unity
++                run_unity() {
++                  xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
++                    /opt/unity/Editor/Unity -batchmode -nographics -quit \
++                    -projectPath /github/workspace -buildTarget Android \
++                    -executeMethod BuildScript.CompileOnly \
++                    -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
++                    -logFile /dev/stdout
++                }
++                # 2027-01-02: الترتيب اتقلب بالأمر. الـ.ulf هو اللي بيفعّل فعلًا:
++                # محاولة الإيميل رجّعت "Found 0 entitlement groups and 0 free entitlements
++                # matching requested entitlement ids" (رن 53235079674 سطور ٩٢-١٠٠)،
++                # والـ.ulf نجح وترجم ٦٠ ثانية. بيانات الدخول بقت احتياطي.
++                # 2027-01-02: الرخصة الجديدة entitlement (مش .ulf) — تُكتب في مسار عميل الترخيص الجديد.
++                echo "GATE license_attempt=0 method=entitlement"
++                rc0=1
++                if [ -n "${UNITY_ENTITLEMENT:-}" ]; then
++                  mkdir -p /root/.config/unity3d/Unity/licenses
++                  printf "%s" "$UNITY_ENTITLEMENT" > /root/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml
++                  echo "GATE entitlement_written bytes=$(stat -c %s /root/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml)"
++                  xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
++                    /opt/unity/Editor/Unity -batchmode -nographics -quit \
++                    -projectPath /github/workspace -buildTarget Android \
++                    -executeMethod BuildScript.CompileOnly \
++                    -logFile /dev/stdout 2>&1 | tee /tmp/unity-try0.log
++                  rc0=${PIPESTATUS[0]}
++                  echo "GATE unity_exit=$rc0 method=entitlement"
++                  echo "GATE entitlement_try_cs_errors=$(grep -acE "error CS[0-9]+|Mirror\\.Weaver.*error|ILPostProcessor.*error|Scripts have compiler errors" /tmp/unity-try0.log 2>/dev/null || true)"
++                else
++                  echo "GATE entitlement_missing=1"
++                fi
++                rc=$rc0
++                echo "GATE license_attempt=1 method=ulf"
++                if [ "$rc0" -ne 0 ] && [ -n "${UNITY_LICENSE:-}" ]; then
++                  printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
++                  echo "GATE ulf_written bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"
++                  xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
++                    /opt/unity/Editor/Unity -batchmode -nographics -quit \
++                    -projectPath /github/workspace -buildTarget Android \
++                    -executeMethod BuildScript.CompileOnly \
++                    -logFile /dev/stdout 2>&1 | tee /tmp/unity-try1.log
++                  rc=${PIPESTATUS[0]}
++                  echo "GATE unity_exit=$rc method=ulf"
++                else
++                  rc=1
++                  echo "GATE ulf_missing=1"
++                fi
++                CS1=$(grep -acE "error CS[0-9]+|Mirror\\.Weaver.*error|ILPostProcessor.*error|Scripts have compiler errors" /tmp/unity-try1.log 2>/dev/null || true)
++                echo "GATE first_try_cs_errors=$CS1"
++                # احتياطي: بيانات الدخول — بس لو الـulf فشل والكود مش فيه أخطاء ترجمة
++                if [ "$rc" -ne 0 ] && [ "${CS1:-0}" -eq 0 ] && [ -n "${UNITY_EMAIL:-}" ] && [ -n "${UNITY_PASSWORD:-}" ]; then
++                  echo "GATE license_attempt=2 method=credentials reason=ulf_failed"
++                  rm -f /root/.local/share/unity3d/Unity/Unity_lic.ulf
++                  xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
++                    /opt/unity/Editor/Unity -batchmode -nographics -quit \
++                    -projectPath /github/workspace -buildTarget Android \
++                    -executeMethod BuildScript.CompileOnly \
++                    -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
++                    -logFile /dev/stdout
++                  rc=$?
++                  echo "GATE unity_exit=$rc method=credentials"
++                fi
++                exit $rc
++              ' 2>&1 | tee build/unity-builder.log
++          }
++          attempt=0; RC=1
++          while [ "$attempt" -lt 2 ]; do
++            attempt=$((attempt+1))
++            set +e
++            run_compile
++            RC=${PIPESTATUS[0]}
++            set -e
++            echo "GATE docker_rc=$RC attempt=$attempt"
++            [ "$RC" -eq 0 ] && break
++            [ "$attempt" -ge 2 ] && break
++            if grep -aqE "Cannot connect to '|ECONNRESET|could not be added to the local file system|Failed to resolve packages" build/unity-builder.log; then
++              echo "GATE retry=1 reason=package_network attempt=$attempt"
++              sleep 20
++            else
++              break
++            fi
++          done
+           echo "GATE log_bytes=$(stat -c %s build/unity-builder.log 2>/dev/null || echo 0)"
+           echo "::group::خطوط الخطأ من اللوج"
+           grep -a -nE 'error CS[0-9]+|Shader error|error:|Exception|Licensing|Failure|Aborting|\.cs\([0-9]+,[0-9]+\): error' build/unity-builder.log | head -80 || true

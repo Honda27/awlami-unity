@@ -1,0 +1,1117 @@
+name: unity-build-android
+on:
+  # 2027-01-02 (أمر المالك): كل كوميت على main يتبني لوحده.
+  push:
+    branches: [main]
+  # استدعاء من مزرعة البناء: نفس الملف، مدخلات أقل.
+  workflow_call:
+    inputs:
+      cleanup_only:
+        type: boolean
+        default: false
+      androidVersionCode:
+        type: string
+        default: ''
+      exportType:
+        type: string
+        default: androidPackage
+      onlyArch:
+        type: string
+        default: ''
+      deviceTest:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      cleanup_only:
+        description: 'تنظيف وقياس المساحة بس (من غير بناء)'
+        type: boolean
+        default: false
+      androidVersionCode:
+        description: 'رقم النسخة (سيبه فاضي = 300 + رقم الرن)'
+        type: string
+        default: ''
+      exportType:
+        description: 'androidPackage = APK (المجرّب) · androidAppBundle = AAB للنشر على Play (مش مجرّب، والنشر موقوف)'
+        type: choice
+        options:
+          - androidPackage
+          - androidAppBundle
+        default: androidPackage
+      onlyArch:
+        description: 'مسبار ترجمة: معمارية واحدة بس (arm64 / x86_64 / armeabi-v7a / x86 / universal / aab). فاضي = الستة كاملة'
+        type: string
+        default: ''
+      deviceTest:
+        description: 'جوب المحاكي — متخطى افتراضيًا. يونتي 2022.3 مش بتدعم محاكيات أندرويد، والمحاكي x86_64 مسار ميت'
+        type: boolean
+        default: false
+# كل رن في مجموعة لوحده: مفيش إلغاء تلقائي لأي بناء شغال، ومزرعة البناء تقدر
+# تشغّل أكتر من معمارية في نفس الوقت. (قبل كده كانوا كلهم في مجموعة واحدة،
+# فجيت هب كان بيلغي الرن المستني — حصل فعلًا في 53239986991 و53239987015.)
+concurrency:
+  group: unity-build-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  # بوابة التصريف الحقيقية: يونتي بيفتح المشروع ويصرّف. أي -executeMethod بيتنادى
+  # بعد تصريف ناجح بس، فوجود GATE compile=ok معناه إن كل السكربتات اتصرفت.
+  # البناء مش بيبدأ غير لو دي عدّت — بدل ما نضيع ١٤ دقيقة على error CS.
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    # 2027-01-02 (تدقيق): cleanup_only مسار مستقل — يتخطى الترجمة والبناء والاختبارات كلها.
+    if: inputs.cleanup_only != true
+    # 2027-01-02: رخصة يونتي مقعد واحد. أي ترجمتين متزامنتين → التانية تاخد
+    # «No license activation found for this computer». القفل هنا بيصطّف الجوبات،
+    # مش بيلغيها (cancel-in-progress: false).
+    concurrency:
+      group: unity-license
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      # 2027-01-02: مجلد build بيتعمل قبل أي حاجة، عشان لوج البوابات والبناء
+      # يبقى ليه مكان حتى لو الخطوة اللي بعده وقعت.
+      - name: ensure build dir
+        run: mkdir -p build
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: LFS best-effort
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed"
+          git lfs checkout || echo "GATE lfs_checkout=failed"
+      - name: free disk
+        run: |
+          set -euo pipefail
+          echo "GATE disk_before_mb=$(df -Pm / | awk 'NR==2{print $4}')"
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/share/swift /usr/share/swift /usr/local/share/boost \
+            /usr/lib/google-cloud-sdk /opt/microsoft /usr/local/aws-cli /opt/az \
+            /usr/local/share/chromium /usr/share/miniconda /usr/local/go /usr/lib/mono \
+            /usr/local/share/.cache /usr/local/lib/node_modules /opt/pipx 2>/dev/null || true
+          sudo apt-get -y clean 2>/dev/null || true
+          echo "GATE disk_after_mb=$(df -Pm / | awk 'NR==2{print $4}')"
+      - name: Cache Library
+        uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-Android-v3-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-v3-${{ runner.os }}-
+      - name: Cache bee
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/_github_home/.cache/unity3d/bee
+          key: bee-Android-v3-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            bee-Android-v3-${{ runner.os }}-
+      # بوابة التوصيل: رمز ملوش مستدعي خارج ملفه = ميزة مش موجودة.
+      # REPORT افتراضيًا في الأداة، وهنا بنشددها لـ--fail-on-dead بعد ما الـ١٣ اتوصلوا.
+      - name: wiring gate (تقارير — مش بوابة)
+        # 2027-01-02 (أمر المالك): الحكم للمترجم. مفيش أمر هنا يخرج غير صفر.
+        # set -euo pipefail سايب زي ما هو، وكل أمر وراه || true.
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          # 2027-01-02 (أمر المالك): البوابة اللي مش بتوقف البناء = ورقة.
+          # التلاتة دول بيوقفوا فعلًا، والاتنين مقيسين صفر على HEAD قبل التشديد.
+          python3 gate/u_wiring.py --root Assets --config gate/wiring_required.json --fail-on-dead 2>&1 | tee -a build/gates.log
+          python3 gate/u_orphans.py --root Assets --baseline gate/orphans-baseline.json --fail-on-new 2>&1 | tee -a build/gates.log
+          python3 gate/u_yaml_shell.py --dir .github/workflows 2>&1 | tee -a build/gates.log
+          # مدرسة الكود تقرير (أمر المالك): أرقامها بتتحرك مع أي ملف جديد، ومش بوابة.
+          python3 gate/u_codeschool.py --root Assets/_Project/Scripts --baseline gate/codeschool-baseline.json 2>&1 | tee -a build/gates.log || true
+          # بوابات المستشار: التقرير بس — قياس الـAPK بيحصل بعد البناء في farm-status.
+          python3 gates/gate.py . 2>&1 | tee -a build/gates.log || true
+          python3 gates/gates2.py . 2>&1 | tee -a build/gates.log || true
+          python3 gates/gates5.py . 2>&1 | tee -a build/gates.log || true
+          echo "GATE wiring_step=blocking u_wiring+u_orphans+u_yaml_shell"
+      # بوابة كود المحرر: أي UnityEditor بره #if UNITY_EDITOR بيموت على أندرويد
+      # بعد ما كل حاجة تبان شغالة. الاستثناءين معروفين ومبرَّرين (asmdef Editor-only
+      # و#if !PHOTON_UNITY_NETWORKING)، وأي واحد جديد بيفشّل البناء.
+      - name: editor-only gate
+        run: |
+          set -euo pipefail
+          if ! python3 gate/u_editor.py --root Assets > /tmp/editor_gate.txt 2>&1; then
+            echo "::error::u_editor.py وقع — البوابة مش بتقرا حاجة، والنتيجة مش pass"
+            tail -20 /tmp/editor_gate.txt || true
+            exit 1
+          fi
+          tail -5 /tmp/editor_gate.txt || true
+          ALL=$(grep -c '^EDITOR_USE' /tmp/editor_gate.txt || true)
+          KNOWN=$(grep -cE '^EDITOR_USE file=(Mirror/CompilerSymbols/PreprocessorDefine\.cs|Photon/PhotonRealtime/Code/Unity/PhotonAppSettings\.cs)' /tmp/editor_gate.txt || true)
+          echo "GATE editor_use total=$ALL known=$KNOWN new=$((ALL-KNOWN))"
+          grep '^EDITOR_USE' /tmp/editor_gate.txt || true
+          if [ "$ALL" -gt "$KNOWN" ]; then
+            echo "::error::UnityEditor usage outside #if UNITY_EDITOR — بيموت على أندرويد"
+            exit 1
+          fi
+      - name: ensure build dir
+        run: mkdir -p build
+      # بدل action game-ci: نفس الصورة، بس اللوج ملكنا على المضيف.
+      # الـaction بيحوّل مخرج يونتي لستريم مبسّط، والـ-logFile بتاعنا بيتجاهله.
+      - name: unity build (docker مباشر + لوج كامل)
+        timeout-minutes: 75
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          # 2027-01-02: الـ.ulf رجع **احتياطي** مش أساسي. الترتيب اتغيّر لأن رن التشخيص
+          # 53234316832 أثبت إن التفعيل بالإيميل والباسورد نجح (entitlement resolved)،
+          # والـ.ulf القديم (٢٤٢٥ بايت) كان بيترفض ويعطّل البناء. السر نفسه متلمسش.
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          # 2027-01-02: الرخصة الجديدة (entitlement XML) من `unity license activate --personal`.
+          UNITY_ENTITLEMENT: ${{ secrets.UNITY_ENTITLEMENT }}
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          free -h || true
+          echo "GATE mem_total_mb=$(free -m | awk '/Mem:/{print $2}')"
+          echo "GATE cgroup_limit=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null || echo unknown)"
+          echo "GATE license_names UNITY_EMAIL=${UNITY_EMAIL:+present} UNITY_PASSWORD=${UNITY_PASSWORD:+present} UNITY_SERIAL=${UNITY_SERIAL:+present} UNITY_LICENSE=${UNITY_LICENSE:+present}"
+          if [ -n "${UNITY_LICENSE:-}" ]; then echo "GATE license_bytes=${#UNITY_LICENSE}"; fi
+          if [ -n "${UNITY_SERIAL:-}" ]; then echo "GATE serial_bytes=${#UNITY_SERIAL}"; fi
+          # محاولة ١: الإيميل والباسورد (الأساسي). محاولة ٢: الـ.ulf (احتياطي) لو الأولى فشلت.
+          # ٢ يناير (أمر المالك): إعادة محاولة واحدة لو الفشل سببه شبكة الباكدجات.
+          # ECONNRESET من مستضيف واحد كان بيوقف رن كامل. المحاولة التانية بتتسجل retry=1.
+          run_compile() {
+            docker run --rm --workdir /github/workspace \
+              -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_SERIAL -e UNITY_LICENSE -e UNITY_ENTITLEMENT \
+              -e HOME=/root \
+              -v "$GITHUB_WORKSPACE:/github/workspace" \
+              unityci/editor:ubuntu-2022.3.62f3-android-3 \
+              /bin/bash -c '
+                # بلا -e عن قصد: لازم نكمل لمحاولة الـulf التانية لو الأولى فشلت.
+                set -uo pipefail
+                mkdir -p /root/.local/share/unity3d/Unity
+                run_unity() {
+                  xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+                    /opt/unity/Editor/Unity -batchmode -nographics -quit \
+                    -projectPath /github/workspace -buildTarget Android \
+                    -executeMethod BuildScript.CompileOnly \
+                    -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
+                    -logFile /dev/stdout
+                }
+                # 2027-01-02: الترتيب اتقلب بالأمر. الـ.ulf هو اللي بيفعّل فعلًا:
+                # محاولة الإيميل رجّعت "Found 0 entitlement groups and 0 free entitlements
+                # matching requested entitlement ids" (رن 53235079674 سطور ٩٢-١٠٠)،
+                # والـ.ulf نجح وترجم ٦٠ ثانية. بيانات الدخول بقت احتياطي.
+                # 2027-01-02: الرخصة الجديدة entitlement (مش .ulf) — تُكتب في مسار عميل الترخيص الجديد.
+                echo "GATE license_attempt=0 method=entitlement"
+                rc0=1
+                if [ -n "${UNITY_ENTITLEMENT:-}" ]; then
+                  mkdir -p /root/.config/unity3d/Unity/licenses
+                  printf "%s" "$UNITY_ENTITLEMENT" > /root/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml
+                  echo "GATE entitlement_written bytes=$(stat -c %s /root/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml)"
+                  xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+                    /opt/unity/Editor/Unity -batchmode -nographics -quit \
+                    -projectPath /github/workspace -buildTarget Android \
+                    -executeMethod BuildScript.CompileOnly \
+                    -logFile /dev/stdout 2>&1 | tee /tmp/unity-try0.log
+                  rc0=${PIPESTATUS[0]}
+                  echo "GATE unity_exit=$rc0 method=entitlement"
+                  echo "GATE entitlement_try_cs_errors=$(grep -acE "error CS[0-9]+|Mirror\\.Weaver.*error|ILPostProcessor.*error|Scripts have compiler errors" /tmp/unity-try0.log 2>/dev/null || true)"
+                else
+                  echo "GATE entitlement_missing=1"
+                fi
+                rc=$rc0
+                echo "GATE license_attempt=1 method=ulf"
+                if [ "$rc0" -ne 0 ] && [ -n "${UNITY_LICENSE:-}" ]; then
+                  printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
+                  echo "GATE ulf_written bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"
+                  xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+                    /opt/unity/Editor/Unity -batchmode -nographics -quit \
+                    -projectPath /github/workspace -buildTarget Android \
+                    -executeMethod BuildScript.CompileOnly \
+                    -logFile /dev/stdout 2>&1 | tee /tmp/unity-try1.log
+                  rc=${PIPESTATUS[0]}
+                  echo "GATE unity_exit=$rc method=ulf"
+                else
+                  rc=1
+                  echo "GATE ulf_missing=1"
+                fi
+                CS1=$(grep -acE "error CS[0-9]+|Mirror\\.Weaver.*error|ILPostProcessor.*error|Scripts have compiler errors" /tmp/unity-try1.log 2>/dev/null || true)
+                echo "GATE first_try_cs_errors=$CS1"
+                # احتياطي: بيانات الدخول — بس لو الـulf فشل والكود مش فيه أخطاء ترجمة
+                if [ "$rc" -ne 0 ] && [ "${CS1:-0}" -eq 0 ] && [ -n "${UNITY_EMAIL:-}" ] && [ -n "${UNITY_PASSWORD:-}" ]; then
+                  echo "GATE license_attempt=2 method=credentials reason=ulf_failed"
+                  rm -f /root/.local/share/unity3d/Unity/Unity_lic.ulf
+                  xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+                    /opt/unity/Editor/Unity -batchmode -nographics -quit \
+                    -projectPath /github/workspace -buildTarget Android \
+                    -executeMethod BuildScript.CompileOnly \
+                    -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
+                    -logFile /dev/stdout
+                  rc=$?
+                  echo "GATE unity_exit=$rc method=credentials"
+                fi
+                exit $rc
+              ' 2>&1 | tee build/unity-builder.log
+          }
+          attempt=0; RC=1
+          while [ "$attempt" -lt 2 ]; do
+            attempt=$((attempt+1))
+            set +e
+            run_compile
+            RC=${PIPESTATUS[0]}
+            set -e
+            echo "GATE docker_rc=$RC attempt=$attempt"
+            [ "$RC" -eq 0 ] && break
+            [ "$attempt" -ge 2 ] && break
+            if grep -aqE "Cannot connect to '|ECONNRESET|could not be added to the local file system|Failed to resolve packages" build/unity-builder.log; then
+              echo "GATE retry=1 reason=package_network attempt=$attempt"
+              sleep 20
+            else
+              break
+            fi
+          done
+          echo "GATE log_bytes=$(stat -c %s build/unity-builder.log 2>/dev/null || echo 0)"
+          echo "::group::خطوط الخطأ من اللوج"
+          grep -a -nE 'error CS[0-9]+|Shader error|error:|Exception|Licensing|Failure|Aborting|\.cs\([0-9]+,[0-9]+\): error' build/unity-builder.log | head -80 || true
+          echo "::endgroup::"
+          if [ ! -f build/compile-ok.txt ]; then
+            echo "::error::يونتي خرج بكود $RC ومكتبش build/compile-ok.txt — الترجمة فشلت"
+            exit 1
+          fi
+          echo "GATE compile_ok=1"
+          if [ "$RC" -ne 0 ]; then exit 1; fi
+      - name: ارفع لوج البناء
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unity-builder-log
+          path: build/
+          if-no-files-found: warn
+          retention-days: 7
+      # لوج يونتي بيتكتب جوه الكونتينر وبيروح معاه. الخطوة دي بتجمع اللي بيفضل
+      # على المضيف (build + Library/Bee) وترفعه artifact، وبتطبع سطور الخطأ منه.
+      - name: اجمع لوجات يونتي
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p ci-logs
+          for d in "$GITHUB_WORKSPACE/build" "$GITHUB_WORKSPACE/Library/Bee" "$GITHUB_WORKSPACE/Library"; do
+            [ -d "$d" ] || continue
+            find "$d" -maxdepth 4 -name '*.log' -size -100M 2>/dev/null | head -40 | while read -r f; do
+              cp "$f" "ci-logs/$(echo "$f" | tr '/' '_')" 2>/dev/null || true
+            done
+          done
+          echo "GATE logs_collected=$(ls -1 ci-logs 2>/dev/null | wc -l)"
+          ls -la ci-logs 2>/dev/null || true
+          for f in ci-logs/*; do
+            [ -f "$f" ] || continue
+            echo "== $f"
+            grep -a -E 'error CS[0-9]+|Shader error|error:|Exception|\.cs\([0-9]+,[0-9]+\): error' "$f" 2>/dev/null | head -40 || true
+          done
+      - name: ارفع لوجات يونتي
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unity-logs
+          path: ci-logs
+          if-no-files-found: warn
+          retention-days: 7
+      # «Scripts have compiler errors» من غير أي سطر error CS في اللوج العام.
+      # الخطوة دي بتطلّع أخطاء الترجمة الحقيقية من لوج المحرر وBee قبل ما الشغل يضيع.
+      - name: unity compile errors (on failure)
+        if: failure()
+        run: |
+          set -u
+          echo "GATE ws=$GITHUB_WORKSPACE"
+          echo "::group::أي لوج في الـworkspace"
+          ls -la "$GITHUB_WORKSPACE"/*.log 2>/dev/null || echo "GATE no_log_in_workspace"
+          find "$GITHUB_WORKSPACE" -maxdepth 3 -name '*.log' 2>/dev/null | head -20 || true
+          echo "::endgroup::"
+
+          for L in "$GITHUB_WORKSPACE/build/unity-editor.log" "$GITHUB_WORKSPACE/unity-editor.log" ./build/unity-editor.log ./unity-editor.log; do
+            if [ -f "$L" ]; then
+              echo "GATE editor_log_found=$L bytes=$(stat -c %s "$L")"
+              echo "::group::أخطاء الترجمة"
+              grep -a -n -E 'error CS[0-9]+|\.cs\([0-9]+,[0-9]+\): error|Aborting batchmode|Scripts have compiler' "$L" | head -60 || true
+              echo "::endgroup::"
+              echo "::group::آخر ٤٠ سطر"
+              tail -40 "$L" || true
+              echo "::endgroup::"
+              exit 0
+            fi
+          done
+
+          echo "GATE editor_log_missing — بندور في Library/Bee"
+          find "$GITHUB_WORKSPACE/Library" -maxdepth 4 -name '*.log' 2>/dev/null | head -20 || true
+          for f in $(find "$GITHUB_WORKSPACE/Library" -maxdepth 4 -name '*.log' 2>/dev/null | head -20); do
+            echo "== $f"
+            grep -a -E 'error CS[0-9]+|\.cs\([0-9]+,[0-9]+\): error' "$f" 2>/dev/null | head -30 || true
+          done
+          echo "GATE editor_log_missing — بنلف على اللوجات التانية"
+          sudo find /github /root /home "$GITHUB_WORKSPACE" -maxdepth 8 -name '*.log' 2>/dev/null > /tmp/logs.txt || true
+          while read -r f; do
+            [ -z "$f" ] && continue
+            echo "== $f"
+            sudo grep -a -E 'error CS[0-9]+|\.cs\([0-9]+,[0-9]+\): error' "$f" 2>/dev/null | head -20 || true
+          done < /tmp/logs.txt
+
+      - name: compile verdict
+        if: always()
+        run: |
+          set -euo pipefail
+          echo "GATE compile_ok=$([ -f build/compile-ok.txt ] && echo 1 || echo 0)"
+
+      # 2027-01-02 (أمر المالك): إرجاع مقعد الرخصة بعد كل بناء، حتى لو فشل.
+      # رخصة Personal مقعد واحد، وكل حاوية بتبان كجهاز جديد — من غير الإرجاع
+      # الرن اللي بعده بيلاقي المقعد مشغول.
+      - name: return license
+        if: always()
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          set -uo pipefail
+          IMG=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -m1 'unityci/editor' || true)
+          echo "GATE return_license_image=${IMG:-none}"
+          if [ -z "${IMG:-}" ]; then echo "GATE return_license=skipped_no_image"; exit 0; fi
+          if [ -n "${UNITY_SERIAL:-}" ]; then
+            docker run --rm "$IMG" /opt/unity/Editor/Unity -batchmode -nographics -quit -logFile - \
+              -returnlicense -serial "$UNITY_SERIAL" -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" 2>&1 | tail -5 || true
+          else
+            docker run --rm "$IMG" /opt/unity/Editor/Unity -batchmode -nographics -quit -logFile - \
+              -returnlicense -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" 2>&1 | tail -5 || true
+          fi
+          echo "GATE return_license=done"
+
+  # 2027-01-02: مصفوفة البناء بقت محسوبة في جوب لوحده، عشان نقدر نبني معمارية
+  # واحدة كمسبار ترجمة من غير ما نعدّل الوركفلو. الفاضي = الستة زي ما هي.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          # push مالوش مدخلات: يمشي arm64 (جهاز اللاعب) بدل الستة كلهم.
+          # 2027-01-02 (المدقق): x86_64 في يونتي ٢٠٢٢٫٣ لـChromeOS ومش مدعومة على المحاكيات —
+          # مسار التليفون arm64 (+ ARMv7 للأجهزة القديمة).
+          # 2027-01-02 (أمر المالك): arm64 بس. armeabi-v7a اتشال من مسار push
+          # لأن تليفونه arm64، والـv7a كان بياخد قفل الرخصة ويسيب arm64 مستني.
+          # 2027-01-02 (أمر المالك): كل الأجهزة مطلوبة — arm64 + armeabi-v7a في مسار push.
+          ONLY: ${{ github.event_name == 'push' && 'arm64,armeabi-v7a,aab' || inputs.onlyArch }}
+          EXPORT: ${{ github.event_name == 'push' && 'androidPackage' || inputs.exportType }}
+        run: |
+          set -euo pipefail
+          ALL='[{"arch":"arm64","export":"androidPackage","label":"arm64"},{"arch":"x86_64","export":"androidPackage","label":"x86_64"},{"arch":"armeabi-v7a","export":"androidPackage","label":"armeabi-v7a"},{"arch":"x86","export":"androidPackage","label":"x86"},{"arch":"universal","export":"androidPackage","label":"universal"},{"arch":"arm64","export":"androidAppBundle","label":"aab"}]'
+          if [ -n "${ONLY:-}" ]; then
+            OUT=$(printf '%s' "$ALL" | jq -c --arg a "$ONLY" '
+              ($a | split(",") | map(gsub("^\\s+|\\s+$";""))) as $want
+              | [.[] | select((.arch as $x | $want | index($x)) or (.label as $y | $want | index($y)))]')
+            if [ "$OUT" = "[]" ]; then echo "PLAN_FAIL arch=$ONLY مش موجود"; exit 1; fi
+          else
+            OUT="$ALL"
+          fi
+          if [ -n "${EXPORT:-}" ]; then
+            OUT=$(printf '%s' "$OUT" | jq -c --arg e "$EXPORT" '[.[] | select(.export==$e)]')
+            if [ "$OUT" = "[]" ]; then echo "PLAN_FAIL export=$EXPORT مش موجود"; exit 1; fi
+          fi
+          echo "PLAN matrix=$OUT"
+          echo "matrix=$OUT" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: [compile, plan]
+    runs-on: ubuntu-latest
+    # 2027-01-02 (أمر المالك): قفل خاص بالبناء، مش مشترك مع compile.
+    # المشترك كان بيخلي المعماريات تتزاحم على نفس القفل والمنتظر الأقدم يتلغي؛
+    # دلوقتي الترتيب جوّه الجوب بـmax-parallel: 1، والقفل بيمنع تراكب رنّين.
+    concurrency:
+      group: unity-license-build
+      cancel-in-progress: false
+    # سقف على الجوب كله. الخطوة لوحدها ١٨٠، فالجوب لازم يبقى أوسع منها.
+    timeout-minutes: 200
+    # 2027-01-02 (أمر المشرف): الاتنين رجعوا — مفيش شيل لأي مسار.
+    # نسختين من نفس الكوميت: arm64 للجهاز الحقيقي (المنشور)، وx86_64 لرنر الاختبار.
+    # 2027-01-02 (أمر المشرف): ستة — إضافة فوق، مفيش شيل.
+    strategy:
+      fail-fast: false
+      # 2027-01-02 (قياس): `max-parallel: 1` مع matrix من نوع «مصفوفة كائنات» بيكسر الجوب كله:
+      # «Error when evaluating 'strategy' for job 'build' … A sequence was not expected»
+      # (رن 53251140466). الـconcurrency فوق بيسلسل بدونه. اتشال بعد قياس، مش باستنتاج.
+      # 2027-01-02 (قياس): fromJSON بيرجّع مصفوفة كائنات، وGitHub بيرفضها في matrix مباشرة:
+      # «A sequence was not expected» (رنز 53251140466 و53252340241). الصيغة المدعومة للمصفوفة هي include.
+      # 2027-01-02: max-parallel مع matrix.include — مش مع fromJSON مباشرة (دي اللي كانت بتكسر).
+      max-parallel: 1
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    permissions:
+      contents: read
+    steps:
+      # ١-١ (main): الـcheckout بـlfs:true بيقع (exit 2) على ٨ أوبجكتس LFS مش موجودة على
+      # السيرفر (٧ موديلات فوتون ديمو + ReadMeImg.PNG) — وده كان بيمنع البناء قبل الرخصة.
+      # بنسحب الموجود best-effort ونكمّل.
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: LFS best-effort
+        run: |
+          echo "::group::LFS"
+          set -euo pipefail
+          git lfs install --local
+          git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed"
+          git lfs checkout || echo "GATE lfs_checkout=failed"
+          echo "GATE lfs_objects=$(find .git/lfs/objects -type f 2>/dev/null | wc -l)"
+          # 2027-01-02: التمانية دول ديمو Photon/StarterAssets، مؤشراتهم في الريبو ومحتواهم
+          # مش موجود لا محليًا ولا على السيرفر. متسجلين في register/DEFECT-REGISTER.md.
+          # التخطي بالاسم الكامل بس — أي أوبجكت ناقص جديد بيوقف البناء.
+          : > /tmp/known_missing.txt
+          printf '%s\n' 'Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/tree_1.FBX' >> /tmp/known_missing.txt
+          printf '%s\n' 'Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/tree_6.FBX' >> /tmp/known_missing.txt
+          printf '%s\n' 'Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/bush1.FBX' >> /tmp/known_missing.txt
+          printf '%s\n' 'Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/car_1.FBX' >> /tmp/known_missing.txt
+          printf '%s\n' 'Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/car_3.FBX' >> /tmp/known_missing.txt
+          printf '%s\n' 'Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/car_4.FBX' >> /tmp/known_missing.txt
+          printf '%s\n' 'Assets/Photon/PhotonUnityNetworking/Demos/DemoSlotRacer/Kenney Assets/Stylized city/Models/hamvee.FBX' >> /tmp/known_missing.txt
+          printf '%s\n' 'Assets/StarterAssets/TutorialInfo/Icons/ReadMeImg.PNG' >> /tmp/known_missing.txt
+          MISSING_LIST=$(git lfs ls-files 2>/dev/null | grep '^-' | sed -E 's/^-[0-9a-f]* - //; s/^-[0-9a-f]* \* //; s/^- //' || true)
+          TOTAL=$(printf '%s\n' "$MISSING_LIST" | grep -c . || true)
+          NEW=$(printf '%s\n' "$MISSING_LIST" | grep -v -F -x -f /tmp/known_missing.txt | grep -c . || true)
+          echo "GATE lfs_missing_total=$TOTAL known=$((TOTAL-NEW)) new=$NEW"
+          echo "::endgroup::"
+          if [ "${NEW:-0}" -gt 0 ]; then
+            echo "::error::فيه $NEW أوبجكت LFS ناقص جديد (مش من التمانية المعروفة) — البناء بيقف"
+            printf '%s\n' "$MISSING_LIST" | grep -v -F -x -f /tmp/known_missing.txt | head -20 || true
+            exit 1
+          fi
+      - name: keystore
+        if: inputs.cleanup_only != true
+        run: |
+          echo "::group::keystore + بصمة"
+          set -euo pipefail
+          echo "${{ secrets.AWLAMI_KEYSTORE_B64 }}" | base64 -d > awlami.keystore
+          echo "GATE keystore_bytes=$(stat -c %s awlami.keystore)"
+          echo "::endgroup::"
+      # ١-١ (main): سبب الموت الحقيقي «System.IO.IOException: No space left on device»
+      # مش الذاكرة. الـdf قبل التنظيف كان 31G متاح، والبناء أكلهم كلهم ووقف في IL2CPP.
+      # خطوة الـswap اتشالت بالكامل — كانت بتاخد ٨ جيجا من نفس القرص اللي خلص.
+      - name: free disk
+        run: |
+          echo "::group::تفريغ المساحة"
+          set -euo pipefail
+          echo "GATE disk_before_mb=$(df -Pm / | awk 'NR==2{print $4}')"
+          df -h /
+          echo "== أكبر ١٠ مجلدات قبل =="
+          sudo du -x -h -d1 /usr /opt /var /home /github 2>/dev/null | sort -rh | head -12 || true
+          sudo rm -rf \
+            /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/share/swift /usr/share/swift /usr/local/share/boost \
+            /usr/lib/google-cloud-sdk /opt/microsoft /usr/local/aws-cli \
+            /opt/az /usr/local/share/chromium /usr/share/miniconda \
+            /usr/local/go /usr/lib/mono /usr/local/share/.cache \
+            /usr/local/lib/node_modules /opt/pipx 2>/dev/null || true
+          sudo apt-get -y clean 2>/dev/null || true
+          docker system prune -af --volumes 2>/dev/null || true
+          echo "GATE disk_after_mb=$(df -Pm / | awk 'NR==2{print $4}')"
+          df -h /
+          echo "== أكبر ١٠ مجلدات بعد =="
+          sudo du -x -h -d1 /usr /opt /var /home /github 2>/dev/null | sort -rh | head -12 || true
+          echo "::endgroup::"
+      - name: Cache Library
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: Library
+          # مفتاح بالمحتوى + restore-keys: لو المحتوى اتغير بيرجّع أحدث Library بالمطابقة الجزئية
+          # وبعدين يحفظ نسخة جديدة. المفتاح الثابت كان بيجمّد الكاش للأبد.
+          key: Library-Android-v3-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-v3-${{ runner.os }}-
+      # كاش bee: الكاش التدريجي بتاع البيلد (libIL2CPP وغيره) — برّه مجلد المشروع
+      - name: Cache bee
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/_github_home/.cache/unity3d/bee
+          key: bee-Android-v3-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            bee-Android-v3-${{ runner.os }}-
+      # رقم النسخة: مدخل صريح، وإلا ٣٠٠ + رقم الرن.
+      # الحساب في شل لأن تعبيرات جيتهاب مفيهاش جمع.
+      - name: رقم النسخة
+        id: vc
+        if: inputs.cleanup_only != true
+        run: |
+          set -euo pipefail
+          IN="${{ inputs.androidVersionCode }}"
+          if [ -n "$IN" ]; then CODE="$IN"; else CODE=$((300 + ${{ github.run_number }})); fi
+          # 2027-01-02 (أمر المالك): versionName بيتغير مع كل بناء — مش 0.1.0 ثابتة.
+          VER="0.1.${{ github.run_number }}"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          echo "GATE version_code=$CODE source=$([ -n "$IN" ] && echo input || echo run_number)"
+          echo "GATE version_name=$VER"
+
+      # فحص مبكر: المفتاح ناقص = فشل في أول دقيقة، مش بعد ٣٤ دقيقة.
+      - name: فحص المفتاح قبل البناء
+        if: inputs.cleanup_only != true
+        env:
+          KS_B64: ${{ secrets.AWLAMI_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
+          KS_ALIAS_PASS: ${{ secrets.ZONE_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          MISSING=""
+          [ -n "$KS_B64" ]        || MISSING="$MISSING AWLAMI_KEYSTORE_B64"
+          [ -n "$KS_PASS" ]       || MISSING="$MISSING AWLAMI_KEYSTORE_PASSWORD"
+          [ -n "$KS_ALIAS" ]      || MISSING="$MISSING ZONE_KEYSTORE_ALIAS"
+          [ -n "$KS_ALIAS_PASS" ] || MISSING="$MISSING ZONE_KEYSTORE_PASS"
+          if [ -n "$MISSING" ]; then
+            echo "GATE keystore_secrets=missing$MISSING"
+            echo "::error::secrets ناقصة:$MISSING"
+            exit 1
+          fi
+          KS=awlami.keystore
+          if [ ! -f "$KS" ]; then echo "::error::ملف المفتاح $KS مش موجود — الخطوة اللي قبله فشلت"; exit 1; fi
+          SZ=$(stat -c %s "$KS")
+          echo "GATE keystore_file=$KS bytes=$SZ"
+          if [ "$SZ" -lt 100 ]; then echo "::error::ملف المفتاح $SZ بايت بس — مش keystore صالح"; exit 1; fi
+          if ! keytool -list -keystore "$KS" -storepass "$KS_PASS" > /dev/null 2>&1; then
+            echo "::error::keytool رفض المفتاح — كلمة السر أو الملف غلط"
+            exit 1
+          fi
+          ALIASES=$(keytool -list -keystore "$KS" -storepass "$KS_PASS" 2>/dev/null | grep -c "PrivateKeyEntry" || true)
+          echo "GATE keystore_secrets=ok private_keys=$ALIASES alias_expected=$KS_ALIAS"
+          if [ "${ALIASES:-0}" -lt 1 ]; then echo "::error::المفتاح مفيهوش PrivateKeyEntry"; exit 1; fi
+
+      # 2027-01-02 (أمر المستشار + المالك): بوابة أرقام اللعبة قبل التوقيع والتاج.
+      # ٤٦ قيمة في الكود + ٣٧ رقم محسوب. لو واحد اتغيّر، البناء بيقف — مش بيطلع APK.
+      - name: بوابة أرقام اللعبة (verify-numbers)
+        if: inputs.cleanup_only != true
+        run: |
+          set -euo pipefail
+          echo "GATE verify_numbers=start"
+          bash tools/verify-numbers.sh .
+          python3 tools/verify-numbers.py
+          echo "GATE verify_numbers=pass"
+      # ١-١: الرن 53095927497 قعد ٤٥ دقيقة في الخطوة دي وآخر خرج كان 06:13:58Z وبعدها
+      # صمت ١٣ دقيقة = معلّق. سقف واضح بدل انتظار مفتوح.
+      # 2027-01-02 (أمر المالك): مراقب موارد كل دقيقة على نفس الـrunner.
+      # بيتكتب في /tmp/resmon.log وبيتطبع في خطوة always() — عشان لو علّق نعرف الديسك والرام لحظة التعليق.
+      - name: مراقب الموارد كل دقيقة
+        if: inputs.cleanup_only != true
+        run: |
+          set -u
+          nohup bash -c 'while true; do
+            echo "[MON] $(date -u +%H:%M:%S) disk_avail_mb=$(df -Pm / | awk "NR==2{print \$4}") mem_avail_mb=$(free -m | awk "/Mem:/{print \$7}") mem_total_mb=$(free -m | awk "/Mem:/{print \$2}") procs=$(ps -e --no-headers | wc -l)";
+            sleep 60; done' > /tmp/resmon.log 2>&1 &
+          echo "GATE resmon_pid=$!"
+      - uses: game-ci/unity-builder@v6
+        if: inputs.cleanup_only != true
+        # 2027-01-02 (أمر المالك): سقف ٦٠ دقيقة. التعليق في ILPP قعد ٣٨ دقيقة بلا سطر.
+        timeout-minutes: 60
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          AWLAMI_VERSION_CODE: ${{ inputs.androidVersionCode }}
+          AWLAMI_TARGET_ARCH: ${{ matrix.arch }}
+          AWLAMI_KEYSTORE_PATH: /github/workspace/awlami.keystore
+          AWLAMI_KEYSTORE_PASSWORD: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
+          ZONE_KEYSTORE_ALIAS: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
+          ZONE_KEYSTORE_PASS: ${{ secrets.ZONE_KEYSTORE_PASS }}
+        with:
+          targetPlatform: Android
+          unityVersion: 2022.3.62f3
+          buildMethod: BuildScript.BuildAndroid
+          # رقم النسخة بيتمرر كأرجومنت: متغيرات الـenv مش بتعدّي حد الكونتينر.
+          # الفاضي = 300 + رقم الرن (المنشور على تليفونه 306، فـ18 كان بيرفض التحديث).
+          # المعمارية بتيجي من matrix (٦ معماريات، كل واحدة artifact لوحدها) —
+          # مش arm64 بس. x86_64 في يونتي 2022.3 لـChromeOS فقط.
+          customParameters: >-
+            -logFile /github/workspace/build/unity-editor.log
+            -awlamiVersionCode ${{ steps.vc.outputs.code }}
+            -awlamiVersion ${{ steps.vc.outputs.ver }}
+            -awlamiTargetArch ${{ matrix.arch }}
+          androidExportType: ${{ matrix.export }}
+          # رمز التنقيح بيتشال: أرتفاكت أصغر وقرص أرحم (مفيش كود لعبة اتغير)
+          androidSymbolType: none
+          buildsPath: build
+          # التوقيع: game-ci بيفكّ الـbase64 جوه الكونتينر وبيحط ANDROID_KEYSTORE_*،
+          # وBuildScript بيقراها. من غيرها المتغيرات بتتقص عند حد الكونتينر والتوقيع يبقى تصحيحي.
+          androidKeystoreName: awlami.keystore
+          androidKeystoreBase64: ${{ secrets.AWLAMI_KEYSTORE_B64 }}
+          androidKeystorePass: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
+          androidKeyaliasName: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
+          androidKeyaliasPass: ${{ secrets.ZONE_KEYSTORE_PASS }}
+      # 2027-01-02 (أمر المالك): طباعة مراقب الموارد.
+      - name: تقرير الموارد (كل دقيقة)
+        if: always()
+        run: |
+          set -u
+          if [ -f /tmp/resmon.log ]; then
+            echo "GATE resmon_lines=$(wc -l < /tmp/resmon.log)"
+            echo "::group::df/free كل دقيقة"
+            cat /tmp/resmon.log || true
+            echo "::endgroup::"
+          else
+            echo "GATE resmon_missing"
+          fi
+      # 2027-01-02 (أمر المالك): مقاس الـAPK الحقيقي وأكبر ١٥ مدخل جواه.
+      - name: مقاس الـAPK وأكبر ١٥ مدخل
+        if: always()
+        run: |
+          set -u
+          A=$(find "$GITHUB_WORKSPACE/build" \( -name '*.apk' -o -name '*.aab' \) 2>/dev/null | head -1)
+          if [ -z "$A" ]; then echo "GATE artifact_missing"; exit 0; fi
+          echo "GATE artifact_path=$A bytes=$(stat -c %s "$A")"
+          echo "GATE artifact_sha256=$(sha256sum "$A" | cut -d' ' -f1)"
+          echo "::group::أكبر ١٥ مدخل جوه الملف"
+          unzip -l "$A" 2>/dev/null | awk 'NR>3 && NF>=4 {print $1, $4}' | sort -nr | head -15 || true
+          echo "::endgroup::"
+      # 2027-01-02 (أمر المالك): لو البناء علّق أو عدّى السقف — اسم الملف اللي بيلف عليه.
+      - name: تقرير تعليق ILPP
+        if: always()
+        run: |
+          set -u
+          L="$GITHUB_WORKSPACE/build/unity-editor.log"
+          if [ ! -f "$L" ]; then echo "GATE ilpp_log_missing"; exit 0; fi
+          echo "GATE ilpp_log_bytes=$(stat -c %s "$L")"
+          echo "GATE ilpp_last_line_ts=$(tail -1 "$L" | cut -c1-30)"
+          echo "::group::أكتر ٥ سطور متكررة في آخر ٤٠٠ سطر"
+          tail -400 "$L" | sed 's/^[0-9T:.Z-]* //' | sort | uniq -c | sort -rn | head -5 || true
+          echo "::endgroup::"
+          echo "::group::آخر ٢٠ سطر"
+          tail -20 "$L" || true
+          echo "::endgroup::"
+      # لو البناء مات: الخطأ الحرفي من لوج يونتي نفسه، مش استنتاج.
+      - name: build errors + redact
+        id: redact
+        if: always()
+        env:
+          AWLAMI_KEYSTORE_PASSWORD: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
+          ZONE_KEYSTORE_PASS: ${{ secrets.ZONE_KEYSTORE_PASS }}
+          ZONE_KEYSTORE_ALIAS: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
+          AWLAMI_KEYSTORE_B64: ${{ secrets.AWLAMI_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+          LOG=build/unity-editor.log
+          SAFE=build/unity-editor.redacted.log
+          rm -f "$SAFE" 2>/dev/null || sudo rm -f "$SAFE" 2>/dev/null || true
+          if [ ! -f "$LOG" ]; then echo "GATE build_log=missing path=$LOG"; df -h /; echo "::error::لوج البناء مش موجود — مفيش دليل على اللي حصل، والخطوة بتفشل"; exit 1; fi
+          # المسح الأول — ولو فشل مفيش رفع خالص
+          if ! sudo -E python3 ci/redact-log.py "$LOG" "$SAFE"; then
+            echo "::error::إخفاء الأسرار فشل — اللوج مش هيترفع"
+            sudo rm -f "$SAFE" 2>/dev/null || true
+            df -h /
+            echo "::error::إخفاء الأسرار فشل — اللوج مش هيترفع والخطوة بتفشل"
+            exit 1
+          fi
+          sudo chown "$(id -u):$(id -g)" "$SAFE" 2>/dev/null || true
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+          echo "::group::أخطاء البناء من اللوج (بعد إخفاء الأسرار)"
+          grep -a -nE 'error CS|error:|Exception|No space left|[Kk]eystore|What went wrong' "$SAFE" | head -80 || true
+          echo "::endgroup::"
+          tail -60 "$SAFE" || true
+          df -h /
+
+      - name: ارفع لوج الفشل
+        # بيرفع الملف المخفي بس، وبس لو المسح عدّى. الـAPK مش داخل هنا.
+        if: failure() && steps.redact.outputs.ok == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-fail-log-${{ matrix.label }}
+          path: build/unity-editor.redacted.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: gates
+        if: inputs.cleanup_only != true
+        run: |
+          echo "::group::بوابات البناء"
+          set -euo pipefail
+          APK=$(find build \( -name '*.apk' -o -name '*.aab' \) | head -1)
+          echo "GATE cache_hit=${{ steps.cache.outputs.cache-hit }}"
+          if [ -z "$APK" ] || [ ! -f "$APK" ]; then
+            echo "::error::مفيش APK/AAB في build/ — مفيش حاجة تتوقّع"
+            echo "GATE artifact=none"; exit 1
+          fi
+          APKB=$(stat -c %s "$APK")
+          echo "GATE artifact=$APK artifact_bytes=$APKB"
+          echo "GATE artifact_sha256=$(sha256sum "$APK" | cut -d' ' -f1)"
+          # بوابة الحجم: أصغر من ٢٠ ميجا = بناء ناقص، وأكبر من ١٫٦ جيجا = مش هيتثبت
+          if [ "$APKB" -lt 20000000 ] || [ "$APKB" -gt 1600000000 ]; then
+            echo "::endgroup::"; echo "::error::APK size out of bounds: $APKB bytes"; echo "GATE apk_size_ok=0"; exit 1
+          else echo "GATE apk_size_ok=1"; fi
+          echo "GATE unity=$(grep -m1 m_EditorVersion ProjectSettings/ProjectVersion.txt)"
+          # الـSDK على الـhost متمسوح في خطوة free disk، فالتوقيع بيتقرأ من صورة يونتي نفسها.
+          IMG=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -m1 'unityci/editor' || true)
+          echo "GATE sig_image=${IMG:-none}"
+          if [ -z "$IMG" ]; then echo "GATE signature_ok=unverified"; echo "GATE cleartext=unknown"; else
+          docker run --rm -v "$PWD/build:/b" "$IMG" bash -lc '
+            # 2027-01-02: BT كان بيفضل فاضي لما المسار مش موجود، فالسكربت كان بينفّذ "/apksigner"
+            # ويقول No such file. دلوقتي بيدوّر في كل المسارات المعروفة، ولو ملقاش بيقولها صريح.
+            BT=""
+            for _d in /opt/android/sdk/build-tools/* /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/build-tools/*; do
+              [ -d "$_d" ] && BT="$_d"
+            done
+            if [ -z "$BT" ]; then
+              _as=$(command -v apksigner 2>/dev/null || true)
+              [ -n "$_as" ] && BT=$(dirname "$_as")
+            fi
+            APK=$(find /b \( -name "*.apk" -o -name "*.aab" \) | head -1)
+            echo "BT=${BT:-none} ART=$APK"
+            # 2027-01-02 (تدقيق): مسارين منفصلين. الـAAB بيتقرا بـkeytool ومش محتاج
+            # apksigner — فشرط وجود apksigner ما يمنعوش. الـAPK هو اللي محتاج apksigner.
+            case "$APK" in
+              *.aab)
+                KT=$(command -v keytool || true)
+                if [ -z "$KT" ]; then echo "GATE signature_aab=unverified reason=no_keytool"; else
+                  if "$KT" -printcert -jarfile "$APK" > /dev/null 2>&1; then echo "GATE signature_aab=ok"; else echo "GATE signature_aab=unverified reason=keytool_failed"; fi
+                fi
+                ;;
+            esac
+            if [ -z "$BT" ] || [ ! -x "$BT/apksigner" ]; then
+              echo "GATE apksigner=missing searched=/opt/android/sdk/build-tools /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/build-tools PATH"
+              echo "GATE signature_ok=unverified"
+              exit 0
+            fi
+            echo "GATE apksigner=$BT/apksigner"
+            case "$APK" in
+              *.aab)
+                # 2027-01-02: الـAAB بيتوقّع بمفتاح الرفع وبيتقرا بالشهادة اللي جواه (keytool)،
+                # مش apksigner — apksigner بيشتغل على APK بس.
+                KT=$(command -v keytool || true)
+                if [ -z "$KT" ]; then echo "GATE aab_verify=keytool_missing"; echo "GATE signature_ok=unverified"; else
+                  "$KT" -printcert -jarfile "$APK" > /b/apksigner.txt 2>&1 || true
+                  head -6 /b/apksigner.txt
+                  grep -qiE "SHA256|SHA-256" /b/apksigner.txt && echo "GATE signature_ok=true" || echo "GATE signature_ok=false"
+                fi
+                ;;
+              *)
+                "$BT/apksigner" verify --print-certs "$APK" 2>&1 | tee /b/apksigner.txt | head -6
+                "$BT/apksigner" verify "$APK" >/dev/null 2>&1 && echo "GATE signature_ok=true" || echo "GATE signature_ok=false"
+                ;;
+            esac
+            # المانيفست من جوه الـAPK نفسه، مش من الريبو
+            case "$APK" in *.aab) CT=0 ;; *)
+            CT=$("$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" 2>/dev/null | grep -c -i usesCleartextTraffic)
+            if [ "${CT:-0}" -gt 0 ]; then echo "GATE cleartext=1"; else
+              CT2=$("$BT/aapt" dump xmltree "$APK" AndroidManifest.xml 2>/dev/null | grep -c -i usesCleartextTraffic)
+              if [ "${CT2:-0}" -gt 0 ]; then echo "GATE cleartext=1"; else echo "GATE cleartext=0"; fi
+            fi
+            "$BT/aapt2" dump badging "$APK" 2>/dev/null | grep -E "package:|sdkVersion|targetSdkVersion" | head -4
+            ;; esac
+          ' 2>&1 | tail -14 || echo "GATE signature_ok=unverified"
+          fi
+          # بوابة التوقيع الحقيقية: apksigner verify بيعدّي على مفتاح التصحيح برضه،
+          # فالمعيار هو بصمة شهادة التوقيع نفسها مقابل b6ae.
+          EXPECTED=b6ae5c98290230922dc2e36b5838436ab9db48d1156d42761430a78e1950ce09
+          # 2027-01-02: بيقرا الشهادة من جوه الملف — apksigner للـAPK، وkeytool للـAAB.
+          GOT=$(grep -aE "Signer #1 certificate SHA-256 digest|SHA256:" build/apksigner.txt 2>/dev/null \
+                | head -1 | sed -E 's/.*(digest:|SHA256:)[[:space:]]*//' | tr -d ':[:space:]' | tr 'A-F' 'a-f')
+          echo "GATE cert_sha256_expected=$EXPECTED"
+          echo "GATE cert_sha256_got=${GOT:-none}"
+          if [ "${GOT:-none}" != "$EXPECTED" ]; then
+            echo "GATE cert_fingerprint_match=0"
+            if [ "${GOT:-none}" = "none" ]; then
+              echo "::error::مقدرتش أقرا بصمة الشهادة من اللوج — التوقيع مش متحقق، والبناء مرفوض (expected $EXPECTED)"
+            else
+              echo "::error::توقيع الـAPK مش b6ae — البناء مرفوض (expected $EXPECTED got $GOT)"
+            fi
+            exit 1
+          fi
+          echo "GATE cert_fingerprint_match=1"
+          echo "::endgroup::"
+      # لو البناء مات تاني: دليل الـOOM من dmesg نفسه، مش استنتاج.
+      # المفتاح ممنوع يفضل على القرص ولا يدخل أي artifact — build/ بس اللي بيترفع
+      - name: امسح المفتاح
+        if: always()
+        run: |
+          set -euo pipefail
+          rm -f awlami.keystore awlami.keystore.* 2>/dev/null || sudo rm -f awlami.keystore 2>/dev/null || true
+          if [ -e awlami.keystore ]; then echo "GATE keystore_cleanup=FAIL"; exit 1; else echo "GATE keystore_cleanup=ok"; fi
+          echo "GATE keystore_in_build=$(find build -name '*.keystore' 2>/dev/null | wc -l)"
+
+      - name: memory report
+        if: always()
+        run: |
+          echo "::group::الذاكرة وdmesg"
+          free -h || true
+          sudo dmesg 2>/dev/null | grep -iE 'killed process|out of memory' | tail -20 || true
+          echo "GATE oom_lines=$(sudo dmesg 2>/dev/null | grep -ciE 'killed process|out of memory' || true)"
+          echo "::endgroup::"
+      - uses: actions/upload-artifact@v7
+        # 2027-01-02 (أمر المشرف): الـAPK مايتفقدش لو البوابة وقعت. البوابة تفضل تفشل زي ما هي،
+        # بس الملف بيترفع في كل الحالات.
+        if: always()
+        with:
+          name: build-Android-${{ matrix.label }}
+          if-no-files-found: warn
+          # الـAPK بس. اللوج بيتطبع مخفي في خطوة build errors وبيترفع مخفي في build-fail-log.
+          path: |
+            build/**/*.apk
+            build/**/*.aab
+
+      # حكم واحد واضح في آخر اللوج
+      - name: verdict
+        if: always()
+        run: |
+          set -euo pipefail
+          APK=$(find build -name '*.apk' 2>/dev/null | head -1)
+          B=$([ -n "$APK" ] && stat -c %s "$APK" || echo 0)
+          echo "=================================================="
+          echo "RESULT        : ${{ job.status }}"
+          echo "COMMIT        : ${{ github.sha }}"
+          echo "RUN           : ${{ github.run_number }}  (${{ github.run_id }})"
+          echo "APK           : ${APK:-none}  bytes=$B"
+          echo "SHA256        : $([ -n "$APK" ] && sha256sum "$APK" | cut -d' ' -f1 || echo none)"
+          echo "=================================================="
+
+  # بوابة الجهاز: نفس الكوميت على محاكي أندرويد. مفيش "شغال" من غير فريم من هنا.
+  # مقفولة افتراضيًا (input deviceTest) — المسار ده ميت مع يونتي 2022.3.
+  device:
+    needs: build
+    # متخطى افتراضيًا. السبب: يونتي 2022.3 بتقول إن x86_64 مدعوم على ChromeOS بس،
+    # وإن يونتي مش بتدعم محاكيات أندرويد أصلًا. تشغيله على محاكي = رنر محروق وBLOCKED
+    # مش نتيجة. الاختبار الحقيقي: APK arm64 على تليفون. مسار Firebase جاهز في
+    # ci/firebase-testlab.sh (محتاج حساب ومفاتيح وموافقة — مش متشغّل).
+    if: inputs.deviceTest == true && inputs.cleanup_only != true && inputs.exportType == 'androidPackage'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      - name: نزّل الـAPK من جوب البناء
+        uses: actions/download-artifact@v8
+        with:
+          name: build-Android-arm64
+          path: apk
+      - name: حدد الـAPK وطبع بصمته
+        id: apk
+        run: |
+          set -euo pipefail
+          APK=$(find apk -name '*.apk' | head -1)
+          [ -n "$APK" ] || { echo "::error::مفيش APK في artifact build-Android"; exit 1; }
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          echo "GATE device_apk=$APK bytes=$(stat -c %s "$APK") sha256=$(sha256sum "$APK" | cut -d' ' -f1)"
+          mkdir -p device
+
+      - name: enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: الجهاز — تركيب + فتح + فريمات + كراش
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: arm64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          emulator-boot-timeout: 1800
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -x
+            APK="${{ steps.apk.outputs.path }}"
+            echo "GATE device_abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')"
+            echo "GATE device_api=$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+
+            # ١) التركيب — الفشل هنا عيب في الـAPK نفسه
+            if adb install -r -t -g "$APK" > device/install.txt 2>&1; then
+              echo "GATE install=ok"
+            else
+              echo "GATE install=FAIL"; cat device/install.txt; echo "VERDICT BLOCKED install_failed"; exit 1
+            fi
+            echo "GATE versionName=$(adb shell dumpsys package com.awlamy.zone | grep -m1 versionName | tr -d '\r')"
+            echo "GATE versionCode=$(adb shell dumpsys package com.awlamy.zone | grep -m1 versionCode | tr -d '\r')"
+
+            # ٢) الفتح — واللحظة بتتسجل
+            adb logcat -c || true
+            adb shell am force-stop com.awlamy.zone || true
+            echo "GATE launch_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            adb shell monkey -p com.awlamy.zone -c android.intent.category.LAUNCHER 1 > device/launch.txt 2>&1 || true
+            sleep 120
+
+            # ٣) عايش ولا مات
+            PID=$(adb shell pidof com.awlamy.zone | tr -d '\r')
+            if [ -z "$PID" ]; then
+              echo "GATE process=dead"
+              adb logcat -d -b crash > device/crash.txt 2>&1 || true
+              adb logcat -d > device/logcat.txt 2>&1 || true
+              adb shell dumpsys dropbox --print > device/dropbox.txt 2>&1 || true
+              echo "VERDICT BLOCKED app_not_running"
+              exit 1
+            fi
+            echo "GATE process=alive pid=$PID"
+
+            # ٤) فريمات حقيقية — ٣ لحظات
+            for i in 1 2 3; do
+              adb exec-out screencap -p > "device/frame$i.png"
+              MEAN=$(convert "device/frame$i.png" -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null || echo 1)
+              echo "GATE frame$i bytes=$(stat -c %s "device/frame$i.png") gray_mean=$MEAN"
+              sleep 20
+            done
+
+            adb logcat -d > device/logcat.txt 2>&1 || true
+            echo "GATE errors=$(grep -acE 'FATAL EXCEPTION|AndroidRuntime|Unity.*Exception|CRASH' device/logcat.txt || true)"
+            grep -aE 'FATAL EXCEPTION|AndroidRuntime' device/logcat.txt | head -20 || true
+            # كراش من تطبيقنا بيفشّل الاختبار، مش سطر بيتطبع ويتعدى
+            FATAL_OURS=$(grep -a -A3 'FATAL EXCEPTION' device/logcat.txt | grep -c 'com\.awlamy\.zone' || true)
+            echo "GATE fatal_ours=${FATAL_OURS:-0}"
+            if [ "${FATAL_OURS:-0}" -gt 0 ]; then
+              echo "VERDICT BLOCKED app_crashed"
+              exit 1
+            fi
+            echo "GATE unity_version=$(grep -m1 -a 'Version:' device/logcat.txt || echo none)"
+
+      - name: الحكم
+        if: always()
+        run: |
+          set -euo pipefail
+          F=$(ls device/frame*.png 2>/dev/null | wc -l)
+          BLACK=0
+          for f in device/frame*.png; do
+            [ -f "$f" ] || continue
+            M=$(convert "$f" -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null || echo 1)
+            awk -v m="$M" 'BEGIN{exit !(m<0.02)}' && BLACK=$((BLACK+1))
+          done
+          echo "=================================================="
+          echo "RESULT   : ${{ job.status }}"
+          echo "COMMIT   : ${{ github.sha }}"
+          echo "FRAMES   : $F   BLACK: $BLACK"
+          echo "=================================================="
+          if [ "$F" -eq 0 ]; then echo "VERDICT BLOCKED no_frame"; exit 1; fi
+          if [ "$BLACK" -ge "$F" ]; then echo "VERDICT FAIL all_frames_black"; exit 1; fi
+          # 2027-01-02 (أمر المالك): لقطة مش سودة مش دليل إن اللعبة بتلعب.
+          # لازم علامات اللعب نفسها من logcat.
+          LC=device/logcat.txt
+          BOOT=$(grep -ac "AWLAMI_BOOT_OK" "$LC" 2>/dev/null || true)
+          PLAYER=$(grep -ac "AWLAMI_PLAYER_OK" "$LC" 2>/dev/null || true)
+          NET=$(grep -acE "AWLAMI_NET_OK|AWLAMI_NET_SKIP" "$LC" 2>/dev/null || true)
+          echo "MARKERS boot=$BOOT player=$PLAYER net=$NET"
+          if [ "${BOOT:-0}" -eq 0 ]; then echo "VERDICT FAIL no_boot_marker"; exit 1; fi
+          if [ "${PLAYER:-0}" -eq 0 ]; then echo "VERDICT FAIL no_player_marker"; exit 1; fi
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: device-frames
+          path: device/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # مزرعة البناء: بعد ما كل وظيفة تخلص، الأرقام بتتجمع في ملف واحد + صفحة موبايل.
+  # بيشتغل even لو البناء فشل — عشان الصفحة تقول اللي حصل مش تسكت.
+  farm-status:
+    name: farm-status
+    needs: [compile, plan, build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+          sparse-checkout: |
+            ci
+            gates
+      - name: نزّل مخرجات كل وظيفة
+        if: always()
+        uses: actions/download-artifact@v5
+        with:
+          path: build/artifacts
+      - name: بوابات المستشار بعد البناء (تقرير)
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p build
+          APK=$(find build/artifacts -name '*.apk' -print -quit 2>/dev/null || true)
+          echo "GATE farm_apk=${APK:-none}"
+          python3 gates/gates5.py . --evidence gates/deliverables.csv ${APK:+--apk "$APK"} 2>&1 | tee -a build/gates.log || true
+          python3 gates/gate.py . 2>&1 | tee -a build/gates.log || true
+          python3 gates/gates2.py . 2>&1 | tee -a build/gates.log || true
+      - name: اجمع الحالة
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -uo pipefail
+          mkdir -p build
+          curl -s -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" > build/jobs.json || echo '{"jobs":[]}' > build/jobs.json
+          curl -s -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/actions/runs/$RUN_ID/artifacts?per_page=100" > build/arts.json || echo '{"artifacts":[]}' > build/arts.json
+          python3 ci/farm_status.py --jobs build/jobs.json --arts build/arts.json \
+            --repo "$REPO" --run "$RUN_ID" --sha "$SHA" --artifacts-dir build/artifacts --out build
+          echo "FARM apk_count=$(python3 -c "import json;print(json.load(open('build/farm-status.json'))['apk_count'])")"
+      - name: ارفع أثر المزرعة
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: farm-status
+          path: |
+            build/farm-status.json
+            build/farm.html
+          if-no-files-found: warn
+          retention-days: 30
+
+  # ١٢ بوابة إصدار — كلها تمنع. مفيش SKIP بيتعدّى.
+  release-gate:
+    name: release-gate
+    needs: [compile, plan, build, device]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      # 2027-01-02: البوابات ١ و٣ و٤ و١٠ بتقرا Assets وProjectSettings وPackages،
+      # فالمستودع بيتنزّل كامل — الـsparse-checkout كان بيخلي البوابات تفشل بحق كذبة.
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: نزّل الأرتيفاكتس
+        if: always()
+        uses: actions/download-artifact@v5
+        with:
+          path: build/artifacts
+      - name: البوابات الاثنا عشر
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p build
+          APK=$(find build/artifacts -name '*.apk' -print -quit 2>/dev/null || true)
+          AAB=$(find build/artifacts -name '*.aab' -print -quit 2>/dev/null || true)
+          CLOG=$(find build/artifacts -name 'unity-builder.log' -print -quit 2>/dev/null || true)
+          LCAT=$(find build/artifacts -name 'logcat.txt' -print -quit 2>/dev/null || true)
+          echo "GATE inputs apk=${APK:-none} aab=${AAB:-none} compile_log=${CLOG:-none} logcat=${LCAT:-none}"
+          ART="${APK:-$AAB}"
+          RC=0
+          python3 gate/release_gates.py --root . \
+            ${ART:+--apk "$ART"} ${CLOG:+--compile-log "$CLOG"} ${LCAT:+--logcat "$LCAT"} \
+            --sha "$GITHUB_SHA" --out build/release-gates.json --fail || RC=$?
+          echo "GATE release_gates_exit=$RC"
+          # 2027-01-02 (تدقيق): الـecho كان بيبلع كود الخروج فالخطوة بتنجح حتى لو البوابات فشلت.
+          exit "$RC"
+      - name: ارفع تقرير البوابات
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-gates
+          path: |
+            build/release-gates.json
+            build/ARTIFACT.json
+          if-no-files-found: warn
+          retention-days: 30
