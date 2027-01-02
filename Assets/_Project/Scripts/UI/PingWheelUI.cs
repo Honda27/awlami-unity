@@ -42,7 +42,7 @@ namespace Awlamy.UI
         Vector3 _worldPoint;
         int _picked = -1;
         bool _open;
-        Camera _cachedCam;   // 2027-01-02: Camera.main كل فريم كان تخصيص + بحث
+        Camera _cachedCam;   // 2027-01-02: الكاميرا الرئيسية كانت بتتبحث كل فريم
         static readonly Color AlertColor = new Color(1f, 0.24f, 0.24f);
 
         public bool IsOpen => _open;

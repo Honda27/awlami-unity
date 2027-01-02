@@ -43,7 +43,6 @@ namespace Awlamy.Core
         {
             // ٣. ضبط الحركة — الحركة بتتقاس على اللي في المشهد، فلازم بعد ما المشهد يجهز
             MovementTuning.ApplyToAll();
-            Debug.Log("BOOT movement_tuning applied=1");
         }
 
         IEnumerator LootContainerRoutine()
@@ -55,12 +54,11 @@ namespace Awlamy.Core
                 waited += 1f;
                 yield return new WaitForSeconds(1f);
             }
-            if (!NetworkServer.active) { Debug.Log("BOOT lootcontainer SKIP :: مفيش سيرفر"); yield break; }
 
             var nm = NetworkManager.singleton;
             if (nm == null || nm.startPositions == null || nm.startPositions.Count == 0)
             {
-                Debug.Log("BOOT lootcontainer SKIP :: مفيش startPositions في المشهد");
+                Debug.Log("BOOT lootcontainer SKIP :: مفيش سيرفر أو مفيش startPositions");
                 yield break;
             }
 
@@ -92,7 +90,7 @@ namespace Awlamy.Core
             }
 
             if (!NetworkServer.active) { Debug.Log("BOOT deathbox SKIP :: مفيش سيرفر"); yield break; }
-            if (DeathBoxSpawner.Instance != null) { Debug.Log("BOOT deathbox already=1"); yield break; }
+            if (DeathBoxSpawner.Instance != null) yield break;
 
             var go = new GameObject("DeathBoxSpawner");
             go.AddComponent<NetworkIdentity>();
