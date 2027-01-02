@@ -17,6 +17,7 @@ using System.Collections;
 using Nakama;
 using Awlamy.Net;
 using UnityEngine;
+using System.Linq;
 
 namespace Awlamy.Core
 {
@@ -58,8 +59,8 @@ namespace Awlamy.Core
                 yield break;
             }
 
-            var objs = task.Result?.Objects;
-            if (objs == null || objs.Length == 0)
+            var objs = task.Result?.Objects?.ToList();
+            if (objs == null || objs.Count == 0)
             {
                 Debug.Log("UPDATE_SKIP :: مفيش رقم نسخة على السيرفر — المحلي " + Application.version);
                 yield break;

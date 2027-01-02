@@ -15,6 +15,7 @@ using System.Collections;
 using Awlamy.Net;
 using Nakama;
 using UnityEngine;
+using System.Linq;
 
 /// <summary>حفظ اللاعب على ناكاما. العميل بيقرا، والكتابة كلها على السيرفر.</summary>
 public class DataService : IDataService
@@ -96,8 +97,8 @@ public class DataService : IDataService
             yield break;
         }
 
-        var objects = task.Result?.Objects;
-        if (objects == null || objects.Length == 0)
+        var objects = task.Result?.Objects?.ToList();
+        if (objects == null || objects.Count == 0)
         {
             // مفيش حفظ سابق — مش خطأ. اللاعب الجديد بيبدأ من صفر.
             Current = null;
