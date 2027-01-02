@@ -47,6 +47,13 @@ public abstract class WeaponBase : MonoBehaviour
     [Tooltip("معرّف السلاح في WeaponCatalog (akm · m416 · sniper …). سيب فاضي = أرقام مكتوبة بالإيد.")]
     public string catalogId = "";
 
+    // ── أساس الإحصاءات (٢ يناير): المرفقات بتعدّل فوق الأساس ده مش فوق نفسه ──
+    // BaseX = القيمة اللي اتظبطت في Init/الكتالوج. المرفق بيحسب من هنا كل مرة،
+    // فتركيب مرفقين ورا بعض ما يضاعفش التأثير تراكميًا.
+    [HideInInspector] public float BaseRecoilKick;
+    [HideInInspector] public float BaseSpread;
+    [HideInInspector] public int BaseMagSize = 1;
+
     [Header("References")]
     [SerializeField] protected Transform _firePoint;
     [SerializeField] protected ParticleSystem _muzzleFlash;
@@ -115,6 +122,9 @@ public abstract class WeaponBase : MonoBehaviour
             else Debug.Log($"WEAPON_CATALOG_MISS id={catalogId} object={name}");
         }
         _currentAmmo = MagSize;
+        BaseRecoilKick = RecoilKick;
+        BaseSpread = Spread;
+        BaseMagSize = MagSize;
         if (_netFire == null) _netFire = GetComponent<NetworkWeaponFire>();
         if (_netFire != null && NetworkServer.active) _netFire.ServerSetMag(MagSize);
     }
@@ -162,6 +172,9 @@ public abstract class WeaponBase : MonoBehaviour
         _isReloading = true;
         yield return new WaitForSeconds(ReloadTime);
         _currentAmmo = MagSize;
+        BaseRecoilKick = RecoilKick;
+        BaseSpread = Spread;
+        BaseMagSize = MagSize;
         _isReloading = false;
         EventBus.AmmoChanged(_currentAmmo, MagSize);
     }

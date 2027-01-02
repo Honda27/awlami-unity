@@ -37,6 +37,49 @@ public class NetworkWeaponFire : NetworkBehaviour
     [Header("ذخيرة السيرفر")]
     [SyncVar(hook = nameof(OnServerAmmoChanged))] private int _serverAmmo = -1;   // ‎-1 = مش متظبط → السلوك القديم
 
+    // ── المرفقات (٢ يناير): الحالة الرسمية هنا لأن WeaponBase مونوبيهيفيور ──
+    [Header("المرفقات")]
+    [SyncVar(hook = nameof(OnAttachmentsChanged))] private string _attachments = "";
+
+    /// <summary>«slot:id;slot:id» — فاضي = مفيش مرفقات.</summary>
+    public string Attachments => _attachments;
+
+    [Server]
+    public void ServerEquipAttachment(AttachmentSlot slot, string id, float recoilMul = 1f, float spreadMul = 1f, int magAdd = 0, float aimFov = 0f)
+    {
+        var spec = new AttachmentSpec { Slot = slot, Id = id, RecoilMul = recoilMul, SpreadMul = spreadMul, MagAdd = magAdd, AimFovSet = aimFov };
+        ApplyAttachment(spec);
+        _attachments = BuildCsv();
+        Debug.Log($"ATTACH_SERVER netId={netId} slot={slot} id={id} csv={_attachments}");
+    }
+
+    [Server]
+    public void ServerClearAttachment(AttachmentSlot slot)
+    {
+        var wa = GetComponent<WeaponAttachment>();
+        if (wa != null) wa.Unmount(slot);
+        _attachments = BuildCsv();
+    }
+
+    private string BuildCsv()
+    {
+        var wa = GetComponent<WeaponAttachment>();
+        return wa != null ? wa.ToCsv() : _attachments;
+    }
+
+    private void ApplyAttachment(AttachmentSpec spec)
+    {
+        var wa = GetComponent<WeaponAttachment>();
+        if (wa == null) { Debug.LogWarning($"ATTACH_SOCKET_MISS slot={spec.Slot} id={spec.Id} reason=no_component netId={netId}"); return; }
+        if (!wa.Mount(spec)) return;          // السوكِت الغايب بيطبع سطره جوه Mount
+    }
+
+    private void OnAttachmentsChanged(string oldValue, string newValue)
+    {
+        if (isServer) return;
+        Debug.Log($"ATTACH_SYNC netId={netId} csv={newValue}");
+    }
+
     /// <summary>عدد الطلقات الرسمي. ‎-1 يعني السلاح ما بلّغش السيرفر لسه.</summary>
     public int ServerAmmo => _serverAmmo;
     public bool HasServerAmmo => _serverAmmo >= 0;
