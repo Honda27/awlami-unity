@@ -117,22 +117,25 @@ public class DataService : IDataService
 
     // ── نتيجة الماتش — على السيرفر ─────────────────────────────────
     public void UpdateScoreAfterMatch(string playerId, string matchId, int kills, int deaths, int score, bool won,
+                                      int place, int minutes,
                                       Action onSuccess, Action onFail)
     {
         if (!Ready(onFail)) return;
         if (string.IsNullOrEmpty(matchId))
             Debug.Log("DATA_SCORE_WARN :: مفيش رقم ماتش — حماية التكرار بقت نافذة ٣٠ ثانية بس");
 
-        _provider.StartCoroutine(ScoreRoutine(playerId, matchId, kills, deaths, score, won, onSuccess, onFail));
+        _provider.StartCoroutine(ScoreRoutine(playerId, matchId, kills, deaths, score, won, place, minutes, onSuccess, onFail));
     }
 
     IEnumerator ScoreRoutine(string playerId, string matchId, int kills, int deaths, int score, bool won,
+                             int place, int minutes,
                              Action onSuccess, Action onFail)
     {
         var payload = JsonUtility.ToJson(new ScoreRequest
         {
             playerId = playerId, matchId = matchId,
-            kills = kills, deaths = deaths, score = score, won = won
+            kills = kills, deaths = deaths, score = score, won = won,
+            place = place, minutes = minutes
         });
 
         var task = _provider.Client.RpcAsync(_provider.Session, RpcScore, payload);
@@ -193,6 +196,7 @@ public class DataService : IDataService
     {
         public string playerId; public string matchId;
         public int kills; public int deaths; public int score; public bool won;
+        public int place; public int minutes;   // 2027-01-02: السيرفر بيرفض التقرير من غيرهم
     }
     [Serializable]
     class ScoreReply

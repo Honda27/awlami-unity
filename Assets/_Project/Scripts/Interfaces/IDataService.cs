@@ -16,6 +16,9 @@ public interface IDataService
     /// تقرير نتيجة ماتش. <paramref name="matchId"/> إجباري عمليًا:
     /// من غيره حماية التكرار على السيرفر بتبقى نافذة ٣٠ ثانية بس.
     /// </summary>
+    /// <param name="place">المركز وقت النهاية — من ١ لـ١٠٠. برّه المدى = السيرفر يرفض الماتش كله.</param>
+    /// <param name="minutes">مدة الماتش بالدقايق — من ٠ لـ٣٠. برّه المدى = رفض.</param>
     void UpdateScoreAfterMatch(string playerId, string matchId, int kills, int deaths, int score, bool won,
+                               int place, int minutes,
                                Action onSuccess, Action onFail);
 }
