@@ -56,13 +56,21 @@ namespace Awlamy.BattleRoyale.DeathBox
 
             Vector3 pos = identity.transform.position;
 
-            // المحتوى: اللي في الحقيبة. الحقيبة دلوقتي واحدة عامة (عيب مسجّل) —
-            // فلحد ما تبقى لكل لاعب، ده اللي بنقدر ناخده.
+            // 2027-01-02: محتوى الصندوق من حقيبة اللي مات بالظبط — مش الحقيبة المحلية.
+            // الحقيبة بقت NetworkBehaviour على اللاعب، فالسيرفر بيوصلها من الـnetId بتاعه.
             List<InventoryCore.Slot> contents = null;
             try
             {
-                if (Awlamy.UI.AwlamyInventoryBoot.Core != null)
-                    contents = Awlamy.UI.AwlamyInventoryBoot.Core.DrainAll();
+                var victimInv = identity.GetComponent<Awlamy.Loot.PlayerInventory>();
+                if (victimInv != null && victimInv.Core != null)
+                {
+                    contents = victimInv.Core.DrainAll();
+                    Debug.Log($"DBOXSPAWN_INV victim={victimId} items={(contents == null ? 0 : contents.Count)}");
+                }
+                else
+                {
+                    Debug.Log($"DBOXSPAWN_SKIP reason=no_player_inventory victim={victimId}");
+                }
             }
             catch (System.Exception e) { Debug.Log($"DBOXSPAWN_SKIP reason=inventory {e.GetType().Name}"); }
 
