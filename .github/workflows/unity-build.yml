@@ -293,6 +293,18 @@ jobs:
           key: bee-Android-v3-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
             bee-Android-v3-${{ runner.os }}-
+      # رقم النسخة: مدخل صريح، وإلا ٣٠٠ + رقم الرن.
+      # الحساب في شل لأن تعبيرات جيتهاب مفيهاش جمع.
+      - name: رقم النسخة
+        id: vc
+        if: inputs.cleanup_only != true
+        run: |
+          set -uo pipefail
+          IN="${{ inputs.androidVersionCode }}"
+          if [ -n "$IN" ]; then CODE="$IN"; else CODE=$((300 + ${{ github.run_number }})); fi
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "GATE version_code=$CODE source=$([ -n "$IN" ] && echo input || echo run_number)"
+
       # فحص مبكر: المفتاح ناقص = فشل في أول دقيقة، مش بعد ٣٤ دقيقة.
       - name: فحص المفتاح قبل البناء
         if: inputs.cleanup_only != true
@@ -349,7 +361,7 @@ jobs:
           # الفاضي = 300 + رقم الرن (المنشور على تليفونه 306، فـ18 كان بيرفض التحديث).
           customParameters: >-
             -logFile /github/workspace/build/unity-editor.log
-            -awlamiVersionCode ${{ inputs.androidVersionCode || 300 + github.run_number }}
+            -awlamiVersionCode ${{ steps.vc.outputs.code }}
             -awlamiTargetArch ${{ matrix.arch }}
           androidExportType: ${{ inputs.exportType }}
           # رمز التنقيح بيتشال: أرتفاكت أصغر وقرص أرحم (مفيش كود لعبة اتغير)
