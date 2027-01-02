@@ -1,0 +1,77 @@
+# 2027-01-02 (أمر المالك): أمن الكود — CodeQL + فحص أسرار + مراجعة اعتماديات.
+# كل جوب مستقل ومش بيوقف أي جوب بناء. مفيش صلاحيات كتابة غير اللي الأكشن محتاجه.
+name: security
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    name: codeql-csharp
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    # مش حاجز: تقرير أمني، مش بوابة بناء.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        timeout-minutes: 10
+      - uses: github/codeql-action/init@v4
+        timeout-minutes: 15
+        with:
+          languages: csharp
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4
+        timeout-minutes: 25
+        with:
+          category: "/language:csharp"
+
+  secrets:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        timeout-minutes: 10
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        timeout-minutes: 10
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  deps:
+    name: dependency-review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        timeout-minutes: 10
+      - uses: actions/dependency-review-action@v5
+        timeout-minutes: 10
+        with:
+          fail-on-severity: high
