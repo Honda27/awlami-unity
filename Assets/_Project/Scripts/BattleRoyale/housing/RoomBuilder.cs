@@ -36,7 +36,11 @@ namespace Awlamy.BattleRoyale.Housing
         [SerializeField] bool _placeDemoFurniture = false;
 
         public Transform Floor { get; private set; }
+<<<<<<< HEAD
         public float FloorSize { get { return _size; } }
+=======
+        public float FloorSize => _size;
+>>>>>>> feat/ui-rule-landscape
         public Vector3 SpawnPoint => transform.position + new Vector3(0f, 0.1f, 0f);
 
         readonly List<GameObject> _built = new List<GameObject>();

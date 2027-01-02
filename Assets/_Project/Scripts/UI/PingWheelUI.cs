@@ -76,7 +76,8 @@ namespace Awlamy.UI
 
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1080f, 1920f);
+            scaler.referenceResolution = new Vector2(844f, 390f);
+            scaler.matchWidthOrHeight = 0.5f;   // ٢ يناير: قاعدة واحدة لكل Canvas — كانت 1080×1920 بلا match
 
             _root = canvasGo.GetComponent<RectTransform>();
             _root.anchorMin = Vector2.zero;

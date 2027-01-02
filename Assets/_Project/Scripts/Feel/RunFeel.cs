@@ -30,7 +30,11 @@ namespace Awlamy.Feel
             _walkSpeed = Awlamy.Player.MovementTuning.WalkSpeed;
             _runSpeed = Awlamy.Player.MovementTuning.SprintSpeed;
             _cc = GetComponent<CharacterController>();
+<<<<<<< HEAD
             Mark.Line("RUNFEEL_READY cc=" + (_cc != null) + " walk=" + _walkSpeed.ToString("F2") + " run=" + _runSpeed.ToString("F2"));
+=======
+            Mark.I("RUNFEEL_READY cc=" + (_cc != null) + " walk=" + _walkSpeed.ToString("F2") + " run=" + _runSpeed.ToString("F2"));
+>>>>>>> feat/ui-rule-landscape
         }
 
         public float CurrentSpeed => _current;

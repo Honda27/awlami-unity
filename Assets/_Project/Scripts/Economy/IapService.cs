@@ -83,27 +83,47 @@ namespace Awlamy.Economy
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Ready()
         {
+<<<<<<< HEAD
             Mark.Line($"IAP_READY products={Products.Count} bridge={(StoreBridge == null ? "none" : "set")}");
+=======
+            Mark.I($"IAP_READY products={Products.Count} bridge={(StoreBridge == null ? "none" : "set")}");
+>>>>>>> feat/ui-rule-landscape
         }
 
         // ── الشراء ───────────────────────────────────────────────────
         public static void Purchase(string productId, Action<bool, string> done)
         {
             var p = Get(productId);
+<<<<<<< HEAD
             if (p == null) { Mark.Line($"IAP_REJECT reason=unknown_product id={productId}"); done?.Invoke(false, "unknown_product"); return; }
 
             if (StoreBridge == null)
             {
                 Mark.Line($"IAP_NO_STORE id={p.Id} :: مفيش جسر متجر — الشراء مش موصول");
+=======
+            if (p == null) { Mark.I($"IAP_REJECT reason=unknown_product id={productId}"); done?.Invoke(false, "unknown_product"); return; }
+
+            if (StoreBridge == null)
+            {
+                Mark.I($"IAP_NO_STORE id={p.Id} :: مفيش جسر متجر — الشراء مش موصول");
+>>>>>>> feat/ui-rule-landscape
                 done?.Invoke(false, "no_store");
                 return;
             }
 
+<<<<<<< HEAD
             Mark.Line($"IAP_PURCHASE id={p.Id} coins={p.Coins} usd={p.UsdPrice}");
 
             StoreBridge(p.Id, (ok, receipt, tx) =>
             {
                 if (!ok) { Mark.Line($"IAP_REJECT reason=store id={p.Id}"); done?.Invoke(false, "store_failed"); return; }
+=======
+            Mark.I($"IAP_PURCHASE id={p.Id} coins={p.Coins} usd={p.UsdPrice}");
+
+            StoreBridge(p.Id, (ok, receipt, tx) =>
+            {
+                if (!ok) { Mark.I($"IAP_REJECT reason=store id={p.Id}"); done?.Invoke(false, "store_failed"); return; }
+>>>>>>> feat/ui-rule-landscape
                 SendReceiptToServer(p.Id, receipt, tx, done);
             });
         }
@@ -113,7 +133,11 @@ namespace Awlamy.Economy
         {
             if (string.IsNullOrEmpty(receipt) || string.IsNullOrEmpty(transactionId))
             {
+<<<<<<< HEAD
                 Mark.Line($"IAP_REJECT reason=empty_receipt product={productId}");
+=======
+                Mark.I($"IAP_REJECT reason=empty_receipt product={productId}");
+>>>>>>> feat/ui-rule-landscape
                 done?.Invoke(false, "empty_receipt");
                 return;
             }
@@ -121,7 +145,11 @@ namespace Awlamy.Economy
             var provider = UnityEngine.Object.FindFirstObjectByType<NakamaLobbyProvider>();
             if (provider == null || provider.Client == null || provider.Session == null)
             {
+<<<<<<< HEAD
                 Mark.Line("IAP_REJECT reason=no_connection");
+=======
+                Mark.I("IAP_REJECT reason=no_connection");
+>>>>>>> feat/ui-rule-landscape
                 done?.Invoke(false, "no_connection");
                 return;
             }
@@ -140,7 +168,11 @@ namespace Awlamy.Economy
 
             if (task.IsFaulted)
             {
+<<<<<<< HEAD
                 Mark.Line("IAP_REJECT reason=rpc_fault " + task.Exception?.GetBaseException().Message);
+=======
+                Mark.I("IAP_REJECT reason=rpc_fault " + task.Exception?.GetBaseException().Message);
+>>>>>>> feat/ui-rule-landscape
                 done?.Invoke(false, "rpc_fault");
                 yield break;
             }
@@ -153,10 +185,17 @@ namespace Awlamy.Economy
             }
             catch { }
 
+<<<<<<< HEAD
             if (r == null) { Mark.Line("IAP_REJECT reason=bad_reply"); done?.Invoke(false, "bad_reply"); yield break; }
             if (!r.Ok) { Mark.Line($"IAP_REJECT reason=server err={r.Err} balance={r.Balance}"); done?.Invoke(false, r.Err ?? "denied"); yield break; }
 
             Mark.Line($"IAP_GRANT product={productId} coins={r.Granted} balance={r.Balance} tx={transactionId}");
+=======
+            if (r == null) { Mark.I("IAP_REJECT reason=bad_reply"); done?.Invoke(false, "bad_reply"); yield break; }
+            if (!r.Ok) { Mark.I($"IAP_REJECT reason=server err={r.Err} balance={r.Balance}"); done?.Invoke(false, r.Err ?? "denied"); yield break; }
+
+            Mark.I($"IAP_GRANT product={productId} coins={r.Granted} balance={r.Balance} tx={transactionId}");
+>>>>>>> feat/ui-rule-landscape
             done?.Invoke(true, null);
         }
 

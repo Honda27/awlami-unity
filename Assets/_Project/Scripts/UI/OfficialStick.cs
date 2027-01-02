@@ -62,7 +62,8 @@ public sealed class OfficialStick : MonoBehaviour
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         var sc = canvasGo.GetComponent<CanvasScaler>();
         sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        sc.referenceResolution = new Vector2(1080f, 1920f);
+        sc.referenceResolution = new Vector2(844f, 390f);
+        sc.matchWidthOrHeight = 0.5f;   // قاعدة المشروع: مرجع 844×390 · مطابقة مزيج
 
         // الخلفية (منطقة اللمس)
         var bg = new GameObject("StickArea", typeof(Image), typeof(OnScreenStick));

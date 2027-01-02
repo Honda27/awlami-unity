@@ -109,6 +109,7 @@ namespace Awlamy.World
             var renderer = _ps.GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
             renderer.material = new Material(Shader.Find("Sprites/Default")) { name = "SandMat" };
+            // سطر SAND_READY واحد بس — موجود في Awake (الدمج كان جاب نسختين)
         }
 
         void Update()
@@ -150,5 +151,7 @@ namespace Awlamy.World
                 if (psm != null && psm.isLocalPlayer) { _target = psm.transform; return; }
             }
         }
+
+        public bool IsOn { get { return _on; } }
     }
 }

@@ -63,7 +63,7 @@ namespace Awlamy.BattleRoyale.Progression
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(844f, 390f);
-            scaler.matchWidthOrHeight = 1f;
+            scaler.matchWidthOrHeight = 0.5f;
 
             // رقم المستوى
             var lvlGo = new GameObject("Level", typeof(RectTransform));

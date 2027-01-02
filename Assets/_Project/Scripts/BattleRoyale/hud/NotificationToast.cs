@@ -66,7 +66,7 @@ namespace Awlamy.BattleRoyale.Hud
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(844f, 390f);
-            scaler.matchWidthOrHeight = 1f;
+            scaler.matchWidthOrHeight = 0.5f;
 
             var rootGo = new GameObject("Stack", typeof(RectTransform));
             rootGo.transform.SetParent(canvasGo.transform, false);

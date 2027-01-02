@@ -13,7 +13,8 @@ import sys, os, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 GODOT = ["g_input.py", "g_shadow.py", "g_tex.py", "g_tex_import.py", "g_size.py", "g_perf.py", "g_texdup.py", "g_imports.py", "a_apk.py"]
-UNITY = ["u_input.py", "u_quality.py", "u_compile.py", "u_scene.py", "u_assets.py", "u_size.py", "u_gradle.py", "u_eos.py", "u_perf.py"]
+UNITY = ["u_input.py", "u_quality.py", "u_compile.py", "u_scene.py", "u_assets.py", "u_size.py", "u_gradle.py", "u_eos.py", "u_perf.py",
+         "u_ci_extra.py"]
 
 def run(g, root, extra):
     cmd = [sys.executable, os.path.join(HERE, g), "--root", root] + extra.get(g, [])

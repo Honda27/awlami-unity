@@ -60,7 +60,11 @@ public class LeaderboardService : ILeaderboardService
             {
                 // الترتيب من السيرفر. العدّاد المحلي احتياطي بس لو السيرفر رجّع صفر.
                 long rank; bool rankOk = long.TryParse(r.Rank, out rank);
+<<<<<<< HEAD
                 if (!rankOk) { rank = -1; Mark.Line("GATE lb_bad_rank=" + (r.Rank ?? "null")); }
+=======
+                if (!rankOk) { rank = -1; Mark.I("GATE lb_bad_rank=" + (r.Rank ?? "null")); }
+>>>>>>> feat/ui-rule-landscape
                 int score; int.TryParse(r.Score, out score);
                 list.Add(new LeaderboardEntry
                 {

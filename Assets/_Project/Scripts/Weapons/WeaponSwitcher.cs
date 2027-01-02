@@ -30,7 +30,11 @@ public class WeaponSwitcher : NetworkBehaviour
     public override void OnStartServer()
     {
         EnsureWeapons();
+<<<<<<< HEAD
         Mark.Line($"WEAPON_SERVER_READY count={Count}");
+=======
+        Mark.I($"WEAPON_SERVER_READY count={Count}");
+>>>>>>> feat/ui-rule-landscape
     }
 
     public override void OnStartClient()
