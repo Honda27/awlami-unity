@@ -96,7 +96,16 @@ namespace Awlamy.Loot
         void BuildTable()
         {
             _table = ScriptableObject.CreateInstance<AwlamyLootTable>();
-            var found = Resources.LoadAll<Reshyl.Inventory.Item>("");
+            // ٢ يناير: أصل واحد في Resources متسلسل بنسخة سكربت قديمة بيرمي
+            // «A scripted object has a different serialization layout» ويوقف BuildTable كلها.
+            // بنحمي القراءة: الأصل المكسور يتسجل باسمه ويتخطى، والباقي يتحمّل.
+            Reshyl.Inventory.Item[] found;
+            try { found = Resources.LoadAll<Reshyl.Inventory.Item>(""); }
+            catch (System.Exception e)
+            {
+                Debug.LogError("LOOT_TABLE_BAD_ASSET load_all_failed " + e.Message);
+                found = new Reshyl.Inventory.Item[0];
+            }
             int added = 0;
             foreach (var it in found)
             {

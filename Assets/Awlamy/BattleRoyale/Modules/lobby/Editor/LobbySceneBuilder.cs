@@ -77,7 +77,7 @@ namespace Awlamy.BattleRoyale.Lobby.EditorTools
             var root = canvasGo.transform;
 
             // عنوان
-            var title = MakeText(root, "Title", "AWLAMY ZONE", 32, Text);
+            var title = MakeText(root, "Title", "أولامي زون", 32, Text);
             Place(title.rectTransform, new Vector2(0, 150), new Vector2(420, 48));
 
             // رقم الرصيد الوحيد — بيبدأ «…» (حالة تحميل) مش صفر
@@ -93,8 +93,8 @@ namespace Awlamy.BattleRoyale.Lobby.EditorTools
             var address = MakeInput(root, "Address", "127.0.0.1", new Vector2(0, 40), new Vector2(260, TOUCH_MIN));
 
             // HOST / JOIN — كل واحد ١٥٠×٦٠ (أكبر من ٤٤)
-            var host = MakeButton(root, "HostButton", "HOST", new Vector2(-170, -40), new Vector2(BTN_W, BTN_H), Primary, PrimaryDim);
-            var join = MakeButton(root, "JoinButton", "JOIN", new Vector2(170, -40), new Vector2(BTN_W, BTN_H), Surface, Disabled);
+            var host = MakeButton(root, "HostButton", "استضافة", new Vector2(-170, -40), new Vector2(BTN_W, BTN_H), Primary, PrimaryDim);
+            var join = MakeButton(root, "JoinButton", "انضمام", new Vector2(170, -40), new Vector2(BTN_W, BTN_H), Surface, Disabled);
 
             // START — ٢٩٨×٦٠ بأربع حالات
             var start = MakeButton(root, "StartButton", "START MATCH", new Vector2(0, -130), new Vector2(START_W, START_H), Primary, PrimaryDim);

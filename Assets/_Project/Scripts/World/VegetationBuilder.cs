@@ -198,14 +198,36 @@ public class VegetationBuilder : MonoBehaviour
             if (d > range + 100f) continue;
 
             if (cell.Trunks.Count > 0)
-                Graphics.DrawMeshInstanced(_trunkMesh, 0, _trunkMat, cell.TrunkArray, cell.Trunks.Count,
-                    null, UnityEngine.Rendering.ShadowCastingMode.On, true);
+                DrawSafe(_trunkMesh, _trunkMat, cell.TrunkArray, cell.Trunks.Count,
+                    UnityEngine.Rendering.ShadowCastingMode.On);
             if (cell.Foliage.Count > 0)
-                Graphics.DrawMeshInstanced(_foliageMesh, 0, _foliageMat, cell.FoliageArray, cell.Foliage.Count,
-                    null, UnityEngine.Rendering.ShadowCastingMode.On, true);
+                DrawSafe(_foliageMesh, _foliageMat, cell.FoliageArray, cell.Foliage.Count,
+                    UnityEngine.Rendering.ShadowCastingMode.On);
             if (cell.Rocks.Count > 0)
-                Graphics.DrawMeshInstanced(_rockMesh, 0, _rockMat, cell.RockArray, cell.Rocks.Count,
-                    null, UnityEngine.Rendering.ShadowCastingMode.Off, true);
+                DrawSafe(_rockMesh, _rockMat, cell.RockArray, cell.Rocks.Count,
+                    UnityEngine.Rendering.ShadowCastingMode.Off);
+        }
+    }
+
+    /// <summary>
+    /// ٢ يناير: DrawMeshInstanced بيرمي InvalidOperationException لو المادة مش مفعّل عليها
+    /// Enable GPU Instancing — وده حصل ٤٥١ مرة على الجهاز. بنظبط العلم هنا مرة لكل مادة،
+    /// ولو لسه بيرمي بنسقط لـDrawMesh عادي بدل ما الاستثناء يوقّع الرسم.
+    /// </summary>
+    static void DrawSafe(Mesh mesh, Material mat, Matrix4x4[] batch, int count,
+                         UnityEngine.Rendering.ShadowCastingMode shadows)
+    {
+        if (mesh == null || mat == null || batch == null || count <= 0) return;
+        if (!mat.enableInstancing) mat.enableInstancing = true;
+        try
+        {
+            Graphics.DrawMeshInstanced(mesh, 0, mat, batch, count, null, shadows, true);
+        }
+        catch (System.InvalidOperationException)
+        {
+            for (int i = 0; i < count && i < batch.Length; i++)
+                Graphics.DrawMesh(mesh, batch[i], mat, 0, null, 0, null, shadows, true);
+            Debug.Log("VEG_INSTANCING fallback=DrawMesh mat=" + mat.name + " count=" + count);
         }
     }
 
