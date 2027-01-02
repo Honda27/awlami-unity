@@ -95,7 +95,7 @@ public static class PackageWiring
     static void WireLocalization()
     {
         var les = FindType("UnityEditor.Localization.LocalizationEditorSettings");
-        if (les == null) { FailRaw("localization :: LocalizationEditorSettings مش موجودة"); return; }
+        if (les == null) { Skip("localization", "الباكدج مش مركّب — الخطوة مقفولة"); return; }
 
         EnsureFolder("Assets/Localization");
         EnsureFolder("Assets/Localization/StringTables");
@@ -134,7 +134,7 @@ public static class PackageWiring
     static void WirePurchasing()
     {
         var cat = FindType("UnityEngine.Purchasing.ProductCatalog");
-        if (cat == null) { FailRaw("purchasing :: ProductCatalog مش موجودة"); return; }
+        if (cat == null) { Skip("purchasing", "الباكدج مش مركّب — الخطوة مقفولة"); return; }
 
         var load = FindMethod(cat, "LoadDefaultCatalog", 0);
         object catalog = null;
