@@ -58,12 +58,13 @@ public class LeaderboardService : ILeaderboardService
             foreach (var r in records)
             {
                 // الترتيب من السيرفر. العدّاد المحلي احتياطي بس لو السيرفر رجّع صفر.
-                long rank = r.Rank;
+                long rank; long.TryParse(r.Rank, out rank);
+                int score; int.TryParse(r.Score, out score);
                 list.Add(new LeaderboardEntry
                 {
                     PlayerId = r.OwnerId,
                     PlayerName = string.IsNullOrEmpty(r.Username) ? "لاعب" : r.Username,
-                    Score = r.Score,
+                    Score = score,
                     TotalKills = ReadKills(r.Metadata),
                     Rank = rank > 0 ? (int)rank : fallback,
                 });
