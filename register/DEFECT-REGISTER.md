@@ -784,3 +784,17 @@ grep -rn "ClassName" Assets --include=*.cs --include=*.unity --include=*.asset |
 | `.ulf` مع رنز متزامنة | 53242502863 · 53242126625 · 53242466304 | فشل — المقعد مشغول (مش عيب الـulf) |
 
 القاعدة: **الـ`.ulf` أساسي** · الطابور `unity-license` · `return license` بـ`if: always()`. لو الـ`.ulf` فشل **مع** الاتنين دول، الحل الوحيد `UNITY_SERIAL`.
+
+### سطور الرنز (تكملة ٣)
+
+| الرن | الكوميت | النتيجة | السبب المقيس |
+|---|---|---|---|
+| 53242126625 | 51748c4 | فشل — `unity build` | رخصة: `No valid Unity Editor license` · `cs_total=0` |
+| 53242466304 | 58f14b7 | فشل — `unity build` | رخصة · `cs_total=0` |
+| 53242502863 | compile/iap 26d5eb4 | فشل — `unity build` | رخصة · `cs_total=0` · `IapService` ما اترجمش |
+| 53242830004 | c29abf6 | فشل — `unity build` | رخصة · `cs_total=0` |
+| 53243606563 | 96245c6 | فشل — `unity build` | رخصة |
+| 53244006656 | 31aec07 | ملغي | استُبدل برن أحدث |
+| 53244096026 | 30d1cef | فشل — `unity build` | **أونلاين**: `Code 404 · 0 entitlement groups` · `cs_total=0` |
+| 53245184500 | 7a5e6bb | ملغي | استُبدل |
+| 53245253555 | 3c7079f | فشل — `unity build` | أونلاين (قبل رجوع الـulf) · `cs_total=0` |
