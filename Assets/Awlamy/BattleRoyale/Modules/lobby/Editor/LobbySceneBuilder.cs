@@ -58,6 +58,13 @@ namespace Awlamy.BattleRoyale.Lobby.EditorTools
 
             EnsureNetworkManager();
 
+            // الماتش مانجر — لازم يكون في المشهد، وإلا LobbyController بيدوّر على Instance ويلاقيه null
+            if (Object.FindObjectOfType<Awlamy.BattleRoyale.Netcode.MirrorMatchManager>() == null)
+            {
+                var mmGo = new GameObject("MirrorMatchManager", typeof(NetworkIdentity));
+                mmGo.AddComponent<Awlamy.BattleRoyale.Netcode.MirrorMatchManager>();
+            }
+
             var canvasGo = new GameObject("LobbyCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = canvasGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;

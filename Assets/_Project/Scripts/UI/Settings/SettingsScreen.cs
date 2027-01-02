@@ -139,6 +139,8 @@ public class SettingsScreen : MonoBehaviour
         t.fontSize = size;
         t.alignment = TextAlignmentOptions.Center;
         var rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
         rt.sizeDelta = new Vector2(520f, 34f);
         rt.anchoredPosition = pos;
     }
@@ -150,28 +152,45 @@ public class SettingsScreen : MonoBehaviour
         var go = new GameObject("Slider_" + label);
         go.transform.SetParent(parent, false);
         var rt = go.AddComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
         rt.sizeDelta = new Vector2(420f, 18f);
         rt.anchoredPosition = pos;
 
         var bg = new GameObject("BG").AddComponent<Image>();
         bg.transform.SetParent(go.transform, false);
         bg.color = new Color(0.2f, 0.22f, 0.26f);
+        bg.rectTransform.anchorMin = bg.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        bg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        bg.rectTransform.anchoredPosition = Vector2.zero;
         bg.rectTransform.sizeDelta = new Vector2(420f, 6f);
 
         var fillArea = new GameObject("Fill Area").AddComponent<RectTransform>();
         fillArea.SetParent(go.transform, false);
+        fillArea.anchorMin = fillArea.anchorMax = new Vector2(0.5f, 0.5f);
+        fillArea.pivot = new Vector2(0.5f, 0.5f);
+        fillArea.anchoredPosition = Vector2.zero;
         fillArea.sizeDelta = new Vector2(420f, 6f);
         var fill = new GameObject("Fill").AddComponent<Image>();
         fill.transform.SetParent(fillArea, false);
         fill.color = new Color(0.25f, 0.75f, 1f);
+        fill.rectTransform.anchorMin = fill.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        fill.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        fill.rectTransform.anchoredPosition = Vector2.zero;
         fill.rectTransform.sizeDelta = new Vector2(420f, 6f);
 
         var handleArea = new GameObject("Handle Slide Area").AddComponent<RectTransform>();
         handleArea.SetParent(go.transform, false);
+        handleArea.anchorMin = handleArea.anchorMax = new Vector2(0.5f, 0.5f);
+        handleArea.pivot = new Vector2(0.5f, 0.5f);
+        handleArea.anchoredPosition = Vector2.zero;
         handleArea.sizeDelta = new Vector2(420f, 48f);
         var handle = new GameObject("Handle").AddComponent<Image>();
         handle.transform.SetParent(handleArea, false);
         handle.color = Color.white;
+        handle.rectTransform.anchorMin = handle.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        handle.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        handle.rectTransform.anchoredPosition = Vector2.zero;
         handle.rectTransform.sizeDelta = new Vector2(24f, 24f);
 
         var slider = go.AddComponent<Slider>();
@@ -191,6 +210,8 @@ public class SettingsScreen : MonoBehaviour
         var go = new GameObject("Dropdown_" + label);
         go.transform.SetParent(parent, false);
         var rt = go.AddComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
         rt.sizeDelta = new Vector2(240f, 48f);
         rt.anchoredPosition = pos;
 
@@ -201,6 +222,19 @@ public class SettingsScreen : MonoBehaviour
         dd.options.Clear();
         foreach (var o in options) dd.options.Add(new TMP_Dropdown.OptionData(o));
         dd.onValueChanged.AddListener(onChange);
+
+        // كابشن مرئي — من غيره الـdropdown مستطيل فاضي
+        var capGo = new GameObject("Caption");
+        capGo.transform.SetParent(go.transform, false);
+        var cap = capGo.AddComponent<TextMeshProUGUI>();
+        cap.text = options.Length > 0 ? options[0] : "";
+        cap.fontSize = 18;
+        cap.alignment = TextAlignmentOptions.Center;
+        cap.rectTransform.anchorMin = Vector2.zero;
+        cap.rectTransform.anchorMax = Vector2.one;
+        cap.rectTransform.offsetMin = Vector2.zero;
+        cap.rectTransform.offsetMax = Vector2.zero;
+        dd.captionText = cap;
         return dd;
     }
 
@@ -209,6 +243,8 @@ public class SettingsScreen : MonoBehaviour
         var go = new GameObject("Btn_" + label);
         go.transform.SetParent(parent, false);
         var rt = go.AddComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
         rt.sizeDelta = new Vector2(200f, 48f);
         rt.anchoredPosition = pos;
 
@@ -224,6 +260,9 @@ public class SettingsScreen : MonoBehaviour
         t.text = label;
         t.fontSize = 18;
         t.alignment = TextAlignmentOptions.Center;
-        t.rectTransform.sizeDelta = new Vector2(200f, 48f);
+        t.rectTransform.anchorMin = Vector2.zero;
+        t.rectTransform.anchorMax = Vector2.one;
+        t.rectTransform.offsetMin = Vector2.zero;
+        t.rectTransform.offsetMax = Vector2.zero;
     }
 }

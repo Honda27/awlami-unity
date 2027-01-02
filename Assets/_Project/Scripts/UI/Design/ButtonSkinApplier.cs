@@ -81,7 +81,8 @@ namespace Awlamy.UI
                 var skin = b.GetComponent<ButtonSkin>();
                 if (skin == null) skin = b.gameObject.AddComponent<ButtonSkin>();
 
-                if (!skin.HasIcon)
+                // زرار SET ليبل قصير في النص — أيقونة فوقه = تراكب
+                if (!skin.HasIcon && b.name != "SettingsButton")
                 {
                     string label = (b.name + " " + TextOf(b.transform)).ToLowerInvariant();
                     string pngName = MatchPng(label);

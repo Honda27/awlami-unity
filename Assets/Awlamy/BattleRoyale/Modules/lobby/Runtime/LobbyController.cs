@@ -81,8 +81,17 @@ namespace Awlamy.BattleRoyale.Lobby
         void OnStart()
         {
             if (!_flow.StartMatch()) return;
+            var nm = NetworkManager.singleton;
             var match = Netcode.MirrorMatchManager.Instance;
-            if (match != null) match.TryStartMatch("Arena_01");
+            bool started = match != null && match.TryStartMatch("Arena_01");
+            Debug.Log("LOBBY_START manager=" + (match != null ? 1 : 0) + " started=" + (started ? 1 : 0)
+                      + " server=" + (NetworkServer.active ? 1 : 0) + " players=" + (match != null ? match.PlayerCount : -1));
+            // التحميل نفسه مسؤولية السيرفر — TryStartMatch بيعلّم بس، مش بيغيّر مشهد
+            if (NetworkServer.active && nm != null)
+            {
+                Debug.Log("LOBBY_START scene=Arena_01");
+                nm.ServerChangeScene("Arena_01");
+            }
         }
 
         void Refresh()
