@@ -1,6 +1,96 @@
 {
   "orphans": 0,
-  "duplicates": 22,
-  "_note": "٢٢ اسم مكرر قائمين — مش دين تقني، دين لازم يتقفل.",
-  "_date": "2027-01-02"
+  "duplicates": 11,
+  "_note": "كل اسم مكرر ليه سبب مكتوب — البوابة بتفشل على أي اسم جديد بلا سبب.",
+  "_date": "2027-01-02",
+  "duplicates_allowed": [
+    {
+      "file": "Lightmap-0_comp_dir.png",
+      "reason": "تصادم أسماء بين باكدج GameShield (مشهد الديمو) وLightmap اللي بيعه مشهدنا Arena_01 — الاتنين محتاجين ومش نفس الملف",
+      "dirs": [
+        "Assets/Vendor/GameShield/Unity Game Shield/Assets/DevsDaddy/GameShield/Demo/Assets/Lights/DemoScene",
+        "Assets/_Project/Scenes/Arena_01"
+      ]
+    },
+    {
+      "file": "jump-across.png",
+      "reason": "أيقونة UI في المسارين: Resources.Load بيعتمد على المسار — الاتنين لازم يفضلوا",
+      "dirs": [
+        "Assets/_Project/UI/Icons",
+        "Assets/Resources/UI/Icons"
+      ]
+    },
+    {
+      "file": "jump.png",
+      "reason": "أيقونة UI في المسارين: Resources.Load بيعتمد على المسار — الاتنين لازم يفضلوا",
+      "dirs": [
+        "Assets/_Project/UI/Icons",
+        "Assets/Resources/UI/Icons"
+      ]
+    },
+    {
+      "file": "jumping.png",
+      "reason": "أيقونة UI في المسارين: Resources.Load بيعتمد على المسار — الاتنين لازم يفضلوا",
+      "dirs": [
+        "Assets/_Project/UI/Icons",
+        "Assets/Resources/UI/Icons"
+      ]
+    },
+    {
+      "file": "mp5.png",
+      "reason": "أيقونة UI في المسارين: Resources.Load بيعتمد على المسار — الاتنين لازم يفضلوا",
+      "dirs": [
+        "Assets/_Project/UI/Icons",
+        "Assets/Resources/UI/Icons"
+      ]
+    },
+    {
+      "file": "people.png",
+      "reason": "أيقونة UI في المسارين: Resources.Load بيعتمد على المسار — الاتنين لازم يفضلوا",
+      "dirs": [
+        "Assets/_Project/UI/Icons",
+        "Assets/Resources/UI/Icons"
+      ]
+    },
+    {
+      "file": "pistol-gun.png",
+      "reason": "أيقونة UI في المسارين: Resources.Load بيعتمد على المسار — الاتنين لازم يفضلوا",
+      "dirs": [
+        "Assets/_Project/UI/Icons",
+        "Assets/Resources/UI/Icons"
+      ]
+    },
+    {
+      "file": "play.png",
+      "reason": "أيقونة UI في المسارين: Resources.Load بيعتمد على المسار — الاتنين لازم يفضلوا",
+      "dirs": [
+        "Assets/_Project/UI/Icons",
+        "Assets/Resources/UI/Icons"
+      ]
+    },
+    {
+      "file": "red.mat",
+      "reason": "نسخة قديمة من مادة مش مستخدمة — مفيش مشهد/بريفاب بيشاور عليها",
+      "dirs": [
+        "Assets/Vendor/Arcade_Car_Physics/Models/RaceTracks/Materials",
+        "Assets/_Project/Materials"
+      ]
+    },
+    {
+      "file": "rifle.png",
+      "reason": "أيقونة UI في المسارين: Resources.Load بيعتمد على المسار — الاتنين لازم يفضلوا",
+      "dirs": [
+        "Assets/_Project/UI/Icons",
+        "Assets/Resources/UI/Icons"
+      ]
+    },
+    {
+      "file": "view.png",
+      "reason": "أيقونة UI في المسارين: Resources.Load بيعتمد على المسار — الاتنين لازم يفضلوا",
+      "dirs": [
+        "Assets/_Project/UI/Icons",
+        "Assets/Resources/UI/Icons"
+      ]
+    }
+  ]
 }

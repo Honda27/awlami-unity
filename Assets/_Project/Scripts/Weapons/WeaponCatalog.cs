@@ -11,6 +11,7 @@
 // سطور التحقق: WCAT_READY · WCAT_GET · WCAT_TTK · WCAT_SPEED
 
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum WeaponClass { AR = 0, SMG = 1, LMG = 2, Marksman = 3, Sniper = 4, Shotgun = 5, Pistol = 6 }
@@ -517,6 +518,30 @@ public static class WeaponCatalog
         => TtkBody(s) + TravelSeconds(s, meters);
 
     // ── الوصول ───────────────────────────────────────────────────
+    // ── الأسماء البديلة ───────────────────────────────────────────
+    // بريفابس السلاح في Assets/_Project/Prefabs/Weapons/ معرّفاتها بأسماء موديلات
+    // (ar · akm · m416 · scarl · g36c · qbz95 · ace32 · beryl · mutant · smg · pistol · sniper)،
+    // والكتالوج معرّفاته من المستند (havoc · flatline · r301 …). من غير الجدول ده
+    // WeaponFromCatalog بيطبع WEAPON_CATALOG_MISS على كل بريفاب.
+    //
+    // المطابقة على الفئة والقرينة الواقعية، مش على الشكل.
+    // سطر التحقق: WCAT_ALIAS
+    static readonly Dictionary<string, string> Aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        { "ar",     "r301"     },
+        { "m416",   "r301"     },
+        { "akm",    "flatline" },
+        { "beryl",  "flatline" },
+        { "scarl",  "havoc"    },
+        { "ace32",  "havoc"    },
+        { "mutant", "havoc"    },
+        { "g36c",   "hemlok"   },
+        { "qbz95",  "nemesis"  },
+        { "smg",    "r99"      },
+        { "pistol", "p2020"    },
+        { "sniper", "longbow"  },
+    };
+
 
     // ٢ يناير — الانتشار لكل فئة سلاح، مش رقم واحد لكل الأسلحة
     static WeaponCatalog()
@@ -541,6 +566,15 @@ public static class WeaponCatalog
 
     public static Spec Get(string id)
     {
+        if (string.IsNullOrEmpty(id)) return null;
+
+        string canonical;
+        if (Aliases.TryGetValue(id, out canonical))
+        {
+            Debug.Log("WCAT_ALIAS from=" + id + " canon=" + canonical);
+            id = canonical;
+        }
+
         for (int i = 0; i < All.Length; i++)
             if (string.Equals(All[i].Id, id, StringComparison.OrdinalIgnoreCase)) return All[i];
         return null;
