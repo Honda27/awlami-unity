@@ -222,6 +222,15 @@ namespace Awlamy.BattleRoyale.DeathBox
             if (armor != null) armor.ServerAddArmor(Mathf.RoundToInt(armor.MaxArmor * 0.5f));
 
             Debug.Log($"DBOX_INPLACE_DONE netId={identity.netId} hp={InPlaceRespawnHealth} pos={pos.x:F1},{pos.z:F1}");
+
+            // ٢ يناير: البانر كان بيتاخدش — ServerTakeBanner صفر مستدعي، فـ_hasBanner بيفضل true
+            // وServerDespawn بيرجع دايمًا والصندوق ما بيختفيش. الإنعاش في المكان هو استهلاك البانر.
+            if (_hasBanner)
+            {
+                ServerTakeBanner();
+                Debug.Log($"DBOX_BANNER_CONSUMED netId={identity.netId} owner={_ownerId}");
+            }
+            else Debug.Log($"DBOX_BANNER_NONE netId={identity.netId} owner={_ownerId}");
         }
 
         // ── الفيزياء ──────────────────────────────────────────────
