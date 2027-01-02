@@ -144,25 +144,39 @@ jobs:
                   -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
                   -logFile /dev/stdout
               }
-              echo "GATE license_attempt=1 method=credentials"
-              run_unity 2>&1 | tee /tmp/unity-try1.log
-              rc=${PIPESTATUS[0]}
-              echo "GATE unity_exit=$rc method=credentials"
-              # المحاولة التانية بالـulf بتشتغل بس لو الفشل بسبب الرخصة.
-              # لو اللوج فيه error CS، المشكلة في الكود مش في الرخصة — والتكرار مش هيفيد.
-              CS1=$(grep -acE 'error CS[0-9]+' /tmp/unity-try1.log 2>/dev/null || true)
-              echo "GATE first_try_cs_errors=$CS1"
-              if [ "$rc" -ne 0 ] && [ "${CS1:-0}" -eq 0 ] && [ -n "${UNITY_LICENSE:-}" ]; then
-                echo "GATE license_attempt=2 method=ulf reason=credentials_failed"
+              # 2027-01-02: الترتيب اتقلب بالأمر. الـ.ulf هو اللي بيفعّل فعلًا:
+              # محاولة الإيميل رجّعت "Found 0 entitlement groups and 0 free entitlements
+              # matching requested entitlement ids" (رن 53235079674 سطور ٩٢-١٠٠)،
+              # والـ.ulf نجح وترجم ٦٠ ثانية. بيانات الدخول بقت احتياطي.
+              echo "GATE license_attempt=1 method=ulf"
+              if [ -n "${UNITY_LICENSE:-}" ]; then
                 printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
                 echo "GATE ulf_written bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"
                 xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
                   /opt/unity/Editor/Unity -batchmode -nographics -quit \
                   -projectPath /github/workspace -buildTarget Android \
                   -executeMethod BuildScript.CompileOnly \
+                  -logFile /dev/stdout 2>&1 | tee /tmp/unity-try1.log
+                rc=${PIPESTATUS[0]}
+                echo "GATE unity_exit=$rc method=ulf"
+              else
+                rc=1
+                echo "GATE ulf_missing=1"
+              fi
+              CS1=$(grep -acE 'error CS[0-9]+' /tmp/unity-try1.log 2>/dev/null || true)
+              echo "GATE first_try_cs_errors=$CS1"
+              # احتياطي: بيانات الدخول — بس لو الـulf فشل والكود مش فيه أخطاء ترجمة
+              if [ "$rc" -ne 0 ] && [ "${CS1:-0}" -eq 0 ] && [ -n "${UNITY_EMAIL:-}" ] && [ -n "${UNITY_PASSWORD:-}" ]; then
+                echo "GATE license_attempt=2 method=credentials reason=ulf_failed"
+                rm -f /root/.local/share/unity3d/Unity/Unity_lic.ulf
+                xvfb-run --auto-servernum --server-args="-screen 0 640x480x24" \
+                  /opt/unity/Editor/Unity -batchmode -nographics -quit \
+                  -projectPath /github/workspace -buildTarget Android \
+                  -executeMethod BuildScript.CompileOnly \
+                  -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
                   -logFile /dev/stdout
                 rc=$?
-                echo "GATE unity_exit=$rc method=ulf"
+                echo "GATE unity_exit=$rc method=credentials"
               fi
               exit $rc
             ' 2>&1 | tee build/unity-builder.log
