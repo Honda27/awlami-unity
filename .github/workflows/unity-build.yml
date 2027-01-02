@@ -575,6 +575,16 @@ jobs:
           echo "GATE verify_numbers=pass"
       # ١-١: الرن 53095927497 قعد ٤٥ دقيقة في الخطوة دي وآخر خرج كان 06:13:58Z وبعدها
       # صمت ١٣ دقيقة = معلّق. سقف واضح بدل انتظار مفتوح.
+      # 2027-01-02 (أمر المالك): مراقب موارد كل دقيقة على نفس الـrunner.
+      # بيتكتب في /tmp/resmon.log وبيتطبع في خطوة always() — عشان لو علّق نعرف الديسك والرام لحظة التعليق.
+      - name: مراقب الموارد كل دقيقة
+        if: inputs.cleanup_only != true
+        run: |
+          set -u
+          nohup bash -c 'while true; do
+            echo "[MON] $(date -u +%H:%M:%S) disk_avail_mb=$(df -Pm / | awk "NR==2{print \$4}") mem_avail_mb=$(free -m | awk "/Mem:/{print \$7}") mem_total_mb=$(free -m | awk "/Mem:/{print \$2}") procs=$(ps -e --no-headers | wc -l)";
+            sleep 60; done' > /tmp/resmon.log 2>&1 &
+          echo "GATE resmon_pid=$!"
       - uses: game-ci/unity-builder@v6
         if: inputs.cleanup_only != true
         # 2027-01-02 (أمر المالك): سقف ٦٠ دقيقة. التعليق في ILPP قعد ٣٨ دقيقة بلا سطر.
@@ -612,6 +622,19 @@ jobs:
           androidKeystorePass: ${{ secrets.AWLAMI_KEYSTORE_PASSWORD }}
           androidKeyaliasName: ${{ secrets.ZONE_KEYSTORE_ALIAS }}
           androidKeyaliasPass: ${{ secrets.ZONE_KEYSTORE_PASS }}
+      # 2027-01-02 (أمر المالك): طباعة مراقب الموارد.
+      - name: تقرير الموارد (كل دقيقة)
+        if: always()
+        run: |
+          set -u
+          if [ -f /tmp/resmon.log ]; then
+            echo "GATE resmon_lines=$(wc -l < /tmp/resmon.log)"
+            echo "::group::df/free كل دقيقة"
+            cat /tmp/resmon.log || true
+            echo "::endgroup::"
+          else
+            echo "GATE resmon_missing"
+          fi
       # 2027-01-02 (أمر المالك): مقاس الـAPK الحقيقي وأكبر ١٥ مدخل جواه.
       - name: مقاس الـAPK وأكبر ١٥ مدخل
         if: always()
