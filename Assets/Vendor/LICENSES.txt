@@ -14,3 +14,16 @@ Quaternius (Ultimate Guns, 55 FBX) — CC0 1.0
   https://opengameart.org/content/low-poly-guns-pack — License(s): CC0
 
 Nothing here needs attribution. No account was created and nothing was purchased.
+
+Assets/Vendor — Kenney 3D kits (2027-01-02) — all CC0 1.0
+
+Kenney — https://kenney.nl/support
+  "Yes, all game assets on the asset pages are public domain licensed (CC0)."
+
+Kits in this folder:
+  Nature (kenney.nl/assets/nature-kit) · RetroUrban (retro-urban-kit) · CityCommercial (city-kit-commercial)
+  CitySuburban (city-kit-suburban) · CityRoads (city-kit-roads) · CityIndustrial (city-kit-industrial)
+  ModularCave (modular-cave-kit) · BlockyCharacters (blocky-characters)
+
+Each kit folder carries its shared texture at <Kit>/Textures/colormap.png (or texture-*.png).
+No attribution required. No account created, nothing purchased.
