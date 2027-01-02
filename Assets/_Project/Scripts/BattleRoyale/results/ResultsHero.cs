@@ -45,7 +45,7 @@ namespace Awlamy.BattleRoyale.Results
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(844f, 390f);
-            scaler.matchWidthOrHeight = 1f;
+            scaler.matchWidthOrHeight = 0.5f;
 
             var heroGo = new GameObject("Hero", typeof(RectTransform));
             heroGo.transform.SetParent(canvasGo.transform, false);

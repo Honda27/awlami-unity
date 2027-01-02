@@ -65,7 +65,7 @@ namespace Awlamy.BattleRoyale.Lobby.EditorTools
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(844f, 390f);   // أفقية
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 1f;                          // Match = الارتفاع
+            scaler.matchWidthOrHeight = 0.5f;                          // Match = مزيج العرض والارتفاع
 
             var root = canvasGo.transform;
 
