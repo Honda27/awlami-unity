@@ -192,7 +192,9 @@ namespace Awlamy.Net
         private void StartHost(LobbyRoom room)
         {
             var nm = NetworkManager.singleton;
-            var addr = ResolveHostAddress(room != null ? room.address : null);
+            // LobbyRoom ستْرَكَت (NetLobby.cs:22) — مقارنته بـnull مش قانونية (CS0019).
+            // الغرفة الفاضية = address فاضي، وده نفس اللي ResolveHostAddress بيتعامل معاه.
+            var addr = ResolveHostAddress(room.address);
             if (string.IsNullOrEmpty(addr))
             {
                 Debug.LogError("[NetMatchManager] HOST_ADDRESS_MISSING — مفيش _hostAddressOverride ولا عنوان في الغرفة ولا IPv4 في الشبكة المحلية. الهوست مبدأش.");
