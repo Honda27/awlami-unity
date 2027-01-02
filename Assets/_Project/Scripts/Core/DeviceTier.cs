@@ -35,7 +35,7 @@ public static class DeviceTier
         Applied = true;
 
         int quality = Current == Tier.High ? 2 : Current == Tier.Mid ? 1 : 0;
-        int fps = Current == Tier.High ? 60 : Current == Tier.Mid ? 45 : 30;
+        int fps = Current == Tier.High ? 60 : Current == Tier.Mid ? 60 : 30;
 
         QualitySettings.SetQualityLevel(quality, true);
         Application.targetFrameRate = fps;

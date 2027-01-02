@@ -9,7 +9,15 @@ def check(name, expected, actual, tol=0.01):
     print(("OK   " if ok else "FAIL ") + f"{name:<26} expected={expected:<10} actual={round(actual,4)}")
     if not ok: fails.append(name)
 
-# ── ألوان الواجهة (DesignSystem.cs) ───────────────────────
+# ── ألوان الواجهة: بتتقرا من DesignSystem.cs وبتتحاكم على معيار WCAG ──
+import os, re, sys
+ROOT = sys.argv[1] if len(sys.argv) > 1 else "/workspace/awlami-unity"
+DS = os.path.join(ROOT, "Assets/_Project/Scripts/UI/Design/DesignSystem.cs")
+src = open(DS, encoding="utf-8").read()
+def hexof(name):
+    m = re.search(name + r'\s*=\s*Hex\("([0-9A-Fa-f]{6})"\)', src)
+    return m.group(1) if m else None
+
 def lum(h):
     h = h.lstrip('#')
     r, g, b = (int(h[i:i+2], 16) / 255 for i in (0, 2, 4))
@@ -20,13 +28,18 @@ def contrast(a, b):
     hi, lo = max(la, lb), min(la, lb)
     return (hi + 0.05) / (lo + 0.05)
 
-BG = "0E1116"
-check("contrast_text_bg", 17.28, contrast("F2F5F8", BG))
-check("contrast_textdim_bg", 7.73, contrast("9BA7B4", BG))
-check("contrast_primary_bg", 6.66, contrast("FF6B2C", BG))
-check("contrast_danger_bg", 4.83, contrast("E5484D", BG))
-check("contrast_primarydim_bg", 3.63, contrast("B84A1B", BG))
-check("contrast_outline_bg", 1.50, contrast("2B3440", BG))
+def need(name, minimum):
+    a, b = hexof(name), hexof("Bg")
+    if not a or not b:
+        print(f"FAIL {name:<22} مش موجود في DesignSystem.cs"); fails.append(name); return
+    c = contrast(a, b)
+    ok = c >= minimum
+    print(("OK   " if ok else "FAIL ") + f"{name + '_on_bg':<22} #{a} = {c:.2f}:1  (المطلوب {minimum})")
+    if not ok: fails.append(name)
+
+for n in ("Text", "TextDim", "Primary", "PrimaryDim", "Danger", "Success", "Accent"):
+    need(n, 4.5)
+need("Outline", 3.0)
 
 # ── الكاميرا: FOV ───────────────────────────────────────
 def hfov(v, ar):

@@ -168,11 +168,11 @@ public class SettingsScreen : MonoBehaviour
 
         var handleArea = new GameObject("Handle Slide Area").AddComponent<RectTransform>();
         handleArea.SetParent(go.transform, false);
-        handleArea.sizeDelta = new Vector2(420f, 18f);
+        handleArea.sizeDelta = new Vector2(420f, 48f);
         var handle = new GameObject("Handle").AddComponent<Image>();
         handle.transform.SetParent(handleArea, false);
         handle.color = Color.white;
-        handle.rectTransform.sizeDelta = new Vector2(14f, 14f);
+        handle.rectTransform.sizeDelta = new Vector2(24f, 24f);
 
         var slider = go.AddComponent<Slider>();
         slider.fillRect = fill.rectTransform;
@@ -191,7 +191,7 @@ public class SettingsScreen : MonoBehaviour
         var go = new GameObject("Dropdown_" + label);
         go.transform.SetParent(parent, false);
         var rt = go.AddComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(240f, 30f);
+        rt.sizeDelta = new Vector2(240f, 48f);
         rt.anchoredPosition = pos;
 
         var bg = go.AddComponent<Image>();
@@ -209,7 +209,7 @@ public class SettingsScreen : MonoBehaviour
         var go = new GameObject("Btn_" + label);
         go.transform.SetParent(parent, false);
         var rt = go.AddComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(200f, 40f);
+        rt.sizeDelta = new Vector2(200f, 48f);
         rt.anchoredPosition = pos;
 
         var img = go.AddComponent<Image>();
@@ -224,6 +224,6 @@ public class SettingsScreen : MonoBehaviour
         t.text = label;
         t.fontSize = 18;
         t.alignment = TextAlignmentOptions.Center;
-        t.rectTransform.sizeDelta = new Vector2(200f, 40f);
+        t.rectTransform.sizeDelta = new Vector2(200f, 48f);
     }
 }

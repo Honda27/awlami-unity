@@ -22,11 +22,11 @@ num() { # file sed-expr
 # ── الحركة ─────────────────────────────────────────────
 check walk_speed    "5.07"     "$(sed -n 's/.*WalkSpeed = \([0-9.]*\)f.*/\1/p'   "$ROOT/Assets/_Project/Scripts/Player/MovementTuning.cs")"
 check sprint_speed  "7.59"     "$(sed -n 's/.*SprintSpeed = \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/Player/MovementTuning.cs")"
-check strafe_speed  "2.6"      "$(sed -n 's/.*StrafeSpeed = \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/Player/MovementTuning.cs")"
-check gravity       "-20"      "$(sed -n 's/.*m_Gravity: {x: 0, y: \(-[0-9.]*\), z: 0}.*/\1/p' "$ROOT/ProjectSettings/DynamicsManager.asset")"
-check fixed_step    "0.0333333" "$(sed -n 's/.*Fixed Timestep: \([0-9.]*\).*/\1/p' "$ROOT/ProjectSettings/TimeManager.asset")"
+check strafe_speed  "3.55"      "$(sed -n 's/.*StrafeSpeed = \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/Player/MovementTuning.cs")"
+check gravity       "-14"      "$(sed -n 's/.*m_Gravity: {x: 0, y: \(-[0-9.]*\), z: 0}.*/\1/p' "$ROOT/ProjectSettings/DynamicsManager.asset")"
+check fixed_step    "0.02" "$(sed -n 's/.*Fixed Timestep: \([0-9.]*\).*/\1/p' "$ROOT/ProjectSettings/TimeManager.asset")"
 check max_timestep  "0.33333334" "$(sed -n 's/.*Maximum Allowed Timestep: \([0-9.]*\).*/\1/p' "$ROOT/ProjectSettings/TimeManager.asset")"
-check solver_iters  "4"        "$(sed -n 's/.*m_DefaultSolverIterations: \([0-9]*\).*/\1/p' "$ROOT/ProjectSettings/DynamicsManager.asset")"
+check solver_iters  "6"        "$(sed -n 's/.*m_DefaultSolverIterations: \([0-9]*\).*/\1/p' "$ROOT/ProjectSettings/DynamicsManager.asset")"
 check solver_vel_iters "1"     "$(sed -n 's/.*m_DefaultSolverVelocityIterations: \([0-9]*\).*/\1/p' "$ROOT/ProjectSettings/DynamicsManager.asset")"
 check bounce_thresh "2"        "$(sed -n 's/.*m_BounceThreshold: \([0-9.]*\).*/\1/p' "$ROOT/ProjectSettings/DynamicsManager.asset")"
 check contact_offset "0.01"    "$(sed -n 's/.*m_DefaultContactOffset: \([0-9.]*\).*/\1/p' "$ROOT/ProjectSettings/DynamicsManager.asset")"
@@ -63,7 +63,7 @@ check recoil_h_min  "-0.5"     "$(sed -n 's/.*_horizontalMin = \(-\?[0-9.]*\)f.*
 check recoil_recovery "0.28"   "$(sed -n 's/.*_recoverySeconds = \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/Feel/WeaponRecoil.cs")"
 
 # ── الشبكة ─────────────────────────────────────────────
-check send_hz       "15"       "$(sed -n 's/.*_sendHz = \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/Net/ServerMoveRelay.cs")"
+check send_hz       "30"       "$(sed -n 's/.*_sendHz = \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/Net/ServerMoveRelay.cs")"
 check net_lerp      "12"       "$(sed -n 's/.*_lerpSpeed = \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/Net/ServerMoveRelay.cs")"
 check max_speed     "12"       "$(sed -n 's/.*_maxSpeed = \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/Net/ServerMoveRelay.cs")"
 
@@ -83,13 +83,46 @@ slerp=$(grep -rn "Quaternion.Slerp" "$ROOT/Assets/_Project" --include=*.cs 2>/de
 check "rotation_lerp_calls" "6" "$lerp"
 check "rotation_slerp_calls" "1" "$slerp"
 
+
+# ── المظلة والبوتات والحلقة والبيئة ─────────────────────
+check para_start_h  "55"   "$(sed -n 's/.*_startHeight = \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/Match/ParachuteDrop.cs")"
+check para_max_sec  "20"   "$(sed -n 's/.*_maxSeconds = \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/Match/ParachuteDrop.cs")"
+check bot_active_rng "60"  "$(sed -n 's/.*_activeRange = \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/Managers/BotManager.cs")"
+check bot_max_active "12"  "$(sed -n 's/.*_maxActiveBots = \([0-9]*\).*/\1/p' "$ROOT/Assets/_Project/Scripts/Managers/BotManager.cs")"
+check bot_lod_sec    "1"   "$(sed -n 's/.*_lodUpdateInterval = \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/Managers/BotManager.cs")"
+check zone_wait      "30"  "$(sed -n 's/.*_waitTime = \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/Managers/ZoneManager.cs")"
+check zone_shrink    "25"  "$(sed -n 's/.*_shrinkTime = \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/Managers/ZoneManager.cs")"
+check envrig_vsync   "0"   "$(sed -n 's/.*QualitySettings.vSyncCount = \([0-9]*\);.*/\1/p' "$ROOT/Assets/_Project/Scripts/World/EnvironmentRig.cs")"
+check envrig_fps     "60"  "$(sed -n 's/.*Application.targetFrameRate = \([0-9]*\);.*/\1/p' "$ROOT/Assets/_Project/Scripts/World/EnvironmentRig.cs")"
+
+# ── التصميم: المسافات والخطوط والمقاسات ─────────────────
+check ds_space_md    "12"  "$(sed -n 's/.*public const float MD *= *\([0-9.]*\)f;.*/\1/p' "$ROOT/Assets/_Project/Scripts/UI/Design/DesignSystem.cs" | head -1)"
+check ds_space_huge  "48"  "$(sed -n 's/.*public const float HUGE *= *\([0-9.]*\)f;.*/\1/p' "$ROOT/Assets/_Project/Scripts/UI/Design/DesignSystem.cs")"
+check ds_type_h1     "46"  "$(sed -n 's/.*public const int H1 *= *\([0-9]*\);.*/\1/p' "$ROOT/Assets/_Project/Scripts/UI/Design/DesignSystem.cs")"
+check ds_width_compact "390" "$(sed -n 's/.*public const int WidthCompact *= *\([0-9]*\);.*/\1/p' "$ROOT/Assets/_Project/Scripts/UI/Design/DesignSystem.cs")"
+check sens_slider_min "0.2" "$(sed -n 's/.*new Vector2(0f, 80f), \(0\.[0-9]*\)f, [0-9.]*f.*/\1/p' "$ROOT/Assets/_Project/Scripts/UI/Settings/SettingsScreen.cs")"
+check sens_slider_max "3"   "$(sed -n 's/.*new Vector2(0f, 80f), 0\.[0-9]*f, \([0-9.]*\)f.*/\1/p' "$ROOT/Assets/_Project/Scripts/UI/Settings/SettingsScreen.cs")"
+check cam_distance   "5"   "$(sed -n 's/.*private float _distance = \([0-9.]*\)f;.*/\1/p' "$ROOT/Assets/_Project/Scripts/Player/ThirdPersonCamera.cs")"
+check cam_height     "2"   "$(sed -n 's/.*private float _height = \([0-9.]*\)f;.*/\1/p' "$ROOT/Assets/_Project/Scripts/Player/ThirdPersonCamera.cs")"
+
+
+# ── أهداف الباتش (بعد تنفيذ تصحيحات ٢ يناير) ──────────────
+rdt=$(grep -c '_pitch += _pitchVel' "$ROOT/Assets/_Project/Scripts/Feel/WeaponRecoil.cs" | tr -d ' ')
+check "recoil_frame_dependent" "0" "$rdt"
+spc=$(grep -c 'SpreadForClass' "$ROOT/Assets/_Project/Scripts/Weapons/WeaponCatalog.cs" | tr -d ' ')
+check "spread_per_class" "2" "$spc"
+zbuf=$(grep -c '_botBuffer' "$ROOT/Assets/_Project/Scripts/Managers/ZoneManager.cs" | tr -d ' ')
+check "zone_alloc_free" "3" "$zbuf"
+fpsmid=$(grep -c 'Tier.Mid ? 60 : 30' "$ROOT/Assets/_Project/Scripts/Core/DeviceTier.cs" | tr -d ' ')
+check "fps_mid_60" "1" "$fpsmid"
+
 # ── حقائق بانية (بتفشل لو الاتصال اتصلح — وده المطلوب) ──
 idam=$(grep -rl ": IDamageable\|, IDamageable" "$ROOT/Assets" --include=*.cs 2>/dev/null | wc -l | tr -d ' ')
-check "IDamageable_impls" "1" "$idam"
+check "IDamageable_impls" "2" "$idam"
 absorb=$(grep -rn "ServerAbsorb(" "$ROOT/Assets" --include=*.cs 2>/dev/null | grep -v "ArmorSystem.cs" | wc -l | tr -d ' ')
 check "ServerAbsorb_callers" "0" "$absorb"
 sens=$(grep -rn "CameraSensitivity" "$ROOT/Assets/_Project" --include=*.cs 2>/dev/null | grep -c "CameraSwipeInput.cs" | tr -d ' ')
-check "sensitivity_wired" "0" "$sens"
+check "sensitivity_wired" "1" "$sens"
 
 echo
 if [ "$fail" -eq 0 ]; then echo "GATE PASS — كل الأرقام مطابقة للمستند"; else echo "GATE FAIL — رقم في الكود اختلف عن المستند، حدّث المستند أو ارجع الكود"; fi

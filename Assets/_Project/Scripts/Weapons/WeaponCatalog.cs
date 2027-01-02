@@ -518,6 +518,27 @@ public static class WeaponCatalog
 
     // ── الوصول ───────────────────────────────────────────────────
 
+    // ٢ يناير — الانتشار لكل فئة سلاح، مش رقم واحد لكل الأسلحة
+    static WeaponCatalog()
+    {
+        for (int i = 0; i < All.Length; i++)
+            All[i].Spread = SpreadForClass(All[i].Class);
+    }
+
+    public static float SpreadForClass(WeaponClass c)
+    {
+        switch (c)
+        {
+            case WeaponClass.SMG: return 2.5f;
+            case WeaponClass.LMG: return 2.0f;
+            case WeaponClass.Marksman: return 0.5f;
+            case WeaponClass.Sniper: return 0.1f;
+            case WeaponClass.Shotgun: return 3.5f;
+            case WeaponClass.Pistol: return 1.2f;
+            default: return 1.5f;   // AR
+        }
+    }
+
     public static Spec Get(string id)
     {
         for (int i = 0; i < All.Length; i++)

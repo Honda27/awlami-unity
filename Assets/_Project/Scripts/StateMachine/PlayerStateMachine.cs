@@ -23,7 +23,7 @@ using StarterAssets;
 using UnityEngine.Animations.Rigging;
 using Awlamy.BattleRoyale.Downed;
 
-public class PlayerStateMachine : NetworkBehaviour
+public class PlayerStateMachine : NetworkBehaviour, IDamageable
 {
     [Header("Stats")]
     public int MaxHP = 100;
@@ -32,6 +32,14 @@ public class PlayerStateMachine : NetworkBehaviour
     [SyncVar(hook = nameof(OnHpChanged))]
     private int _hp;
     public int CurrentHP => _hp;
+
+    // ٢ يناير — اللاعب بقى هدف للضرر الشبكي زي البوت. قبل كده HitboxRouter كان بيرجع false عليه.
+    public bool IsAlive { get { return !_isDead; } }
+    public void ApplyDamage(in DamageInfo info)
+    {
+        if (!IsAlive || !info.IsValid) return;
+        TakeDamage(Mathf.RoundToInt(info.Amount), info.AttackerId);
+    }
 
     [Header("Weapon")]
     public WeaponBase CurrentWeapon;

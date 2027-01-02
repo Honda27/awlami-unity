@@ -32,9 +32,10 @@ namespace Awlamy.Feel
 
         public void Kick(float scale = 1f)
         {
-            _pitchVel += Random.Range(_verticalMin, _verticalMax) * scale;
-            _yawVel += Random.Range(_horizontalMin, _horizontalMax) * scale;
-            Debug.Log($"RECOIL_KICK pitch={_pitchVel:F2} yaw={_yawVel:F2}");
+            // ٢ يناير — الكيك درجة لكل طلقة، مش سرعة لكل فريم
+            _pitch += Random.Range(_verticalMin, _verticalMax) * scale;
+            _yaw += Random.Range(_horizontalMin, _horizontalMax) * scale;
+            Debug.Log($"RECOIL_KICK pitch={_pitch:F2} yaw={_yaw:F2}");
         }
 
         /// <summary>الإزاحة الحالية اللي الكاميرا بتضيفها على دورانها.</summary>
@@ -46,13 +47,11 @@ namespace Awlamy.Feel
 
         void Update()
         {
-            float k = Time.deltaTime / Mathf.Max(0.01f, _recoverySeconds);
-            _pitch += _pitchVel;
-            _yaw += _yawVel;
-            _pitchVel = Mathf.Lerp(_pitchVel, 0f, k);
-            _yawVel = Mathf.Lerp(_yawVel, 0f, k);
+            // ٢ يناير — k = 1 − exp(−dt/τ): نفس الرجوع على ٣٠ و٦٠ و١٢٠ فريم
+            float k = 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(0.01f, _recoverySeconds));
             _pitch = Mathf.Lerp(_pitch, 0f, k);
             _yaw = Mathf.Lerp(_yaw, 0f, k);
+            _pitchVel = 0f; _yawVel = 0f;
         }
     }
 }

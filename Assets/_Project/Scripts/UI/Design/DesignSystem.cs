@@ -14,13 +14,13 @@ namespace Awlamy.UI
             public static readonly UnityEngine.Color Surface   = Hex("161B22");
             public static readonly UnityEngine.Color SurfaceAlt= Hex("1F2630");
             public static readonly UnityEngine.Color Primary   = Hex("FF6B2C"); // برتقالي اللافا
-            public static readonly UnityEngine.Color PrimaryDim= Hex("B84A1B");
+            public static readonly UnityEngine.Color PrimaryDim= Hex("C66E48");
             public static readonly UnityEngine.Color Accent    = Hex("FFC53D");
             public static readonly UnityEngine.Color Danger    = Hex("E5484D");
             public static readonly UnityEngine.Color Success   = Hex("30A46C");
             public static readonly UnityEngine.Color Text      = Hex("F2F5F8");
             public static readonly UnityEngine.Color TextDim   = Hex("9BA7B4");
-            public static readonly UnityEngine.Color Outline   = Hex("2B3440");
+            public static readonly UnityEngine.Color Outline   = Hex("6A7079");
 
             private static UnityEngine.Color Hex(string h)
             {
@@ -44,13 +44,13 @@ namespace Awlamy.UI
         // ── الخطوط ────────────────────────────────────────────────────
         public static class Type
         {
-            public const int Caption = 11;
-            public const int Small   = 12;
-            public const int Body    = 14;
-            public const int BodyLg  = 16;
-            public const int H3      = 20;
-            public const int H2      = 28;
-            public const int H1      = 40;
+            public const int Caption = 12;
+            public const int Small   = 15;
+            public const int Body    = 19;
+            public const int BodyLg  = 23;
+            public const int H3      = 29;
+            public const int H2      = 37;
+            public const int H1      = 46;
         }
 
         // ── الحواف والحركة ───────────────────────────────────────────

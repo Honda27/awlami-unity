@@ -26,13 +26,15 @@ public class CameraSwipeInput : MonoBehaviour,
 
         Vector2 delta = e.position - _lastPosition;
 
-        // rotate player horizontally
-        if (_player != null)
-            _player.Rotate(0, delta.x * _horizontalSensitivity, 0);
+        // ٢ يناير — الحساسية بقت من الإعدادات، والمحورين بنفس المعامل (1:1)
+        float sens = SettingsManager.Instance != null ? SettingsManager.Instance.CameraSensitivity : 1f;
+        float degPerPx = _horizontalSensitivity * sens;
 
-        // tilt camera vertically
+        if (_player != null)
+            _player.Rotate(0, delta.x * degPerPx, 0);
+
         if (_camera != null)
-            _camera.RotateVertical(delta.y * _verticalSensitivity);
+            _camera.RotateVertical(delta.y * degPerPx);
 
         _lastPosition = e.position;
     }

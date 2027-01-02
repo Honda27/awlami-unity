@@ -10,7 +10,7 @@ public sealed class ServerMoveRelay : NetworkBehaviour
 {
     [Header("الإيقاع")]
     [Tooltip("كام مرة في الثانية العميل بيبعت")]
-    [SerializeField] private float _sendHz = 15f;
+    [SerializeField] private float _sendHz = 30f;
 
     [Header("التحقق")]
     [Tooltip("أقصى سرعة مسموحة (م/ث) — أي أسرع بيترفض")]

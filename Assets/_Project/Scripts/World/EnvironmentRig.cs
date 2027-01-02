@@ -193,7 +193,7 @@ public class EnvironmentRig : MonoBehaviour
         QualitySettings.softParticles = false;
         QualitySettings.realtimeReflectionProbes = false;
         QualitySettings.anisotropicFiltering = AnisotropicFiltering.Disable;
-        if (!DeviceTier.Applied) Application.targetFrameRate = 45;
+        if (!DeviceTier.Applied) Application.targetFrameRate = 60;
     }
 
     /// <summary>

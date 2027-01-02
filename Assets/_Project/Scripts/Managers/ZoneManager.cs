@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using Awlamy.Net;
 
@@ -116,8 +117,9 @@ public class ZoneManager : SceneSingleton<ZoneManager>
 
         // damage bots outside zone only master
         if (!NetBridge.IsServer) return;
-        var bots = GameObject.FindGameObjectsWithTag("Bot");
-        foreach (var bot in bots)
+        // ٢ يناير — نسخة بتكتب في List متخزنة: صفر تخصيص كل ثانية
+        GameObject.FindGameObjectsWithTag("Bot", _botBuffer);
+        foreach (var bot in _botBuffer)
         {
             if (bot == null) continue;
             float dist = Vector3.Distance(
@@ -131,6 +133,8 @@ public class ZoneManager : SceneSingleton<ZoneManager>
             }
         }
     }
+
+    static readonly List<GameObject> _botBuffer = new List<GameObject>(64);
 
     private Vector3 PickNextCenter(Vector3 currentCenter, float currentRadius, float nextRadius, int phase)
     {

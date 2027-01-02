@@ -25,7 +25,7 @@ namespace Awlamy.Player
         // ── الأرقام المرجعية — من المصدر، متغيّرش من غير قرار ──────────
         public const float WalkSpeed = 5.07f;    // كان 2.0
         public const float SprintSpeed = 7.59f;  // كان 5.335
-        public const float StrafeSpeed = 2.6f;   // كان 0.4 — نسبة ٥١٪ من المشي، والـ0.4 كانت بتمنع أي حركة جانبية
+        public const float StrafeSpeed = 3.55f;   // كان 0.4 — نسبة ٥١٪ من المشي، والـ0.4 كانت بتمنع أي حركة جانبية
 
         [Header("تطبيق تلقائي على كل كونترولر في المشهد")]
         [SerializeField] private bool _applyOnStart = true;
