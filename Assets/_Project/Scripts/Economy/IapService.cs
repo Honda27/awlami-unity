@@ -61,6 +61,9 @@ namespace Awlamy.Economy
             new Product { Id = "coins_6500", Title = "٦٥٠٠ عملة", Coins = 6500, UsdPrice = 49.99f },
         };
 
+        /// <summary>الكتالوج للقراءة من برّه — المصفوفة نفسها خاصة.</summary>
+        public static IReadOnlyList<Product> Products { get { return _products; } }
+
         /// <summary>
         /// جسر المتجر. بيتحقق منه من برّه (Unity IAP أو Google Play Billing مباشرة).
         /// التوقيع: (productId, onResult) — onResult(success, receipt, transactionId)
