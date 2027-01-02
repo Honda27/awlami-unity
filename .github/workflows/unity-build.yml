@@ -109,7 +109,6 @@ jobs:
       - name: unity build (docker مباشر + لوج كامل)
         timeout-minutes: 75
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
@@ -119,18 +118,18 @@ jobs:
           free -h || true
           echo "GATE mem_total_mb=$(free -m | awk '/Mem:/{print $2}')"
           echo "GATE cgroup_limit=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null || echo unknown)"
-          echo "GATE license_names UNITY_LICENSE=${UNITY_LICENSE:+present} UNITY_EMAIL=${UNITY_EMAIL:+present} UNITY_PASSWORD=${UNITY_PASSWORD:+present} UNITY_SERIAL=${UNITY_SERIAL:+present}"
-          if [ -n "${UNITY_LICENSE:-}" ]; then echo "GATE license_bytes=${#UNITY_LICENSE}"; fi
+          echo "GATE license_names UNITY_EMAIL=${UNITY_EMAIL:+present} UNITY_PASSWORD=${UNITY_PASSWORD:+present} UNITY_SERIAL=${UNITY_SERIAL:+present}"
+          # 2027-01-02: UNITY_LICENSE اتشال — الـ.ulf القديم كان بيرفض ويتسبب في فشل التفعيل.
+          # التفعيل بقى بالإيميل والباسورد، والدليل من رن التشخيص 53234316832.
           if [ -n "${UNITY_SERIAL:-}" ]; then echo "GATE serial_bytes=${#UNITY_SERIAL}"; fi
           docker run --rm --workdir /github/workspace \
-            -e UNITY_LICENSE -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_SERIAL \
+            -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_SERIAL \
             -e HOME=/root \
             -v "$GITHUB_WORKSPACE:/github/workspace" \
             unityci/editor:ubuntu-2022.3.62f3-android-3 \
             /bin/bash -c '
               set -uo pipefail
               mkdir -p /root/.local/share/unity3d/Unity
-              if [ -n "${UNITY_LICENSE:-}" ]; then printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf; echo "GATE ulf_written bytes=$(stat -c %s /root/.local/share/unity3d/Unity/Unity_lic.ulf)"; fi
               xvfb-run --auto-servernum --server-args="-screen 0 640x480x24"                 /opt/unity/Editor/Unity -batchmode -nographics -quit                 -projectPath /github/workspace -buildTarget Android                 -executeMethod BuildScript.CompileOnly                 -logFile /dev/stdout
               rc=$?
               echo "GATE unity_exit=$rc"
@@ -407,7 +406,6 @@ jobs:
         if: inputs.cleanup_only != true
         timeout-minutes: 180
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           AWLAMI_VERSION_CODE: ${{ inputs.androidVersionCode }}
