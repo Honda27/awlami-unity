@@ -550,6 +550,16 @@ jobs:
           echo "GATE keystore_secrets=ok private_keys=$ALIASES alias_expected=$KS_ALIAS"
           if [ "${ALIASES:-0}" -lt 1 ]; then echo "::error::المفتاح مفيهوش PrivateKeyEntry"; exit 1; fi
 
+      # 2027-01-02 (أمر المستشار + المالك): بوابة أرقام اللعبة قبل التوقيع والتاج.
+      # ٤٦ قيمة في الكود + ٣٧ رقم محسوب. لو واحد اتغيّر، البناء بيقف — مش بيطلع APK.
+      - name: بوابة أرقام اللعبة (verify-numbers)
+        if: inputs.cleanup_only != true
+        run: |
+          set -euo pipefail
+          echo "GATE verify_numbers=start"
+          bash tools/verify-numbers.sh .
+          python3 tools/verify-numbers.py
+          echo "GATE verify_numbers=pass"
       # ١-١: الرن 53095927497 قعد ٤٥ دقيقة في الخطوة دي وآخر خرج كان 06:13:58Z وبعدها
       # صمت ١٣ دقيقة = معلّق. سقف واضح بدل انتظار مفتوح.
       - uses: game-ci/unity-builder@v6
