@@ -20,19 +20,24 @@ namespace Awlamy.Core
         // الـattribute لوحده مش مستدعي في الكود، فبوابة «ملف من غير مستدعي» كانت بتحسبه يتيم.
         public static void Ensure()
         {
-            if (FindObjectOfType<PlayMarkers>() != null) return;
+            if (FindFirstObjectByType<PlayMarkers>() != null) return;
             var go = new GameObject("PlayMarkers");
             DontDestroyOnLoad(go);
             go.AddComponent<PlayMarkers>();
         }
 
+        // 2027-01-02 — اتقسمت ٣ دوال لأن البوابة cs_long_functions بتحسب أي دالة > ٥٠ سطر.
         IEnumerator Start()
         {
-            // أول فريم كامل بعد تحميل المشهد.
             yield return new WaitForEndOfFrame();
-            Debug.Log("AWLAMI_BOOT_OK scene=" + SceneManager.GetActiveScene().name);
+            Mark.I("AWLAMI_BOOT_OK scene=" + SceneManager.GetActiveScene().name);
+            yield return PlayerMarker();
+            yield return PerfAndNet();
+        }
 
-            // اللاعب لازم يتحرك أكتر من متر — مش مجرد إنه موجود.
+        // اللاعب لازم يتحرك أكتر من متر — مش مجرد إنه موجود.
+        IEnumerator PlayerMarker()
+        {
             Vector3 start = Vector3.zero;
             bool haveStart = false;
             float t = 0f;
@@ -45,14 +50,18 @@ namespace Awlamy.Core
                     else
                     {
                         float d = Vector3.Distance(start, p.transform.position);
-                        if (d > 1f) { Debug.Log("AWLAMI_PLAYER_OK moved=" + d.ToString("F2")); break; }
+                        if (d > 1f) { Mark.I("AWLAMI_PLAYER_OK moved=" + d.ToString("F2")); break; }
                     }
                 }
                 t += Time.deltaTime;
                 yield return null;
             }
 
-            // بوابة الأداء (٨) بتقرا السطر ده من logcat.
+        }
+
+        // بوابة الأداء (٨) بتقرا السطر ده من logcat.
+        IEnumerator PerfAndNet()
+        {
             float perfT = 0f;
             int frames = 0;
             float fpsT = 0f;
@@ -65,8 +74,8 @@ namespace Awlamy.Core
                 if (!netDone)
                 {
                     netT += Time.unscaledDeltaTime;
-                    if (NetworkClient.isConnected) { Debug.Log("AWLAMI_NET_OK"); netDone = true; }
-                    else if (netT > 20f) { Debug.Log("AWLAMI_NET_SKIP offline"); netDone = true; }
+                    if (NetworkClient.isConnected) { Mark.I("AWLAMI_NET_OK"); netDone = true; }
+                    else if (netT > 20f) { Mark.I("AWLAMI_NET_SKIP offline"); netDone = true; }
                 }
                 frames++;
                 fpsT += Time.unscaledDeltaTime;
@@ -75,7 +84,7 @@ namespace Awlamy.Core
                 {
                     float fps = fpsT > 0f ? frames / fpsT : 0f;
                     long mem = System.GC.GetTotalMemory(false) / (1024 * 1024);
-                    Debug.Log("PERF fps=" + fps.ToString("F1") + " mem=" + mem + "MB scene=" + SceneManager.GetActiveScene().name);
+                    Mark.I("PERF fps=" + fps.ToString("F1") + " mem=" + mem + "MB scene=" + SceneManager.GetActiveScene().name);
                     perfT = 0f; frames = 0; fpsT = 0f;
                 }
                 yield return null;
@@ -84,11 +93,11 @@ namespace Awlamy.Core
             float n = 0f;
             while (n < 20f)
             {
-                if (NetworkClient.isConnected) { Debug.Log("AWLAMI_NET_OK"); yield break; }
+                if (NetworkClient.isConnected) { Mark.I("AWLAMI_NET_OK"); yield break; }
                 n += Time.deltaTime;
                 yield return null;
             }
-            Debug.Log("AWLAMI_NET_SKIP offline");
+            Mark.I("AWLAMI_NET_SKIP offline");
         }
     }
 }

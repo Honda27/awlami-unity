@@ -1,0 +1,108 @@
+# 2027-01-02 (أمر المالك): أكشنز مفيدة مش محتاجينها في كل بناء — موجودة، وبتشتغل يدوي.
+# مفيش حذف لأي أكشن. اللي مش شغال الآن عليه `if: false` ومكتوب فوقه إزاي يتشغّل.
+name: extra-actions
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_tests:
+        description: 'شغّل اختبارات Unity EditMode/PlayMode'
+        type: boolean
+        default: false
+      run_attest:
+        description: 'اعمل إثبات بناء (attestation) للأرتيفاكت'
+        type: boolean
+        default: false
+
+concurrency:
+  group: extra-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  unity-tests:
+    name: unity-test-runner
+    if: ${{ inputs.run_tests }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        timeout-minutes: 10
+        with:
+          lfs: false
+      - uses: actions/cache@v6
+        timeout-minutes: 10
+        with:
+          path: Library
+          key: Library-tests-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-tests-
+      - uses: game-ci/unity-test-runner@v4
+        timeout-minutes: 60
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          testMode: all
+          artifactsPath: test-results
+      - uses: actions/upload-artifact@v7
+        if: always()
+        timeout-minutes: 10
+        with:
+          name: unity-test-results
+          path: test-results
+          if-no-files-found: warn
+          retention-days: 30
+
+  attest:
+    name: attest-build-provenance
+    # 2027-01-02: مش شغال تلقائيًا — محتاج صلاحية id-token وattestations، وبيتطلب أرتيفاكت موجود.
+    # يتشغّل: Actions → extra-actions → Run workflow → run_attest = true.
+    if: ${{ inputs.run_attest }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v8
+        timeout-minutes: 10
+        with:
+          name: build-Android-arm64
+          path: apk
+      - uses: actions/attest-build-provenance@v4
+        timeout-minutes: 10
+        with:
+          subject-path: 'apk/**/*.apk'
+
+  # 2027-01-02: مكان محجوز لأكشنات البناء المتخصصة اللي ممكن نحتاجها بعدين.
+  # مفيش ولا واحد منهم شغال — كلهم `if: false` وبيتفعّلوا بتغيير الشرط لـtrue.
+  reserved:
+    name: reserved-build-steps
+    if: false   # ← غيّرها لـtrue (أو لشرط input) لما نحتاج الخطوات دي
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Addressables / AssetBundles: بناء الحزم لو حطينا Addressables في المشروع.
+      - name: addressables-build
+        if: false   # ← true لما Addressables تدخل
+        timeout-minutes: 30
+        run: 'echo reserved-addressables-build'
+      # IL2CPP report: تقرير حجم ومحتوى مخرجات IL2CPP بعد البناء.
+      - name: il2cpp-report
+        if: false
+        timeout-minutes: 10
+        run: 'echo reserved-il2cpp-report'
+      # Unity Cloud Diagnostics: رفع رموز التنقيح — محتاج حساب/مفتاح، مش مفعّل.
+      - name: cloud-diagnostics-symbols
+        if: false
+        timeout-minutes: 15
+        run: 'echo reserved-cloud-diagnostics'
