@@ -294,27 +294,22 @@ public static class MatchAssembler
         if (failed > 0) EditorApplication.Exit(1);
     }
     // ── الأنيميتور ───────────────────────────────────────────────
-    // المشكلة المقاسة على fff6e6d: الأنيميتور مسنود عليه StarterAssetsThirdPerson.controller،
-    // وده حالته: 5 حالات، منهم 4 بكليب، لكن الـroot state machine فيه حالة واحدة (Fire_Rifle)
-    // و m_DefaultState فاضي، و4 انتقالات بتشاور على حالات مش جوّه الـstate machine.
-    // كنترولر بلا default state = مفيش حالة بتبدأ = صفر حركة، وده سبب «صفر حركة» على الجهاز.
-    // و AwlamyCharacter.controller (اللي في Assets/_Project/Animations) حالته واحدة Idle
-    // بـm_Motion فاضي و٠ انتقالات و٠ إشارة ليه في الريبو.
+    // ٢ يناير (main ٩:١٧) — تصحيح رقم قلته غلط: قست الكنترولر بـregex على الـYAML، والـfileIDs
+    // السالبة (& -9106318…) ماطابقتش، فطلع «حالة واحدة وdefault فاضي». القراءة الصح:
+    // StarterAssetsThirdPerson.controller = ٣ state machines · ٩ حالات · ٢٣ انتقال · ١١ معامل ·
+    // default = Analog (blend tree بكليب). يعني الكنترولر كامل، والناقص كان المستدعي
+    // (CharacterAnimatorDriver) مش الكنترولر.
+    // و AwlamyCharacter.controller = ٢٬٤٠٦ بايت · حالة واحدة Idle بـm_Motion فاضي · ٠ انتقال
+    // ⇒ ميت، و٠ إشارة ليه في الريبو.
     //
-    // فالحل هنا: نتحقق، ولو الكنترولر مش بينتج حركة نبني واحد صح من الكليبات الموجودة فعلًا.
+    // منهج ٢ يناير: الجاهز القوي يتقدّم على كودنا. فمفيش بناء كنترولر بالكود هنا خالص:
+    // لو الكنترولر المسنود مش بينتج حركة، الاحتياطي هو الكنترولر الجاهز نفسه.
     // سطر التحقق: AnimatorController=<name> states=.. with_motion=.. default=.. ok=1
 
-    const string ANIM_PATH = "Assets/_Project/Animations/AwlamyCharacter.controller";
+    const string ANIM_READYMADE =
+        "Assets/StarterAssets/ThirdPersonController/Character/Animations/StarterAssetsThirdPerson.controller";
 
     static readonly string[] BridgeParams = { "Speed", "Stance", "Pitch", "Dead" };
-
-    // الكليبات اللي بتبني الحركة — موجودة في الريبو بمنحنيات حقيقية
-    static readonly string[] ClipPaths =
-    {
-        "Assets/_Project/Animations/Weapons/Idle_Rifle.anim",
-        "Assets/_Project/Animations/Weapons/Walk_Rifle.anim",
-        "Assets/_Project/Animations/Weapons/Run_Rifle.anim",
-    };
 
     /// <summary>
     /// بيسند كنترولر بينتج حركة فعلًا. لو الحالي مش كده، بيبني واحد من الكليبات.
@@ -346,19 +341,18 @@ public static class MatchAssembler
         string replaced = "";
         if (!ok)
         {
-            var built = BuildController();
-            if (built == null)
+            // الاحتياطي = الكنترولر الجاهز اللي في الريبو، مش كنترولر نبنيه بإيدينا.
+            var ready = AssetDatabase.LoadAssetAtPath<AnimatorController>(ANIM_READYMADE);
+            if (ready == null || ready == current)
             {
-                // السطر ده هو اللي بيفرّق بين «مفيش كليب يتبني منه» و«الكنترولر الحالي وحش»
-                replaced = " build=failed";
+                replaced = " readymade=" + (ready == null ? "missing" : "already_assigned");
             }
             else
             {
                 replaced = " replaced=" + (current == null ? "(none)" : current.name);
-                animator.runtimeAnimatorController = built;
-                current = built;
+                animator.runtimeAnimatorController = ready;
+                current = ready;
                 // التقييم بعد الاستبدال: الأرقام بتتقري من الكنترولر المسنود فعلًا.
-                // قبل كده كانت بتتقري من built قبل ما يتسند، فلو السند فشل الأرقام تبان متسقة وهي مش كده.
                 ok = EvaluateController(current, out states, out withMotion, out bridgeParams, out defaultState);
             }
         }
@@ -412,69 +406,4 @@ public static class MatchAssembler
         for (int i = 0; i < subs.Length; i++) CountStates(subs[i].stateMachine, ref states, ref withMotion);
     }
 
-    /// <summary>
-    /// بيبني كنترولر بحركة: Idle → Walk → Run بالسكربت Speed، والحالة الافتراضية Idle بكليب.
-    /// بيرجع null لو ولا كليب اتحمّل — مش بيبني كنترولر فاضي ويسكت.
-    /// </summary>
-    static AnimatorController BuildController()
-    {
-        var clips = new AnimationClip[ClipPaths.Length];
-        for (int i = 0; i < ClipPaths.Length; i++)
-        {
-            clips[i] = AssetDatabase.LoadAssetAtPath<AnimationClip>(ClipPaths[i]);
-            if (clips[i] == null) Debug.Log("AnimatorController=build reason=clip_missing path=" + ClipPaths[i]);
-        }
-        if (clips[0] == null) return null;
-
-        var ctrl = AnimatorController.CreateAnimatorControllerAtPath(ANIM_PATH);
-        if (ctrl == null) return null;
-
-        ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
-        ctrl.AddParameter("Stance", AnimatorControllerParameterType.Int);
-        ctrl.AddParameter("Pitch", AnimatorControllerParameterType.Float);
-        ctrl.AddParameter("Dead", AnimatorControllerParameterType.Bool);
-
-        var sm = ctrl.layers[0].stateMachine;
-        var idle = sm.AddState("Idle_Rifle");
-        idle.motion = clips[0];
-        sm.defaultState = idle;
-
-        if (clips[1] != null)
-        {
-            var walk = sm.AddState("Walk_Rifle");
-            walk.motion = clips[1];
-            walk.speed = 1f;
-
-            var toWalk = idle.AddTransition(walk);
-            toWalk.hasExitTime = false;
-            toWalk.duration = 0.1f;
-            toWalk.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
-
-            var toIdle = walk.AddTransition(idle);
-            toIdle.hasExitTime = false;
-            toIdle.duration = 0.1f;
-            toIdle.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
-
-            if (clips[2] != null)
-            {
-                var run = sm.AddState("Run_Rifle");
-                run.motion = clips[2];
-
-                var toRun = walk.AddTransition(run);
-                toRun.hasExitTime = false;
-                toRun.duration = 0.1f;
-                toRun.AddCondition(AnimatorConditionMode.Greater, 3f, "Speed");
-
-                var toWalk2 = run.AddTransition(walk);
-                toWalk2.hasExitTime = false;
-                toWalk2.duration = 0.1f;
-                toWalk2.AddCondition(AnimatorConditionMode.Less, 3f, "Speed");
-            }
-        }
-
-        AssetDatabase.SaveAssets();
-        Debug.Log("AnimatorController=build path=" + ANIM_PATH + " states=" + sm.states.Length
-                  + " default=" + sm.defaultState.name);
-        return ctrl;
-    }
 }
