@@ -121,9 +121,12 @@ check "fps_mid_60" "1" "$fpsmid"
 
 # ── حقائق بانية (بتفشل لو الاتصال اتصلح — وده المطلوب) ──
 idam=$(grep -rl ": IDamageable\|, IDamageable" "$ROOT/Assets" --include=*.cs 2>/dev/null | wc -l | tr -d ' ')
-check "IDamageable_impls" "2" "$idam"
+# 2027-01-02: mrvn-damageable خلّى LootContainer IDamageable، فالمستند 2 → 3.
+check "IDamageable_impls" "3" "$idam"
 absorb=$(grep -rn "ServerAbsorb(" "$ROOT/Assets" --include=*.cs 2>/dev/null | grep -v "ArmorSystem.cs" | wc -l | tr -d ' ')
-check "ServerAbsorb_callers" "0" "$absorb"
+# 2027-01-02: كان 0 لأنه عيب (ServerAbsorb من غير مستدعي = الدرع مش بيخصم).
+# armor-wiring وصّل النداء في PlayerStateMachine.ServerApplyDamage، فالمستند بقى 1.
+check "ServerAbsorb_callers" "1" "$absorb"
 sens=$(grep -rn "CameraSensitivity" "$ROOT/Assets/_Project" --include=*.cs 2>/dev/null | grep -c "CameraSwipeInput.cs" | tr -d ' ')
 check "sensitivity_wired" "1" "$sens"
 

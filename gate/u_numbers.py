@@ -138,9 +138,11 @@ def main():
                 continue
             if re.search(r"(:\s*IDamageable\b|,\s*IDamageable\b)", t):
                 impls += 1
-    check("idamageable_impls", impls, 2)
+    # 2027-01-02: mrvn-damageable خلّى LootContainer IDamageable، فالمتوقع 2 → 3.
+    check("idamageable_impls", impls, 3)
+    # 2027-01-02: كان 0 (عيب: الدرع مش بيخصم). armor-wiring وصّل النداء، فالمتوقع بقى 1.
     check("dead_armor_callers",
-          len(re.findall(r"ServerAbsorb\(", (psm or "") + (zone or "") + (hitbox or ""))), 0)
+          len(re.findall(r"ServerAbsorb\(", (psm or "") + (zone or "") + (hitbox or ""))), 1)
 
     # ── الكاميرا والارتداد ────────────────────────────────────
     check("sensitivity_from_settings",
