@@ -3,6 +3,9 @@ on:
   # 2027-01-02 (أمر المالك): كل كوميت على main يتبني لوحده.
   push:
     branches: [main]
+  # 2027-01-02 (أمر المالك): بناء على كل PR — الكسر يبان قبل الدمج.
+  pull_request:
+    branches: [main]
   # استدعاء من مزرعة البناء: نفس الملف، مدخلات أقل.
   workflow_call:
     inputs:
@@ -50,8 +53,9 @@ on:
 # تشغّل أكتر من معمارية في نفس الوقت. (قبل كده كانوا كلهم في مجموعة واحدة،
 # فجيت هب كان بيلغي الرن المستني — حصل فعلًا في 53239986991 و53239987015.)
 concurrency:
-  group: unity-build-${{ github.run_id }}
-  cancel-in-progress: false
+  # 2027-01-02 (أمر المالك): مجموعة ثابتة على الفرع، والرن القديم بيتلغي لما يجي جديد.
+  group: unity-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   # بوابة التصريف الحقيقية: يونتي بيفتح المشروع ويصرّف. أي -executeMethod بيتنادى
@@ -74,17 +78,36 @@ jobs:
       # 2027-01-02: مجلد build بيتعمل قبل أي حاجة، عشان لوج البوابات والبناء
       # يبقى ليه مكان حتى لو الخطوة اللي بعده وقعت.
       - name: ensure build dir
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         run: mkdir -p build
       - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+      # 2027-01-02 (أمر المالك): محاولة 2 من ٣ على الـcheckout.
+      - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+        if: failure()
+      # 2027-01-02 (أمر المالك): محاولة 3 من ٣ على الـcheckout.
+      - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+        if: failure()
         with:
           lfs: false
       - name: LFS best-effort
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         run: |
           set -euo pipefail
           git lfs install --local
-          git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed"
+          # 2027-01-02 (أمر المالك): ٣ محاولات على سحب LFS.
+          for i in 1 2 3; do git lfs fetch origin "${{ github.sha }}" && break; echo "GATE lfs_fetch_try=$i"; sleep 5; done || echo "GATE lfs_fetch=failed"
           git lfs checkout || echo "GATE lfs_checkout=failed"
       - name: free disk
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         run: |
           set -euo pipefail
           echo "GATE disk_before_mb=$(df -Pm / | awk 'NR==2{print $4}')"
@@ -96,6 +119,8 @@ jobs:
           sudo apt-get -y clean 2>/dev/null || true
           echo "GATE disk_after_mb=$(df -Pm / | awk 'NR==2{print $4}')"
       - name: Cache Library
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         uses: actions/cache@v6
         with:
           path: Library
@@ -103,6 +128,8 @@ jobs:
           restore-keys: |
             Library-Android-v3-${{ runner.os }}-
       - name: Cache bee
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/_github_home/.cache/unity3d/bee
@@ -112,6 +139,8 @@ jobs:
       # بوابة التوصيل: رمز ملوش مستدعي خارج ملفه = ميزة مش موجودة.
       # REPORT افتراضيًا في الأداة، وهنا بنشددها لـ--fail-on-dead بعد ما الـ١٣ اتوصلوا.
       - name: wiring gate (تقارير — مش بوابة)
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         # 2027-01-02 (أمر المالك): الحكم للمترجم. مفيش أمر هنا يخرج غير صفر.
         # set -euo pipefail سايب زي ما هو، وكل أمر وراه || true.
         run: |
@@ -133,6 +162,8 @@ jobs:
       # بعد ما كل حاجة تبان شغالة. الاستثناءين معروفين ومبرَّرين (asmdef Editor-only
       # و#if !PHOTON_UNITY_NETWORKING)، وأي واحد جديد بيفشّل البناء.
       - name: editor-only gate
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         run: |
           set -euo pipefail
           if ! python3 gate/u_editor.py --root Assets > /tmp/editor_gate.txt 2>&1; then
@@ -150,6 +181,8 @@ jobs:
             exit 1
           fi
       - name: ensure build dir
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         run: mkdir -p build
       # بدل action game-ci: نفس الصورة، بس اللوج ملكنا على المضيف.
       # الـaction بيحوّل مخرج يونتي لستريم مبسّط، والـ-logFile بتاعنا بيتجاهله.
@@ -260,6 +293,8 @@ jobs:
           echo "GATE compile_ok=1"
           if [ "$RC" -ne 0 ]; then exit 1; fi
       - name: ارفع لوج البناء
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -270,6 +305,8 @@ jobs:
       # لوج يونتي بيتكتب جوه الكونتينر وبيروح معاه. الخطوة دي بتجمع اللي بيفضل
       # على المضيف (build + Library/Bee) وترفعه artifact، وبتطبع سطور الخطأ منه.
       - name: اجمع لوجات يونتي
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         run: |
           set -euo pipefail
@@ -288,6 +325,8 @@ jobs:
             grep -a -E 'error CS[0-9]+|Shader error|error:|Exception|\.cs\([0-9]+,[0-9]+\): error' "$f" 2>/dev/null | head -40 || true
           done
       - name: ارفع لوجات يونتي
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -298,6 +337,8 @@ jobs:
       # «Scripts have compiler errors» من غير أي سطر error CS في اللوج العام.
       # الخطوة دي بتطلّع أخطاء الترجمة الحقيقية من لوج المحرر وBee قبل ما الشغل يضيع.
       - name: unity compile errors (on failure)
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: failure()
         run: |
           set -u
@@ -335,6 +376,8 @@ jobs:
           done < /tmp/logs.txt
 
       - name: compile verdict
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         run: |
           set -euo pipefail
@@ -344,6 +387,8 @@ jobs:
       # رخصة Personal مقعد واحد، وكل حاوية بتبان كجهاز جديد — من غير الإرجاع
       # الرن اللي بعده بيلاقي المقعد مشغول.
       - name: return license
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -368,10 +413,14 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
     steps:
       - id: m
+        # 2027-01-02 (أمر المالك): سقف للخطوة الوحيدة اللي كانت بلا سقف.
+        timeout-minutes: 5
         env:
           # push مالوش مدخلات: يمشي arm64 (جهاز اللاعب) بدل الستة كلهم.
           # 2027-01-02 (المدقق): x86_64 في يونتي ٢٠٢٢٫٣ لـChromeOS ومش مدعومة على المحاكيات —
@@ -414,7 +463,7 @@ jobs:
     # نسختين من نفس الكوميت: arm64 للجهاز الحقيقي (المنشور)، وx86_64 لرنر الاختبار.
     # 2027-01-02 (أمر المشرف): ستة — إضافة فوق، مفيش شيل.
     strategy:
-      fail-fast: false
+      fail-fast: true
       # 2027-01-02 (قياس): `max-parallel: 1` مع matrix من نوع «مصفوفة كائنات» بيكسر الجوب كله:
       # «Error when evaluating 'strategy' for job 'build' … A sequence was not expected»
       # (رن 53251140466). الـconcurrency فوق بيسلسل بدونه. اتشال بعد قياس، مش باستنتاج.
@@ -431,14 +480,29 @@ jobs:
       # السيرفر (٧ موديلات فوتون ديمو + ReadMeImg.PNG) — وده كان بيمنع البناء قبل الرخصة.
       # بنسحب الموجود best-effort ونكمّل.
       - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+      # 2027-01-02 (أمر المالك): محاولة 2 من ٣ على الـcheckout.
+      - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+        if: failure()
+      # 2027-01-02 (أمر المالك): محاولة 3 من ٣ على الـcheckout.
+      - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+        if: failure()
         with:
           lfs: false
       - name: LFS best-effort
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         run: |
           echo "::group::LFS"
           set -euo pipefail
           git lfs install --local
-          git lfs fetch origin "${{ github.sha }}" || echo "GATE lfs_fetch=failed"
+          # 2027-01-02 (أمر المالك): ٣ محاولات على سحب LFS.
+          for i in 1 2 3; do git lfs fetch origin "${{ github.sha }}" && break; echo "GATE lfs_fetch_try=$i"; sleep 5; done || echo "GATE lfs_fetch=failed"
           git lfs checkout || echo "GATE lfs_checkout=failed"
           echo "GATE lfs_objects=$(find .git/lfs/objects -type f 2>/dev/null | wc -l)"
           # 2027-01-02: التمانية دول ديمو Photon/StarterAssets، مؤشراتهم في الريبو ومحتواهم
@@ -464,6 +528,8 @@ jobs:
             exit 1
           fi
       - name: keystore
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: inputs.cleanup_only != true
         run: |
           echo "::group::keystore + بصمة"
@@ -475,6 +541,8 @@ jobs:
       # مش الذاكرة. الـdf قبل التنظيف كان 31G متاح، والبناء أكلهم كلهم ووقف في IL2CPP.
       # خطوة الـswap اتشالت بالكامل — كانت بتاخد ٨ جيجا من نفس القرص اللي خلص.
       - name: free disk
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         run: |
           echo "::group::تفريغ المساحة"
           set -euo pipefail
@@ -497,6 +565,8 @@ jobs:
           sudo du -x -h -d1 /usr /opt /var /home /github 2>/dev/null | sort -rh | head -12 || true
           echo "::endgroup::"
       - name: Cache Library
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         id: cache
         uses: actions/cache@v6
         with:
@@ -508,6 +578,8 @@ jobs:
             Library-Android-v3-${{ runner.os }}-
       # كاش bee: الكاش التدريجي بتاع البيلد (libIL2CPP وغيره) — برّه مجلد المشروع
       - name: Cache bee
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/_github_home/.cache/unity3d/bee
@@ -517,6 +589,8 @@ jobs:
       # رقم النسخة: مدخل صريح، وإلا ٣٠٠ + رقم الرن.
       # الحساب في شل لأن تعبيرات جيتهاب مفيهاش جمع.
       - name: رقم النسخة
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         id: vc
         if: inputs.cleanup_only != true
         run: |
@@ -532,6 +606,8 @@ jobs:
 
       # فحص مبكر: المفتاح ناقص = فشل في أول دقيقة، مش بعد ٣٤ دقيقة.
       - name: فحص المفتاح قبل البناء
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: inputs.cleanup_only != true
         env:
           KS_B64: ${{ secrets.AWLAMI_KEYSTORE_B64 }}
@@ -566,6 +642,8 @@ jobs:
       # 2027-01-02 (أمر المستشار + المالك): بوابة أرقام اللعبة قبل التوقيع والتاج.
       # ٤٦ قيمة في الكود + ٣٧ رقم محسوب. لو واحد اتغيّر، البناء بيقف — مش بيطلع APK.
       - name: بوابة أرقام اللعبة (verify-numbers)
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: inputs.cleanup_only != true
         run: |
           set -euo pipefail
@@ -578,6 +656,8 @@ jobs:
       # 2027-01-02 (أمر المالك): مراقب موارد كل دقيقة على نفس الـrunner.
       # بيتكتب في /tmp/resmon.log وبيتطبع في خطوة always() — عشان لو علّق نعرف الديسك والرام لحظة التعليق.
       - name: مراقب الموارد كل دقيقة
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: inputs.cleanup_only != true
         run: |
           set -u
@@ -624,6 +704,8 @@ jobs:
           androidKeyaliasPass: ${{ secrets.ZONE_KEYSTORE_PASS }}
       # 2027-01-02 (أمر المالك): طباعة مراقب الموارد.
       - name: تقرير الموارد (كل دقيقة)
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         run: |
           set -u
@@ -637,6 +719,8 @@ jobs:
           fi
       # 2027-01-02 (أمر المالك): مقاس الـAPK الحقيقي وأكبر ١٥ مدخل جواه.
       - name: مقاس الـAPK وأكبر ١٥ مدخل
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         run: |
           set -u
@@ -649,6 +733,8 @@ jobs:
           echo "::endgroup::"
       # 2027-01-02 (أمر المالك): لو البناء علّق أو عدّى السقف — اسم الملف اللي بيلف عليه.
       - name: تقرير تعليق ILPP
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         run: |
           set -u
@@ -664,6 +750,8 @@ jobs:
           echo "::endgroup::"
       # لو البناء مات: الخطأ الحرفي من لوج يونتي نفسه، مش استنتاج.
       - name: build errors + redact
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         id: redact
         if: always()
         env:
@@ -695,6 +783,8 @@ jobs:
           df -h /
 
       - name: ارفع لوج الفشل
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         # بيرفع الملف المخفي بس، وبس لو المسح عدّى. الـAPK مش داخل هنا.
         if: failure() && steps.redact.outputs.ok == 'true'
         uses: actions/upload-artifact@v7
@@ -705,6 +795,8 @@ jobs:
           retention-days: 14
 
       - name: gates
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: inputs.cleanup_only != true
         run: |
           echo "::group::بوابات البناء"
@@ -805,6 +897,8 @@ jobs:
       # لو البناء مات تاني: دليل الـOOM من dmesg نفسه، مش استنتاج.
       # المفتاح ممنوع يفضل على القرص ولا يدخل أي artifact — build/ بس اللي بيترفع
       - name: امسح المفتاح
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         run: |
           set -euo pipefail
@@ -813,6 +907,8 @@ jobs:
           echo "GATE keystore_in_build=$(find build -name '*.keystore' 2>/dev/null | wc -l)"
 
       - name: memory report
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         run: |
           echo "::group::الذاكرة وdmesg"
@@ -821,6 +917,8 @@ jobs:
           echo "GATE oom_lines=$(sudo dmesg 2>/dev/null | grep -ciE 'killed process|out of memory' || true)"
           echo "::endgroup::"
       - uses: actions/upload-artifact@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
         # 2027-01-02 (أمر المشرف): الـAPK مايتفقدش لو البوابة وقعت. البوابة تفضل تفشل زي ما هي،
         # بس الملف بيترفع في كل الحالات.
         if: always()
@@ -831,9 +929,34 @@ jobs:
           path: |
             build/**/*.apk
             build/**/*.aab
+          # 2027-01-02 (أمر المالك): أثر الإصدار يفضل ٣٠ يوم.
+          retention-days: 30
+      # 2027-01-02 (أمر المالك): محاولتين كمان لرفع الـAPK لو الأولى وقعت.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        timeout-minutes: 10
+        with:
+          name: build-Android-${{ matrix.label }}
+          if-no-files-found: warn
+          path: |
+            build/**/*.apk
+            build/**/*.aab
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        timeout-minutes: 10
+        with:
+          name: build-Android-${{ matrix.label }}
+          if-no-files-found: warn
+          path: |
+            build/**/*.apk
+            build/**/*.aab
+          retention-days: 30
 
       # حكم واحد واضح في آخر اللوج
       - name: verdict
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         run: |
           set -euo pipefail
@@ -855,22 +978,39 @@ jobs:
     # وإن يونتي مش بتدعم محاكيات أندرويد أصلًا. تشغيله على محاكي = رنر محروق وBLOCKED
     # مش نتيجة. الاختبار الحقيقي: APK arm64 على تليفون. مسار Firebase جاهز في
     # ci/firebase-testlab.sh (محتاج حساب ومفاتيح وموافقة — مش متشغّل).
-    if: inputs.deviceTest == true && inputs.cleanup_only != true && inputs.exportType == 'androidPackage'
+    # 2027-01-02 (أمر المالك): الشرط بقى وجود APK من جوب البناء، مش مدخل يدوي.
+    if: always() && needs.build.result == 'success' && inputs.cleanup_only != true
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+      # 2027-01-02 (أمر المالك): محاولة 2 من ٣ على الـcheckout.
+      - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+        if: failure()
+      # 2027-01-02 (أمر المالك): محاولة 3 من ٣ على الـcheckout.
+      - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+        if: failure()
         with:
           lfs: false
 
       - name: نزّل الـAPK من جوب البناء
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         uses: actions/download-artifact@v8
         with:
           name: build-Android-arm64
           path: apk
       - name: حدد الـAPK وطبع بصمته
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         id: apk
         run: |
           set -euo pipefail
@@ -881,12 +1021,16 @@ jobs:
           mkdir -p device
 
       - name: enable KVM
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
       - name: الجهاز — تركيب + فتح + فريمات + كراش
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -951,6 +1095,8 @@ jobs:
             echo "GATE unity_version=$(grep -m1 -a 'Version:' device/logcat.txt || echo none)"
 
       - name: الحكم
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 45
         if: always()
         run: |
           set -euo pipefail
@@ -979,6 +1125,8 @@ jobs:
           if [ "${PLAYER:-0}" -eq 0 ]; then echo "VERDICT FAIL no_player_marker"; exit 1; fi
 
       - uses: actions/upload-artifact@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
         if: always()
         with:
           name: device-frames
@@ -999,17 +1147,33 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+      # 2027-01-02 (أمر المالك): محاولة 2 من ٣ على الـcheckout.
+      - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+        if: failure()
+      # 2027-01-02 (أمر المالك): محاولة 3 من ٣ على الـcheckout.
+      - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+        if: failure()
         with:
           lfs: false
           sparse-checkout: |
             ci
             gates
       - name: نزّل مخرجات كل وظيفة
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           path: build/artifacts
       - name: بوابات المستشار بعد البناء (تقرير)
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         run: |
           set -uo pipefail
@@ -1020,6 +1184,8 @@ jobs:
           python3 gates/gate.py . 2>&1 | tee -a build/gates.log || true
           python3 gates/gates2.py . 2>&1 | tee -a build/gates.log || true
       - name: اجمع الحالة
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1037,6 +1203,8 @@ jobs:
             --repo "$REPO" --run "$RUN_ID" --sha "$SHA" --artifacts-dir build/artifacts --out build
           echo "FARM apk_count=$(python3 -c "import json;print(json.load(open('build/farm-status.json'))['apk_count'])")"
       - name: ارفع أثر المزرعة
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -1061,14 +1229,30 @@ jobs:
       # 2027-01-02: البوابات ١ و٣ و٤ و١٠ بتقرا Assets وProjectSettings وPackages،
       # فالمستودع بيتنزّل كامل — الـsparse-checkout كان بيخلي البوابات تفشل بحق كذبة.
       - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+      # 2027-01-02 (أمر المالك): محاولة 2 من ٣ على الـcheckout.
+      - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+        if: failure()
+      # 2027-01-02 (أمر المالك): محاولة 3 من ٣ على الـcheckout.
+      - uses: actions/checkout@v7
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 10
+        if: failure()
         with:
           lfs: false
       - name: نزّل الأرتيفاكتس
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           path: build/artifacts
       - name: البوابات الاثنا عشر
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         run: |
           set -uo pipefail
@@ -1087,6 +1271,8 @@ jobs:
           # 2027-01-02 (تدقيق): الـecho كان بيبلع كود الخروج فالخطوة بتنجح حتى لو البوابات فشلت.
           exit "$RC"
       - name: ارفع تقرير البوابات
+        # 2027-01-02 (أمر المالك): سقف لكل خطوة — مفيش خطوة مفتوحة.
+        timeout-minutes: 20
         if: always()
         uses: actions/upload-artifact@v7
         with:
