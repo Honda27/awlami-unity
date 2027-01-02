@@ -411,9 +411,9 @@ jobs:
     # 2027-01-02 (أمر المشرف): ستة — إضافة فوق، مفيش شيل.
     strategy:
       fail-fast: false
-      # 2027-01-02 (تدقيق): القفل لوحده مش ضمان — GitHub بيسمح بواحد شغال وواحد منتظر
-      # لكل مجموعة، والمنتظر الأقدم بيتلغي في السكوت. max-parallel: 1 بيمنع الانتظار أصلًا.
-      max-parallel: 1
+      # 2027-01-02 (قياس): `max-parallel: 1` مع matrix من نوع «مصفوفة كائنات» بيكسر الجوب كله:
+      # «Error when evaluating 'strategy' for job 'build' … A sequence was not expected»
+      # (رن 53251140466). الـconcurrency فوق بيسلسل بدونه. اتشال بعد قياس، مش باستنتاج.
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     permissions:
       contents: read
