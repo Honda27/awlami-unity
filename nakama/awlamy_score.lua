@@ -29,17 +29,29 @@ end
 local KILL_XP = 25
 local WIN_XP = 300
 
-local function xp_for_match(kills, won)
-    local xp = kills * KILL_XP
-    if won then xp = xp + WIN_XP end
-    return xp
-end
 local LEADERBOARD_ID = "awlamy_global"
 
 -- سقوف التحقق. مش أرقام توازن — دي حدود فيزيائية.
 local MAX_KILLS = 99
 local MAX_DEATHS = 1
 local MAX_SCORE = 100000
+local MIN_PLACE = 1
+local MAX_PLACE = 100
+local MAX_MINUTES = 30
+-- سقف الـxp في الماتش الواحد. أقصى ماتش مشروع في Feel/ProgressionHooks = ٧٠٤
+-- (مكان ١ + ١٨ دقيقة + ٥ قتلات + فوز). ٨٠٠ بيسيب هامش ومايسمحش بماتش مفتعل.
+local MAX_XP_PER_MATCH = 800
+local PLACE_XP = 15     -- (10 - place) × 15، والأرضية صفر
+local MINUTE_XP = 8     -- دقيقة حياة × 8
+
+local function xp_for_match(kills, won, place, minutes)
+    local place_part = (10 - place) * PLACE_XP
+    if place_part < 0 then place_part = 0 end
+    local xp = place_part + minutes * MINUTE_XP + kills * KILL_XP
+    if won then xp = xp + WIN_XP end
+    if xp > MAX_XP_PER_MATCH then xp = MAX_XP_PER_MATCH end
+    return xp
+end
 local MIN_REPORT_GAP_SECONDS = 30
 local MAX_NAME_LEN = 24
 
@@ -96,6 +108,18 @@ local function score_report(context, payload)
     local profile, version = read_profile(uid)
     profile = profile or {}
 
+    -- المكان والدقايق: برّه المدى = الماتش كله مرفوض، مش بيتقص.
+    local place = tonumber(data.place)
+    local minutes = tonumber(data.minutes)
+    if place == nil or minutes == nil then
+        nk.logger_info(string.format("score reject user=%s reason=missing_place_or_minutes", uid))
+        return nk.json_encode({ ok = false, err = "تقرير الماتش ناقص المكان أو الدقايق", score = tonumber(profile.TotalScore) or 0 })
+    end
+    place = math.floor(place); minutes = math.floor(minutes)
+    if place < MIN_PLACE or place > MAX_PLACE or minutes < 0 or minutes > MAX_MINUTES then
+        nk.logger_info(string.format("score reject user=%s reason=range place=%s minutes=%s", uid, tostring(place), tostring(minutes)))
+        return nk.json_encode({ ok = false, err = "المكان أو الدقايق برّه المدى", score = tonumber(profile.TotalScore) or 0 })
+    end
     -- الحماية الأولى: رقم الماتش. مفتاح في match_log — نفس الماتش مايتسجلش مرتين.
     if match_id ~= "" then
         local seen = nk.storage_read({ { collection = COLLECTION_MATCH, key = match_id, user_id = uid } })
@@ -153,7 +177,7 @@ local function score_report(context, payload)
                 collection = COLLECTION_MATCH,
                 key = match_id,
                 user_id = uid,
-                value = { kills = kills, deaths = deaths, score = score, won = won, at = now },
+                value = { kills = kills, deaths = deaths, score = score, won = won, place = place, minutes = minutes, xp = xp_for_match(kills, won, place, minutes), at = now },
                 permission_read = 0,
                 permission_write = 0,
             } })
@@ -174,7 +198,7 @@ local function score_report(context, payload)
     end)
 
     -- منح الـxp بعد ما النتيجة اتسجلت — السيرفر بيحسب الليفل والعملات بنفسه
-    local xp = xp_for_match(kills, won)
+    local xp = xp_for_match(kills, won, place, minutes)
     if wallet ~= nil and xp > 0 then
         local balance, werr, granted = wallet.apply_delta(uid, 0, { last_xp_at = now }, xp)
         if balance == nil then
