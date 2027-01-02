@@ -376,7 +376,9 @@ jobs:
           # push مالوش مدخلات: يمشي arm64 (جهاز اللاعب) بدل الستة كلهم.
           # 2027-01-02 (المدقق): x86_64 في يونتي ٢٠٢٢٫٣ لـChromeOS ومش مدعومة على المحاكيات —
           # مسار التليفون arm64 (+ ARMv7 للأجهزة القديمة).
-          ONLY: ${{ github.event_name == 'push' && 'arm64,armeabi-v7a' || inputs.onlyArch }}
+          # 2027-01-02 (أمر المالك): arm64 بس. armeabi-v7a اتشال من مسار push
+          # لأن تليفونه arm64، والـv7a كان بياخد قفل الرخصة ويسيب arm64 مستني.
+          ONLY: ${{ github.event_name == 'push' && 'arm64' || inputs.onlyArch }}
           EXPORT: ${{ github.event_name == 'push' && 'androidPackage' || inputs.exportType }}
         run: |
           set -euo pipefail
