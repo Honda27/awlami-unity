@@ -73,7 +73,7 @@ namespace Awlamy.BattleRoyale.Missions
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(844f, 390f);
-            scaler.matchWidthOrHeight = 1f;
+            scaler.matchWidthOrHeight = 0.5f;
 
             var bg = new GameObject("BG", typeof(RectTransform), typeof(Image));
             bg.transform.SetParent(canvasGo.transform, false);

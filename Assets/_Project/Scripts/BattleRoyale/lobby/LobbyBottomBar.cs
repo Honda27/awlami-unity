@@ -59,7 +59,7 @@ namespace Awlamy.BattleRoyale.Lobby
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(844f, 390f);
-            scaler.matchWidthOrHeight = 1f;   // نفس قاعدة اللوبي
+            scaler.matchWidthOrHeight = 0.5f;   // نفس قاعدة اللوبي
 
             var barGo = new GameObject("Bar", typeof(RectTransform), typeof(Image));
             barGo.transform.SetParent(canvasGo.transform, false);

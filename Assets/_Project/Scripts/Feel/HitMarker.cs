@@ -36,7 +36,8 @@ namespace Awlamy.Feel
             c.renderMode = RenderMode.ScreenSpaceOverlay;
             var sc = canvasGo.GetComponent<CanvasScaler>();
             sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            sc.referenceResolution = new Vector2(1080f, 1920f);
+            sc.referenceResolution = new Vector2(844f, 390f);
+            sc.matchWidthOrHeight = 0.5f;   // قاعدة المشروع: مرجع 844×390 · مطابقة مزيج
 
             var xGo = new GameObject("X", typeof(Image));
             xGo.transform.SetParent(canvasGo.transform, false);

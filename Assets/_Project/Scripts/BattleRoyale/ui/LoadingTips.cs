@@ -76,7 +76,7 @@ namespace Awlamy.BattleRoyale.Ui
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(844f, 390f);
-            scaler.matchWidthOrHeight = 1f;
+            scaler.matchWidthOrHeight = 0.5f;
 
             var sentGo = new GameObject("Sentence", typeof(RectTransform));
             sentGo.transform.SetParent(canvasGo.transform, false);
