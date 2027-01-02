@@ -84,6 +84,7 @@ namespace Awlamy.UI
         {
             var texts = Object.FindObjectsOfType<TMP_Text>(true);
             int arabic = 0, shaped = 0;
+            int rendered = 0, missing = 0, firstMissing = 0;
 
             for (int i = 0; i < texts.Length; i++)
             {
@@ -93,12 +94,55 @@ namespace Awlamy.UI
                 arabic++;
 
                 int id = t.GetInstanceID();
-                if (_shaped.Contains(id)) continue;
-                Set(t, t.text);
-                shaped++;
+                if (!_shaped.Contains(id)) { Set(t, t.text); shaped++; }
+
+                // العدّ بعد تحديث الميش
+                t.ForceMeshUpdate();
+                CountGlyphs(t, ref rendered, ref missing, ref firstMissing);
             }
 
             Awlamy.Core.Mark.Line($"RTL_PASS arabic={arabic} shaped={shaped} total={texts.Length}");
+            Awlamy.Core.Mark.Line($"RTL_GLYPHS rendered={rendered} missing={missing}"
+                                  + (firstMissing != 0 ? " first_missing=U+" + firstMissing.ToString("X4") : ""));
+        }
+
+        /// <summary>
+        /// بيعدّ glyphs العربي من textInfo بعد التحديث.
+        /// الفلتر على ch.character (TMP 3.0.7: TMP_CharacterInfo مفيهاش حقل unicode).
+        /// الناقص = textElement فاضي أو glyphIndex = 0 أو مش ظاهر.
+        /// </summary>
+        static void CountGlyphs(TMP_Text t, ref int rendered, ref int missing, ref int firstMissing)
+        {
+            var info = t.textInfo;
+            if (info == null) return;
+
+            var chars = info.characterInfo;
+            int n = info.characterCount;
+            for (int c = 0; c < n && c < chars.Length; c++)
+            {
+                var ch = chars[c];
+                if (!IsArabicChar(ch.character)) continue;
+
+                var te = ch.textElement;
+                bool hasGlyph = te != null && te.glyphIndex != 0;
+
+                if (!hasGlyph || !ch.isVisible)
+                {
+                    missing++;
+                    if (firstMissing == 0) firstMissing = ch.character;
+                }
+                else rendered++;
+            }
+        }
+
+        /// <summary>نفس مدى HasArabic لحرف واحد — بيتستخدم في عدّ الـglyphs.</summary>
+        static bool IsArabicChar(char c)
+        {
+            return (c >= 0x0600 && c <= 0x06FF) ||
+                   (c >= 0x0750 && c <= 0x077F) ||
+                   (c >= 0x08A0 && c <= 0x08FF) ||
+                   (c >= 0xFB50 && c <= 0xFDFF) ||
+                   (c >= 0xFE70 && c <= 0xFEFF);
         }
 
         /// <summary>هل فيه حرف عربي في النص؟ المدى ٠٦٠٠–٠٦FF + ٠٧٥٠–٠٧٧F + ٠٨A٠–٠٨FF.</summary>
